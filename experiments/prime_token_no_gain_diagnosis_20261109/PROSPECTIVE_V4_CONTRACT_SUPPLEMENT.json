@@ -1,0 +1,42 @@
+{
+  "schema": "scbe.prime-token-prospective-contract-supplement.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "base_preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "contract": {
+    "git_commit": "d11c14c21d66e5a729f0afe2c7345eca640c1d36",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "0f6130bd60511febd436567bd7027badad17c3f7",
+    "independent_verifier_git_blob": "6b1d3bf3c32a3e497227444e6d4c356a41110955",
+    "synthetic_test_git_blob": "e76f8ade760725dbab40f9d75338c141dafe94dc"
+  },
+  "required_arms": [
+    "full",
+    "lexical_only",
+    "no_intervention",
+    "no_topology",
+    "shuffled_binding_seed_11",
+    "shuffled_binding_seed_29",
+    "shuffled_binding_seed_47"
+  ],
+  "effect_gate": {
+    "metric": "paired_reciprocal_rank_difference",
+    "two_pooled_sd_multiplier": 2.0,
+    "finite_evaluation_uncertainty": "two_paired_standard_errors",
+    "required_effect": "strictly_greater_than_maximum_threshold"
+  },
+  "source_gate": {
+    "minimum_improved_sources": 3,
+    "maximum_single_source_regression": 0.05
+  },
+  "admission": {
+    "minimum_queries": 30,
+    "minimum_sources": 6,
+    "minimum_review_strata": 3,
+    "maximum_source_share": 0.4,
+    "query_provenance": "independent_external"
+  },
+  "training_intake": "NOT_AUTHORIZED",
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "This supplement binds the future aggregate evaluator and independent verifier. It opens no labels and authorizes no scoring, training, promotion, serving, merge, or partial unfreeze."
+}

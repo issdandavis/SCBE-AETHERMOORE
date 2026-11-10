@@ -80,4 +80,10 @@ with the existing two-pooled-SD threshold, and source-level regressions are
 checked before a pass can be reported. These files do not open labels or
 authorize scoring before the 30-request admission boundary.
 
+`PROSPECTIVE_V4_CONTRACT_SUPPLEMENT.json` freezes those mechanics to commit
+`d11c14c21d66e5a729f0afe2c7345eca640c1d36` and pins the contract, independent
+verifier, and synthetic contract tests by Git blob. The preregistration verifier
+accepts the supplement explicitly and checks those pins while authority remains
+closed.
+
 

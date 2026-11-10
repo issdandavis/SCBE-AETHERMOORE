@@ -32,6 +32,7 @@ def git_blob(commit: str, path: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preregistration", type=Path, required=True)
+    parser.add_argument("--contract-supplement", type=Path)
     parser.add_argument("--active-state", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -84,6 +85,50 @@ def main() -> int:
             ]
         ),
     }
+    supplement_payload: dict[str, Any] | None = None
+    if args.contract_supplement is not None:
+        supplement = json.loads(
+            args.contract_supplement.read_text(encoding="utf-8")
+        )
+        contract = supplement["contract"]
+        commit = contract["git_commit"]
+        supplement_checks = {
+            "contract_supplement_schema": supplement.get("schema")
+            == "scbe.prime-token-prospective-contract-supplement.v1",
+            "contract_supplement_frozen": supplement.get("status")
+            == "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+            "contract_base_preregistration_hash": supplement.get(
+                "base_preregistration_sha256"
+            )
+            == sha256_file(args.preregistration),
+            "contract_algorithm_revision": contract.get("algorithm_revision")
+            == candidate["algorithm_revision"],
+            "contract_source_blob": git_blob(
+                commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/prospective_v4_contract.py",
+            )
+            == contract["source_git_blob"],
+            "contract_independent_verifier_blob": git_blob(
+                commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/verify_prospective_v4_result.py",
+            )
+            == contract["independent_verifier_git_blob"],
+            "contract_synthetic_test_blob": git_blob(
+                commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/test_prospective_v4_contract.py",
+            )
+            == contract["synthetic_test_git_blob"],
+            "contract_no_training": supplement.get("training_intake")
+            == "NOT_AUTHORIZED",
+            "contract_no_promotion": supplement.get("promotion") == "NONE",
+            "contract_no_partial_unfreeze": supplement.get("partial_unfreeze")
+            == "NONE",
+        }
+        checks.update(supplement_checks)
+        supplement_payload = {
+            "path": str(args.contract_supplement.resolve()),
+            "sha256": sha256_file(args.contract_supplement),
+        }
     payload: dict[str, Any] = {
         "schema": "scbe.prime-token-prospective-preregistration-verification.v1",
         "status": "PASS_FROZEN_NO_SCORING" if all(checks.values()) else "FAIL",
@@ -92,6 +137,7 @@ def main() -> int:
         "candidate_count": watcher["candidate_count"],
         "minimum_candidates": intake["minimum_candidates"],
         "checks": checks,
+        "contract_supplement": supplement_payload,
         "scoring_performed": False,
         "weights_changed": False,
         "promotion": "NONE",
