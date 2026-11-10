@@ -86,4 +86,38 @@ verifier, and synthetic contract tests by Git blob. The preregistration verifier
 accepts the supplement explicitly and checks those pins while authority remains
 closed.
 
+### Source-disjoint one-shot runner
+
+`prospective_v4_run.py` reuses the existing E92 queue, preparation-receipt,
+source-inventory, independent-label, and reviewed-benchmark schemas. It changes
+only the post-admission evaluator:
+
+```text
+closed source snapshots [measured]
+  -> hash-bound queue [measured]
+  -> admission >=30 + catalog/source/preparation checks [measured]
+  -> independent labels (opened only after admission) [measured]
+  -> reviewed benchmark [measured]
+  -> topology-v4 contract + controls [measured]
+  -> exclusive bundle directory [measured]
+  -> source-chain reconstruction + aggregate verification + deterministic replay [measured]
+```
+
+Inputs are the four existing source-chain JSON objects, the immutable catalog,
+the frozen contract supplement, three distinct control seeds, and a result
+limit. Outputs are `BENCHMARK.json`, `RESULT.json`, four bundled source-chain
+objects, and `RUN_RECEIPT.json`. The output directory and its `.pending` sibling
+are non-overwriting; a partial directory stops retry until audited. Queue size,
+catalog hashes, source suffixes, preparation receipt, review completeness,
+source/stratum balance, contract blobs, controls, uncertainty, or replay
+mismatch all fail closed. No training, merge, serving, promotion, or partial
+unfreeze edge exists. Rollback is removal of the additive experiment branch;
+no weight or live catalog file is modified.
+
+`verify_prospective_v4_bundle.py` independently reconstructs aggregate gates and
+replays the deterministic evaluator against the sealed catalog. The replay
+shares retrieval code with the producer, so implementation bugs in that shared
+search remain a named common-mode limitation rather than independent capability
+evidence.
+
 
