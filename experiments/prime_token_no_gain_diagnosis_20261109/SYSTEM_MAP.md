@@ -47,4 +47,14 @@ independent external requests (31)
   byte-identical at SHA-256
   `b169c771a4d6f20aa08d6383b624018a9ae8a9186cce9baf7f73028d46badc4f`.
 
+## V4 candidate boundary
+
+The follow-up candidate changes only deterministic catalog routing:
+
+`query -> six view scores -> fixed 200-section topology frontier -> final scores -> output limit`
+
+The shuffled-control binding uses a separately frozen hash salt, so candidate
+revision changes cannot move the control. The v4 repair is confined to this
+worktree and remains unpromoted pending genuinely prospective evidence.
+
 

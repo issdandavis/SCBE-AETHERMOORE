@@ -30,7 +30,11 @@ CATALOG_AUDIT_SCHEMA = "scbe.prime-token-catalog-audit.v1"
 VIEW_STRUCTURE_AUDIT_SCHEMA = "scbe.prime-token-view-structure-audit.v1"
 SEARCH_SCHEMA = "scbe.prime-token-goal-search.v1"
 PROBABILITY_SCHEMA = "scbe.prime-token-probability.v1"
-ALGORITHM_REVISION = "six-view-topology-v3"
+ALGORITHM_REVISION = "six-view-topology-v4"
+# Keep the size-matched shuffled binding fixed while candidate algorithms
+# change.  V3 was the first frozen external-control result, so its exact salt is
+# retained as the binding revision instead of coupling controls to candidates.
+SHUFFLED_CONTROL_HASH_SALT = "six-view-topology-v3"
 LEXICAL_FIRST_REVISION = "six-view-lexical-first-v1"
 LEXICAL_BAND_REVISION = "six-view-lexical-band-v1"
 EXPLICIT_ROUTE_REVISION = "six-view-explicit-route-v1"
@@ -45,6 +49,7 @@ DEFAULT_TOKENIZER_SHA256 = (
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_RELATIONSHIPS_PER_OCCURRENCE = 12
+TOPOLOGY_FRONTIER_BUDGET = 200
 VIEW_NAMES = ("lexical", "five_w", "speech", "atomic", "prime", "source")
 EXPLICIT_ROUTE_VIEWS = ("five_w", "speech", "atomic", "prime", "source")
 EXPLICIT_ROUTE_MARKERS = {
@@ -1588,7 +1593,7 @@ def search_goal(
         offset = 1
         if control_seed:
             offset = 1 + int(
-                stable_id("control-offset", control_seed, ALGORITHM_REVISION), 16
+                stable_id("control-offset", control_seed, SHUFFLED_CONTROL_HASH_SALT), 16
             ) % (len(section_ids) - 1)
         rotate = {
             section_id: section_ids[(index + offset) % len(section_ids)]
@@ -1645,8 +1650,18 @@ def search_goal(
         base[section_id] = (
             sum(weight * value for weight, value in weighted) / total_weight
         )
+    topology_frontier_size = 0
     if base and topology_steps > 0:
-        frontier = sorted(base, key=base.get, reverse=True)[: max(100, limit * 10)]
+        # The topology computation must not change when callers ask for more or
+        # fewer returned rows.  The previous ``max(100, limit * 10)`` coupled
+        # the internal graph to the presentation limit and made a top-5 query
+        # disagree with the first five rows of the same top-20 query.  Keep the
+        # historical default-limit budget (20 * 10) as a fixed, bounded routing
+        # budget and apply ``limit`` only after final scores are complete.
+        frontier = sorted(base, key=lambda section_id: (-base[section_id], section_id))[
+            :TOPOLOGY_FRONTIER_BUDGET
+        ]
+        topology_frontier_size = len(frontier)
         placeholders = ",".join("?" for _ in frontier)
         rows = connection.execute(
             f"SELECT section_id, view_name, feature_key FROM section_features WHERE section_id IN ({placeholders})",
@@ -1759,6 +1774,9 @@ def search_goal(
             "steps": topology_steps,
             "damping": damping,
             "rise_fall": "competitive_centered_propagation",
+            "frontier_budget": TOPOLOGY_FRONTIER_BUDGET,
+            "frontier_size": topology_frontier_size,
+            "output_limit_independent": True,
         },
         "results": results,
         "boundary": "Grammar is returned as a constraint layer; content ideas and evidence drive retrieval.",

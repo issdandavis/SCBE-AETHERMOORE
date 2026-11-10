@@ -9,12 +9,14 @@ import sqlite3
 
 import pytest
 
+import python.scbe.prime_token_catalog as catalog_module
 from python.scbe.prime_token_catalog import (
     CATALOG_AUDIT_SCHEMA,
     DEFAULT_TOKENIZER_SHA256,
     InputRecord,
     PrimeTokenCatalogBuilder,
     SOURCE_MANIFEST_SCHEMA,
+    TOPOLOGY_FRONTIER_BUDGET,
     VIEW_NAMES,
     audit_catalog_sources,
     audit_catalog_view_structure,
@@ -136,6 +138,43 @@ def test_goal_surfing_separates_ideas_from_grammar_constraints(tmp_path):
     assert 0.0 < sum(row["probability"] for row in receipt["results"]) <= 1.0
 
 
+def test_goal_surfing_topology_is_independent_of_output_limit(tmp_path):
+    output = tmp_path / "large-catalog"
+    builder = PrimeTokenCatalogBuilder(output, section_chars=256, range_size=128)
+    for index in range(TOPOLOGY_FRONTIER_BUDGET + 20):
+        builder.ingest_record(
+            InputRecord(
+                text=(
+                    f"Prime sieve survivor {index} records routed evidence. "
+                    f"Because sensor group {index % 11} changed, the launch path explains why."
+                ),
+                source_uri=f"local://limit-invariance/{index:03d}",
+                source_kind="fixture",
+                license_name="fixture",
+            )
+        )
+    database = output / "catalog.sqlite3"
+    builder.finalize()
+
+    top_five = search_goal(database, "prime sieve launch evidence", limit=5)
+    top_twenty = search_goal(database, "prime sieve launch evidence", limit=20)
+
+    assert top_five["algorithm_revision"] == "six-view-topology-v4"
+    assert top_five["search_id"] == top_twenty["search_id"]
+    assert top_five["topology"] == top_twenty["topology"]
+    assert top_five["topology"] == {
+        "steps": 2,
+        "damping": 0.35,
+        "rise_fall": "competitive_centered_propagation",
+        "frontier_budget": TOPOLOGY_FRONTIER_BUDGET,
+        "frontier_size": TOPOLOGY_FRONTIER_BUDGET,
+        "output_limit_independent": True,
+    }
+    assert [row["section_id"] for row in top_five["results"]] == [
+        row["section_id"] for row in top_twenty["results"][:5]
+    ]
+
+
 def test_size_matched_shuffle_and_ablation_are_explicit_controls(tmp_path):
     database, _manifest = _catalog(tmp_path)
     aligned = search_goal(database, "tomorrow inside the laboratory", limit=4, control="aligned")
@@ -159,6 +198,30 @@ def test_size_matched_shuffle_and_ablation_are_explicit_controls(tmp_path):
     shared = set(aligned_by_id) & set(shuffled_by_id)
     assert shared
     assert any(aligned_by_id[key] != shuffled_by_id[key] for key in shared)
+
+
+def test_shuffled_control_binding_does_not_move_with_candidate_revision(tmp_path, monkeypatch):
+    database, _manifest = _catalog(tmp_path)
+    frozen = search_goal(
+        database,
+        "tomorrow inside the laboratory",
+        limit=4,
+        control="shuffled",
+        control_seed=17,
+    )
+
+    monkeypatch.setattr(catalog_module, "ALGORITHM_REVISION", "future-candidate-revision")
+    future = search_goal(
+        database,
+        "tomorrow inside the laboratory",
+        limit=4,
+        control="shuffled",
+        control_seed=17,
+    )
+
+    assert frozen["search_id"] != future["search_id"]
+    assert frozen["control_offset"] == future["control_offset"]
+    assert [row["section_id"] for row in frozen["results"]] == [row["section_id"] for row in future["results"]]
 
 
 def test_probability_lookup_is_append_only_and_weight_anchored(tmp_path):

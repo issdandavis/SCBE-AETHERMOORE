@@ -1,0 +1,276 @@
+{
+  "schema": "scbe.prime-token-v4-repair-evaluation.v1",
+  "status": "REPAIR_PASS",
+  "v3_result": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\independent-requests-20261107\\RESULT_FULL_FIELD.json",
+  "v3_result_sha256": "2aef71e703848ed5a4e8ec23704a1b8e8388fcb93eae7538d43be63400012471",
+  "benchmark": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\independent-requests-20261107\\BENCHMARK.json",
+  "benchmark_sha256": "886cef763c7e2eafdae338e40f0b53c0b8fce52086f110065b0461577a7e380d",
+  "catalog": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\local-pilot-v3\\catalog.sqlite3",
+  "catalog_sha256": "0c051ab5c27da8f70fd0d77830994e03bf55cda0224c696d06ac3cedf404b403",
+  "v3_algorithm_revision": "six-view-topology-v3",
+  "v4_algorithm_revision": "six-view-topology-v4",
+  "canonical_limit": 20,
+  "all_arm_ranks_identical": true,
+  "arm_comparisons": {
+    "full": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 7,
+          "mrr": 0.5091940001807175,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5091940001807175,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        }
+      }
+    ],
+    "lexical_only": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 9,
+          "mrr": 0.5143077635437567,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6129032258064516
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5143077635437567,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6129032258064516,
+          "missed_within_limit": 9
+        }
+      }
+    ],
+    "no_intervention": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 9,
+          "mrr": 0.510545905707196,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.510545905707196,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 9
+        }
+      }
+    ],
+    "no_five_w": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 10,
+          "mrr": 0.5016129032258064,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5016129032258064,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 10
+        }
+      }
+    ],
+    "no_prime": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 8,
+          "mrr": 0.5061986084756483,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5061986084756483,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 8
+        }
+      }
+    ],
+    "no_source": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 7,
+          "mrr": 0.5091940001807175,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5091940001807175,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        }
+      }
+    ],
+    "no_atomic": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 7,
+          "mrr": 0.510277088502895,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.510277088502895,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        }
+      }
+    ],
+    "no_speech": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 7,
+          "mrr": 0.5123973084074952,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5123973084074952,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        }
+      }
+    ],
+    "no_topology": [
+      {
+        "control_seed": 0,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 7,
+          "mrr": 0.5098462917011304,
+          "queries": 31,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.5098462917011304,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        }
+      }
+    ],
+    "shuffled_binding": [
+      {
+        "control_seed": 11,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 6,
+          "mrr": 0.30084485407066053,
+          "queries": 31,
+          "recall_at_1": 0.0967741935483871,
+          "recall_at_5": 0.5806451612903226
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.30084485407066053,
+          "recall_at_1": 0.0967741935483871,
+          "recall_at_5": 0.5806451612903226,
+          "missed_within_limit": 6
+        }
+      },
+      {
+        "control_seed": 29,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 1,
+          "mrr": 0.2663527615564967,
+          "queries": 31,
+          "recall_at_1": 0.12903225806451613,
+          "recall_at_5": 0.3225806451612903
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.2663527615564967,
+          "recall_at_1": 0.12903225806451613,
+          "recall_at_5": 0.3225806451612903,
+          "missed_within_limit": 1
+        }
+      },
+      {
+        "control_seed": 47,
+        "ranks_identical": true,
+        "v3_metrics": {
+          "missed_within_limit": 8,
+          "mrr": 0.24529098283342765,
+          "queries": 31,
+          "recall_at_1": 0.03225806451612903,
+          "recall_at_5": 0.5483870967741935
+        },
+        "v4_metrics": {
+          "queries": 31,
+          "mrr": 0.24529098283342765,
+          "recall_at_1": 0.03225806451612903,
+          "recall_at_5": 0.5483870967741935,
+          "missed_within_limit": 8
+        }
+      }
+    ]
+  },
+  "v4_status": "NO_GAIN",
+  "v4_gates": {
+    "lexical_only": {
+      "mean_difference": -0.005113763363039304,
+      "pooled_sd": 0.46231522633909117,
+      "two_pooled_sd": 0.9246304526781823,
+      "passes_two_pooled_sd": false
+    },
+    "no_intervention": {
+      "mean_difference": -0.0013519055264785808,
+      "pooled_sd": 0.4619888290887165,
+      "two_pooled_sd": 0.923977658177433,
+      "passes_two_pooled_sd": false
+    },
+    "shuffled_binding": {
+      "mean_difference": 0.2383644673605225,
+      "pooled_sd": 0.3770844057545706,
+      "two_pooled_sd": 0.7541688115091412,
+      "passes_two_pooled_sd": false
+    }
+  },
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "Post-hoc repair replay on requests already inspected during diagnosis. It proves canonical rank preservation and control execution only; it cannot establish prospective capability or authorize route promotion."
+}

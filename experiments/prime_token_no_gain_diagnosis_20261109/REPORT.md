@@ -59,4 +59,27 @@ Before any more weight training:
   `DIAGNOSIS_REPLAY.json`, SHA-256
   `b169c771a4d6f20aa08d6383b624018a9ae8a9186cce9baf7f73028d46badc4f`.
 
+## V4 deterministic routing repair
+
+Candidate revision `six-view-topology-v4` replaces the output-dependent
+`max(100, limit * 10)` frontier with a fixed, bounded 200-section topology
+frontier. The requested result limit is now applied only after final scores are
+complete. A 220-section regression fixture proves that top-5 is the prefix of
+top-20 while both calls use the same internal frontier.
+
+The first controlled replay (`RESULT_V4_REPAIR.json`) caught a second confound:
+the shuffled-control offset was salted with the candidate algorithm revision,
+so changing v3 to v4 silently changed all three controls. The control salt is
+now frozen independently of candidate revisions. A monkeypatch regression test
+proves that a future algorithm revision changes the search identity but not the
+shuffled binding or resulting ranks.
+
+`RESULT_V4_REPAIR_V2.json` re-ran the frozen 31-request development benchmark.
+All aligned, lexical, no-intervention, ablation, no-topology, and three shuffled
+control rank ledgers are exactly identical to v3. The candidate remains
+`NO_GAIN`: full MRR is 0.509194 versus 0.514308 for lexical-only, and no evidence
+gate passes. This repair therefore authorizes no route promotion, training, or
+partial unfreezing. Because these requests were already inspected during the
+diagnosis, the replay is post-hoc repair evidence, not a prospective holdout.
+
 
