@@ -67,4 +67,17 @@ mutable branch tip. Its verifier checks the pinned v4 Git blobs, frozen catalog,
 watcher configuration, admission state, and closed authority gates without
 opening the prospective scoring path.
 
+### Prospective v4 evaluator contract
+
+The preregistration originally pinned the topology-v4 catalog implementation,
+but the reusable one-shot prospective runner still identified the older
+`six-view-late-output-fusion-v1` experiment. The v4 result contract now lives
+in `prospective_v4_contract.py`, with an independent raw-ledger aggregate check
+in `verify_prospective_v4_result.py`. It closes three previously unimplemented
+parts of the frozen protocol: `no_topology` is a required effect gate, finite
+evaluation uncertainty is reported as two paired standard errors and combined
+with the existing two-pooled-SD threshold, and source-level regressions are
+checked before a pass can be reported. These files do not open labels or
+authorize scoring before the 30-request admission boundary.
+
 
