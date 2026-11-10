@@ -32,6 +32,7 @@ from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_contract 
 
 RUN_SCHEMA = "scbe.prime-token-topology-v4-run.v1"
 SUPPLEMENT_SCHEMA = "scbe.prime-token-prospective-contract-supplement.v1"
+RUNNER_SUPPLEMENT_SCHEMA = "scbe.prime-token-prospective-runner-supplement.v1"
 RUN_STATUS = "TOPOLOGY_V4_PROSPECTIVE_COMPLETE_NO_AUTOMATIC_PROMOTION"
 MODULE_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +67,48 @@ def _validate_contract_supplement(path: Path) -> dict[str, Any]:
     return supplement
 
 
+def _validate_runner_supplement(
+    path: Path, *, contract_supplement_path: Path
+) -> dict[str, Any]:
+    supplement = _load_object(path, label="runner supplement")
+    if supplement.get("schema") != RUNNER_SUPPLEMENT_SCHEMA:
+        raise ValueError("unknown runner supplement schema")
+    if supplement.get("status") != "FROZEN_BEFORE_ADMISSION_NO_SCORING":
+        raise ValueError("runner supplement is not frozen before admission")
+    if supplement.get("contract_supplement_sha256") != sha256_file(
+        contract_supplement_path
+    ):
+        raise ValueError("runner supplement targets another evaluator contract")
+    runner = supplement.get("runner")
+    if not isinstance(runner, Mapping):
+        raise ValueError("runner supplement has no runner declaration")
+    if runner.get("algorithm_revision") != ALGORITHM_REVISION:
+        raise ValueError("runner supplement targets another algorithm revision")
+    paths = {
+        "source_git_blob": Path(__file__).resolve(),
+        "replay_verifier_git_blob": MODULE_ROOT / "verify_prospective_v4_bundle.py",
+        "system_inventory_git_blob": MODULE_ROOT / "RUNNER_SYSTEM_INVENTORY.json",
+    }
+    for field, source in paths.items():
+        if _git_blob_sha1(source) != runner.get(field):
+            raise ValueError(f"local {source.name} differs from the frozen Git blob")
+    if sha256_file(MODULE_ROOT / "RUNNER_SYSTEM_INVENTORY.json") != runner.get(
+        "system_inventory_sha256"
+    ):
+        raise ValueError("runner system inventory hash mismatch")
+    if bool(supplement.get("labels_open_before_admission")):
+        raise ValueError("runner supplement permits labels before admission")
+    if not bool(supplement.get("deterministic_replay_required")):
+        raise ValueError("runner supplement does not require deterministic replay")
+    if not bool(supplement.get("exclusive_non_overwriting_output")):
+        raise ValueError("runner supplement does not require exclusive output")
+    if supplement.get("training_intake") != "NOT_AUTHORIZED":
+        raise ValueError("runner supplement unexpectedly authorizes training")
+    if supplement.get("promotion") != "NONE" or supplement.get("partial_unfreeze") != "NONE":
+        raise ValueError("runner supplement weakens the no-promotion boundary")
+    return supplement
+
+
 def build_v4_prospective_run(
     *,
     queue_path: str | Path,
@@ -74,6 +117,7 @@ def build_v4_prospective_run(
     source_inventory_path: str | Path,
     catalog_database: str | Path,
     contract_supplement_path: str | Path,
+    runner_supplement_path: str | Path,
     control_seeds: Sequence[int] = DEFAULT_CONTROL_SEEDS,
     limit: int = 20,
 ) -> dict[str, Any]:
@@ -83,6 +127,7 @@ def build_v4_prospective_run(
     source_file = Path(source_inventory_path).resolve(strict=True)
     catalog_file = Path(catalog_database).resolve(strict=True)
     supplement_file = Path(contract_supplement_path).resolve(strict=True)
+    runner_supplement_file = Path(runner_supplement_path).resolve(strict=True)
 
     queue = _load_object(queue_file, label="review queue")
     preparation = _load_object(preparation_file, label="preparation receipt")
@@ -99,6 +144,10 @@ def build_v4_prospective_run(
         source_inventory=source_inventory,
     )
     supplement = _validate_contract_supplement(supplement_file)
+    runner_supplement = _validate_runner_supplement(
+        runner_supplement_file,
+        contract_supplement_path=supplement_file,
+    )
 
     # Deliberately resolve and read labels only after every admission check above.
     labels_file = Path(labels_path).resolve(strict=True)
@@ -168,6 +217,9 @@ def build_v4_prospective_run(
         "contract_supplement": str(supplement_file),
         "contract_supplement_sha256": sha256_file(supplement_file),
         "contract_git_commit": supplement["contract"]["git_commit"],
+        "runner_supplement": str(runner_supplement_file),
+        "runner_supplement_sha256": sha256_file(runner_supplement_file),
+        "runner_git_commit": runner_supplement["runner"]["git_commit"],
         "implementation_hashes": {
             name: sha256_file(path) for name, path in implementation_paths.items()
         },
@@ -229,6 +281,7 @@ def main() -> int:
     parser.add_argument("--source-inventory", required=True)
     parser.add_argument("--catalog-database", required=True)
     parser.add_argument("--contract-supplement", required=True)
+    parser.add_argument("--runner-supplement", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--control-seed", type=int, action="append", default=[])
     parser.add_argument("--limit", type=int, default=20)
@@ -240,6 +293,7 @@ def main() -> int:
         source_inventory_path=args.source_inventory,
         catalog_database=args.catalog_database,
         contract_supplement_path=args.contract_supplement,
+        runner_supplement_path=args.runner_supplement,
         control_seeds=args.control_seed or DEFAULT_CONTROL_SEEDS,
         limit=args.limit,
     )

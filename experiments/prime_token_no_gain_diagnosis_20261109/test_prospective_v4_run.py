@@ -13,6 +13,7 @@ from tests.tokenizer.test_prime_token_prospective import _fixture
 
 from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_run import (
     MODULE_ROOT,
+    _git_blob_sha1,
     build_v4_prospective_run,
     write_bundle_exclusive,
 )
@@ -24,7 +25,34 @@ from experiments.prime_token_no_gain_diagnosis_20261109.verify_prospective_v4_bu
 SUPPLEMENT = MODULE_ROOT / "PROSPECTIVE_V4_CONTRACT_SUPPLEMENT.json"
 
 
-def _run(paths: dict[str, Path]) -> dict:
+def _runner_supplement(path: Path) -> Path:
+    inventory = MODULE_ROOT / "RUNNER_SYSTEM_INVENTORY.json"
+    payload = {
+        "schema": "scbe.prime-token-prospective-runner-supplement.v1",
+        "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+        "contract_supplement_sha256": sha256_file(SUPPLEMENT),
+        "runner": {
+            "git_commit": "synthetic-current-tree",
+            "algorithm_revision": "six-view-topology-v4",
+            "source_git_blob": _git_blob_sha1(MODULE_ROOT / "prospective_v4_run.py"),
+            "replay_verifier_git_blob": _git_blob_sha1(
+                MODULE_ROOT / "verify_prospective_v4_bundle.py"
+            ),
+            "system_inventory_git_blob": _git_blob_sha1(inventory),
+            "system_inventory_sha256": sha256_file(inventory),
+        },
+        "labels_open_before_admission": False,
+        "deterministic_replay_required": True,
+        "exclusive_non_overwriting_output": True,
+        "training_intake": "NOT_AUTHORIZED",
+        "promotion": "NONE",
+        "partial_unfreeze": "NONE",
+    }
+    path.write_bytes(json_bytes(payload))
+    return path
+
+
+def _run(paths: dict[str, Path], runner_supplement: Path) -> dict:
     return build_v4_prospective_run(
         queue_path=paths["queue"],
         labels_path=paths["labels"],
@@ -32,13 +60,15 @@ def _run(paths: dict[str, Path]) -> dict:
         source_inventory_path=paths["source_inventory"],
         catalog_database=paths["catalog"],
         contract_supplement_path=SUPPLEMENT,
+        runner_supplement_path=runner_supplement,
         control_seeds=(11, 29, 47),
         limit=5,
     )
 
 
 def test_v4_one_shot_run_reuses_source_chain_and_replays_exactly(tmp_path: Path) -> None:
-    bundle = _run(_fixture(tmp_path))
+    runner_supplement = _runner_supplement(tmp_path / "RUNNER_SUPPLEMENT.json")
+    bundle = _run(_fixture(tmp_path), runner_supplement)
     output = write_bundle_exclusive(tmp_path / "v4-bundle", bundle)
 
     assert bundle["result"]["candidate_arm"] == "full"
@@ -72,6 +102,7 @@ def test_v4_one_shot_run_reuses_source_chain_and_replays_exactly(tmp_path: Path)
 
 def test_v4_runner_rejects_subfloor_queue_before_reading_labels(tmp_path: Path) -> None:
     paths = _fixture(tmp_path)
+    runner_supplement = _runner_supplement(tmp_path / "RUNNER_SUPPLEMENT.json")
     queue = json.loads(paths["queue"].read_text(encoding="utf-8"))
     queue["candidates"] = deepcopy(queue["candidates"][:29])
     queue["candidate_count"] = 29
@@ -81,4 +112,4 @@ def test_v4_runner_rejects_subfloor_queue_before_reading_labels(tmp_path: Path) 
     paths["labels"].unlink()
 
     with pytest.raises(ValueError, match="at least 30 candidates"):
-        _run(paths)
+        _run(paths, runner_supplement)

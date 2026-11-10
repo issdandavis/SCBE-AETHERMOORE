@@ -29,6 +29,7 @@ from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_run impor
     RUN_SCHEMA,
     RUN_STATUS,
     _validate_contract_supplement,
+    _validate_runner_supplement,
 )
 from experiments.prime_token_no_gain_diagnosis_20261109.verify_prospective_v4_result import (
     verify_result,
@@ -98,6 +99,25 @@ def verify_v4_bundle(
                 errors.append("contract Git commit binding mismatch")
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
             errors.append(f"contract supplement invalid: {exc}")
+    runner_supplement = Path(str(receipt.get("runner_supplement") or ""))
+    if (
+        not runner_supplement.is_file()
+        or _sha256_file(runner_supplement)
+        != receipt.get("runner_supplement_sha256")
+    ):
+        errors.append("runner supplement file hash mismatch")
+    elif supplement.is_file():
+        try:
+            runner_declaration = _validate_runner_supplement(
+                runner_supplement,
+                contract_supplement_path=supplement,
+            )
+            if runner_declaration["runner"]["git_commit"] != receipt.get(
+                "runner_git_commit"
+            ):
+                errors.append("runner Git commit binding mismatch")
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            errors.append(f"runner supplement invalid: {exc}")
 
     source_chain = _load_source_chain(root, receipt, errors)
     _verify_source_chain(source_chain, benchmark=benchmark, receipt=receipt, errors=errors)

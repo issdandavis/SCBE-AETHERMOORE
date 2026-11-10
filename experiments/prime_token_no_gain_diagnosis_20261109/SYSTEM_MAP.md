@@ -126,4 +126,10 @@ integration test, and pre-build system inventory to commit
 preregistration and the evaluator-contract supplement, so neither admission nor
 scoring mechanics can be substituted independently after labels exist.
 
+The executable runner additionally requires a runner supplement at invocation
+and checks its own Git blob, the replay-verifier blob, inventory blob/hash,
+contract-supplement hash, authority fields, and admission ordering before labels
+are read. This closes the gap between an externally audited runner declaration
+and the code that actually performs the one-shot run.
+
 
