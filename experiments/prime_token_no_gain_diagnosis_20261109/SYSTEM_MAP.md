@@ -1,0 +1,50 @@
+# Prime-token no-gain diagnosis map
+
+Status: bounded post-hoc diagnosis only. No tokenizer, catalog, model weight,
+serving pointer, promotion state, or prospective holdout is modified.
+
+```text
+independent external requests (31)
+  -> frozen benchmark labels
+  -> pinned local-pilot-v3 catalog.sqlite3
+  -> six-view-topology-v3 search
+       lexical | five_w | speech | atomic | prime | source
+  -> per-arm stored ranks and controls
+  -> read-only score-coverage replay
+  -> DIAGNOSIS.json
+```
+
+## Nodes
+
+| Node | Exact path | Role | Status |
+|---|---|---|---|
+| Catalog | `C:\dev\clay-training-runs\prime-token-catalog-20261106\local-pilot-v3\catalog.sqlite3` | Frozen retrieval data and typed view memberships | SHA-256 pinned by result |
+| Benchmark | `C:\dev\clay-training-runs\prime-token-catalog-20261106\independent-requests-20261107\BENCHMARK.json` | 31 externally authored requests and reviewed relevant-source suffixes | Development evidence; source-concentrated |
+| Result | `C:\dev\clay-training-runs\prime-token-catalog-20261106\independent-requests-20261107\RESULT_FULL_FIELD.json` | Existing full/ablation/shuffled rank ledger | Terminal `NO_GAIN` |
+| Search | `python\scbe\prime_token_catalog.py` | Deterministic six-view scoring and topology | Reused unchanged |
+| Diagnosis | `diagnose_no_gain.py` | Replays scores read-only and measures coverage, rank movement, ablation identity, and output-limit sensitivity | Complete, no training |
+| Prospective holdout | `C:\dev\clay-training-runs\prime-token-catalog-20261106\prospective-watcher-20261107` | Future post-freeze independent review | Sealed from this diagnosis; 1/30 at start |
+
+## Gate
+
+- This run may explain the observed negative result but may not turn the same 31
+  requests into a capability claim.
+- Any new route derived from this diagnosis must be frozen before evaluation on
+  new source-disjoint requests.
+- A candidate must beat lexical/no-intervention, shuffled binding, and a matched
+  control beyond the declared uncertainty gate before promotion or unfreezing.
+
+## Measured update
+
+- `DIAGNOSIS_V2.json` exactly replayed 31 full and lexical outcomes with zero
+  mismatches.
+- Atomic and prime matched every catalog section; speech matched 99.96%; source
+  was absent from every query; Five-W averaged 45.64% coverage.
+- The current output-limit-dependent topology frontier changed 28/31 full
+  rankings when instrumentation expanded the limit. This is now a required fix
+  for the next frozen candidate, not evidence for current capability.
+- Targeted benchmark tests pass 17/17. Two independent diagnostic writes are
+  byte-identical at SHA-256
+  `b169c771a4d6f20aa08d6383b624018a9ae8a9186cce9baf7f73028d46badc4f`.
+
+

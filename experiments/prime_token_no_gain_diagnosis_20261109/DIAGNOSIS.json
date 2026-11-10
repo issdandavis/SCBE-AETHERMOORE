@@ -1,0 +1,1672 @@
+{
+  "schema": "scbe.prime-token-no-gain-diagnosis.v1",
+  "status": "DIAGNOSIS_COMPLETE_NO_TUNING",
+  "inputs": {
+    "result": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\independent-requests-20261107\\RESULT_FULL_FIELD.json",
+    "result_sha256": "2aef71e703848ed5a4e8ec23704a1b8e8388fcb93eae7538d43be63400012471",
+    "benchmark": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\independent-requests-20261107\\BENCHMARK.json",
+    "benchmark_sha256": "886cef763c7e2eafdae338e40f0b53c0b8fce52086f110065b0461577a7e380d",
+    "catalog": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\local-pilot-v3\\catalog.sqlite3",
+    "catalog_sha256": "0c051ab5c27da8f70fd0d77830994e03bf55cda0224c696d06ac3cedf404b403",
+    "algorithm_revision": "six-view-topology-v3"
+  },
+  "query_count": 31,
+  "section_count": 364,
+  "stored_result_status": "NO_GAIN",
+  "stored_comparisons": {
+    "full_vs_lexical_only": {
+      "queries": 31,
+      "better": 5,
+      "tied": 22,
+      "worse": 4,
+      "exact_rank_identity": 22,
+      "mean_reciprocal_rank_delta": -0.005113763363039304
+    },
+    "full_vs_no_atomic": {
+      "queries": 31,
+      "better": 1,
+      "tied": 25,
+      "worse": 5,
+      "exact_rank_identity": 25,
+      "mean_reciprocal_rank_delta": -0.0010830883221775065
+    },
+    "full_vs_no_five_w": {
+      "queries": 31,
+      "better": 4,
+      "tied": 26,
+      "worse": 1,
+      "exact_rank_identity": 26,
+      "mean_reciprocal_rank_delta": 0.0075810969549109965
+    },
+    "full_vs_no_intervention": {
+      "queries": 31,
+      "better": 4,
+      "tied": 22,
+      "worse": 5,
+      "exact_rank_identity": 22,
+      "mean_reciprocal_rank_delta": -0.0013519055264785808
+    },
+    "full_vs_no_prime": {
+      "queries": 31,
+      "better": 2,
+      "tied": 27,
+      "worse": 2,
+      "exact_rank_identity": 27,
+      "mean_reciprocal_rank_delta": 0.002995391705069124
+    },
+    "full_vs_no_source": {
+      "queries": 31,
+      "better": 0,
+      "tied": 31,
+      "worse": 0,
+      "exact_rank_identity": 31,
+      "mean_reciprocal_rank_delta": 0.0
+    },
+    "full_vs_no_speech": {
+      "queries": 31,
+      "better": 2,
+      "tied": 25,
+      "worse": 4,
+      "exact_rank_identity": 25,
+      "mean_reciprocal_rank_delta": -0.0032033082267777157
+    },
+    "full_vs_no_topology": {
+      "queries": 31,
+      "better": 0,
+      "tied": 27,
+      "worse": 4,
+      "exact_rank_identity": 27,
+      "mean_reciprocal_rank_delta": -0.0006522915204129629
+    }
+  },
+  "relevant_source_distribution": {
+    "content/book/pip-from-the-terminal/manuscript.md": 4,
+    "dev/loom/clay_sieve.py": 14,
+    "dev/loom/wall_5w.py": 5,
+    "docs/research/live-signal/tongue_braid_residual_note.md": 8
+  },
+  "view_summary": {
+    "lexical": {
+      "query_present": 31,
+      "matched_any_section": 31,
+      "matched_relevant_source": 30,
+      "nonzero_section_rows": 6470,
+      "mean_section_coverage_fraction": 0.5733782346685572,
+      "maximum_section_coverage_fraction": 0.8186813186813187,
+      "mean_query_maximum_raw_score": 91.67855119763635
+    },
+    "five_w": {
+      "query_present": 31,
+      "matched_any_section": 31,
+      "matched_relevant_source": 26,
+      "nonzero_section_rows": 5150,
+      "mean_section_coverage_fraction": 0.456398440269408,
+      "maximum_section_coverage_fraction": 0.5247252747252747,
+      "mean_query_maximum_raw_score": 24.411321794452313
+    },
+    "speech": {
+      "query_present": 31,
+      "matched_any_section": 31,
+      "matched_relevant_source": 31,
+      "nonzero_section_rows": 11280,
+      "mean_section_coverage_fraction": 0.9996455157745481,
+      "maximum_section_coverage_fraction": 1.0,
+      "mean_query_maximum_raw_score": 218.32401346559587
+    },
+    "atomic": {
+      "query_present": 31,
+      "matched_any_section": 31,
+      "matched_relevant_source": 31,
+      "nonzero_section_rows": 11284,
+      "mean_section_coverage_fraction": 1.0,
+      "maximum_section_coverage_fraction": 1.0,
+      "mean_query_maximum_raw_score": 194.62257835536278
+    },
+    "prime": {
+      "query_present": 31,
+      "matched_any_section": 31,
+      "matched_relevant_source": 31,
+      "nonzero_section_rows": 11284,
+      "mean_section_coverage_fraction": 1.0,
+      "maximum_section_coverage_fraction": 1.0,
+      "mean_query_maximum_raw_score": 189.03902853357275
+    },
+    "source": {
+      "query_present": 0,
+      "matched_any_section": 0,
+      "matched_relevant_source": 0,
+      "nonzero_section_rows": 0,
+      "mean_section_coverage_fraction": 0.0,
+      "maximum_section_coverage_fraction": 0.0,
+      "mean_query_maximum_raw_score": 0.0
+    }
+  },
+  "full_vs_lexical_structure": {
+    "queries_with_top_twenty_order_changes": 31,
+    "mean_nonlexical_only_sections": 155.29032258064515,
+    "maximum_nonlexical_only_sections": 266
+  },
+  "rerun_mismatches": [
+    {
+      "query_id": "request-98cfb35947150418",
+      "stored_full": 4,
+      "rerun_full": 3,
+      "stored_lexical": 10,
+      "rerun_lexical": 10
+    },
+    {
+      "query_id": "request-0506d0c2c1be0551",
+      "stored_full": 4,
+      "rerun_full": 4,
+      "stored_lexical": 5,
+      "rerun_lexical": 4
+    },
+    {
+      "query_id": "request-8daabb88ae073b6e",
+      "stored_full": null,
+      "rerun_full": 46,
+      "stored_lexical": null,
+      "rerun_lexical": 23
+    },
+    {
+      "query_id": "request-650ab76348e7ce4f",
+      "stored_full": 20,
+      "rerun_full": 21,
+      "stored_lexical": null,
+      "rerun_lexical": 24
+    },
+    {
+      "query_id": "request-a39bea80294f7bd6",
+      "stored_full": null,
+      "rerun_full": 24,
+      "stored_lexical": null,
+      "rerun_lexical": 21
+    },
+    {
+      "query_id": "request-b44a2c3ed855d499",
+      "stored_full": null,
+      "rerun_full": 30,
+      "stored_lexical": null,
+      "rerun_lexical": 23
+    },
+    {
+      "query_id": "request-35daf04e3db92804",
+      "stored_full": 14,
+      "rerun_full": 15,
+      "stored_lexical": null,
+      "rerun_lexical": 22
+    },
+    {
+      "query_id": "request-365e599d93879c45",
+      "stored_full": 14,
+      "rerun_full": 13,
+      "stored_lexical": 19,
+      "rerun_lexical": 19
+    },
+    {
+      "query_id": "request-b1850990800c086d",
+      "stored_full": null,
+      "rerun_full": 46,
+      "stored_lexical": null,
+      "rerun_lexical": 26
+    },
+    {
+      "query_id": "request-fccaa3b76c574d18",
+      "stored_full": null,
+      "rerun_full": 43,
+      "stored_lexical": null,
+      "rerun_lexical": 35
+    },
+    {
+      "query_id": "request-c0b92df071810b25",
+      "stored_full": null,
+      "rerun_full": 25,
+      "stored_lexical": null,
+      "rerun_lexical": 24
+    },
+    {
+      "query_id": "request-5f75700c467345ed",
+      "stored_full": null,
+      "rerun_full": 24,
+      "stored_lexical": null,
+      "rerun_lexical": 25
+    },
+    {
+      "query_id": "request-30e11ece7511d9ed",
+      "stored_full": 17,
+      "rerun_full": 19,
+      "stored_lexical": 11,
+      "rerun_lexical": 11
+    }
+  ],
+  "per_query": [
+    {
+      "query_id": "request-f5bf7822f5a317e3",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 145,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6016483516483516,
+          "relevant_raw_score": 105.09255512669634,
+          "maximum_raw_score": 114.43591445694203
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.718223206732542,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 249.97988713245266,
+          "maximum_raw_score": 265.85394967979636
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 217.37517402179446,
+          "maximum_raw_score": 217.37517402179446
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 195.19907623965665,
+          "maximum_raw_score": 195.19907623965665
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-154458444011192d",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 158,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5659340659340659,
+          "relevant_raw_score": 70.60578627104718,
+          "maximum_raw_score": 70.60578627104718
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 210.36940572842434,
+          "maximum_raw_score": 210.36940572842434
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 174.19899409818242,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 117.70593791993775,
+          "maximum_raw_score": 118.50334092690177
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-725968af07fc86ee",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 195,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.4642857142857143,
+          "relevant_raw_score": 33.88207769501236,
+          "maximum_raw_score": 33.88207769501236
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.3956043956043956,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 17.735099087304068
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 0.9972527472527473,
+          "relevant_raw_score": 75.02814843485436,
+          "maximum_raw_score": 88.20472361256945
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 163.32009040571495,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 42.49242353044248,
+          "maximum_raw_score": 45.14495497983979
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-fd93510cd47b181b",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 190,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.47802197802197804,
+          "relevant_raw_score": 49.963723454445216,
+          "maximum_raw_score": 49.963723454445216
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 169.98965581252074,
+          "maximum_raw_score": 169.98965581252074
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 174.19899409818242,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 98.98455091706109,
+          "maximum_raw_score": 99.6512201306423
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-2857bbec801ebb13",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 156,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5714285714285714,
+          "relevant_raw_score": 111.67777050360858,
+          "maximum_raw_score": 111.67777050360858
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.718223206732542,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 254.6492024242889,
+          "maximum_raw_score": 264.24941040652647
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 171.28585802229867,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 227.08252544115714,
+          "maximum_raw_score": 227.08252544115714
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-9a86d5ce15b126b9",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 169,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5357142857142857,
+          "relevant_raw_score": 68.9282718152985,
+          "maximum_raw_score": 68.9282718152985
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.3956043956043956,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 17.735099087304068
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 192.2409605316795,
+          "maximum_raw_score": 192.2409605316795
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 212.6772814326265,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 87.65646752845062,
+          "maximum_raw_score": 88.25287768621563
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-2cb096ddf125261c",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 123,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6620879120879121,
+          "relevant_raw_score": 142.91820579942697,
+          "maximum_raw_score": 142.91820579942697
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 301.3589689164275,
+          "maximum_raw_score": 301.3589689164275
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 223.62967837172786,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 256.434844169558,
+          "maximum_raw_score": 258.8180374014357
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-7e84dfe2f402d92a",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 145,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6016483516483516,
+          "relevant_raw_score": 91.07028716391318,
+          "maximum_raw_score": 91.07028716391318
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 22.68275996519424,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 198.37643390460835,
+          "maximum_raw_score": 236.2958061270902
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 205.22199587918,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 180.75873928338288,
+          "maximum_raw_score": 195.19907623965665
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-4bc0d4165e8c22db",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 122,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6648351648351648,
+          "relevant_raw_score": 214.26719023388935,
+          "maximum_raw_score": 214.26719023388935
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 349.1012139005797,
+          "maximum_raw_score": 349.1012139005797
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 223.62967837172786,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 367.59280298459515,
+          "maximum_raw_score": 369.14004753422114
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-ae4ffa21d2e30ec0",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 127,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6510989010989011,
+          "relevant_raw_score": 233.30275772309562,
+          "maximum_raw_score": 233.30275772309562
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 335.151775948674,
+          "maximum_raw_score": 335.151775948674
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 212.6772814326265,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 411.29836937182966,
+          "maximum_raw_score": 419.7808820936865
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-eab43a8a825bb76e",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 154,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5769230769230769,
+          "relevant_raw_score": 93.93432972315571,
+          "maximum_raw_score": 100.30231711304134
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 243.53232185469923,
+          "maximum_raw_score": 243.53232185469923
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 183.87311588893812,
+          "maximum_raw_score": 183.87311588893812
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 200.50493899848638,
+          "maximum_raw_score": 201.550420027734
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-956d5b26090acf64",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 266,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.2692307692307692,
+          "relevant_raw_score": 39.777283845112336,
+          "maximum_raw_score": 39.777283845112336
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.3956043956043956,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 17.735099087304068
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 92.42840314750082,
+          "maximum_raw_score": 92.42840314750082
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 164.37916752677367,
+          "maximum_raw_score": 167.0599528496009
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 32.897725416232475,
+          "maximum_raw_score": 34.32954565653556
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-efb50eaa4cdc7653",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 134,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6318681318681318,
+          "relevant_raw_score": 207.76176060438775,
+          "maximum_raw_score": 207.76176060438775
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 326.1833549657338,
+          "maximum_raw_score": 326.1833549657338
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 212.6772814326265,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 373.1163759845818,
+          "maximum_raw_score": 374.6636205342078
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-7ac7a8655498cf7a",
+      "relevant_source_suffix": "dev/loom/clay_sieve.py",
+      "stored_full_rank": 1,
+      "stored_lexical_rank": 1,
+      "nonlexical_only_sections": 162,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.554945054945055,
+          "relevant_raw_score": 94.19671377721812,
+          "maximum_raw_score": 96.884926477243
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 23.584947159109603,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 275.7803052540092,
+          "maximum_raw_score": 275.7803052540092
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 183.87311588893812,
+          "maximum_raw_score": 183.87311588893812
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 168.5078516168775,
+          "maximum_raw_score": 169.98691314048804
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-98cfb35947150418",
+      "relevant_source_suffix": "dev/loom/wall_5w.py",
+      "stored_full_rank": 4,
+      "stored_lexical_rank": 10,
+      "nonlexical_only_sections": 244,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.32967032967032966,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 18.677049822026678
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.036865416555028,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 51.60225031974354,
+          "maximum_raw_score": 81.44362195591995
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 123.64718062514933,
+          "maximum_raw_score": 150.3926221912462
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 56.32781422632372,
+          "maximum_raw_score": 69.28666656586137
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-75dfd602e9382a3b",
+      "relevant_source_suffix": "dev/loom/wall_5w.py",
+      "stored_full_rank": 4,
+      "stored_lexical_rank": 3,
+      "nonlexical_only_sections": 137,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6236263736263736,
+          "relevant_raw_score": 76.45556494967992,
+          "maximum_raw_score": 86.10960094021584
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.036865416555028,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 195.98753565763937,
+          "maximum_raw_score": 215.6877547542662
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 167.5141616544263,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 190.43837502217463,
+          "maximum_raw_score": 290.1972721660925
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-6e1aca686112ea6f",
+      "relevant_source_suffix": "dev/loom/wall_5w.py",
+      "stored_full_rank": 4,
+      "stored_lexical_rank": 3,
+      "nonlexical_only_sections": 126,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6538461538461539,
+          "relevant_raw_score": 110.13297094878993,
+          "maximum_raw_score": 152.93189635911796
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.036865416555028,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 253.32405731084341,
+          "maximum_raw_score": 317.564657211319
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 181.13249409212315,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 184.68896476807663,
+          "maximum_raw_score": 278.13148915424813
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-aaf2983a8ca562e0",
+      "relevant_source_suffix": "dev/loom/wall_5w.py",
+      "stored_full_rank": 3,
+      "stored_lexical_rank": 3,
+      "nonlexical_only_sections": 129,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6456043956043956,
+          "relevant_raw_score": 83.55480737575373,
+          "maximum_raw_score": 110.55221850431666
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.036865416555028,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 222.90309135930576,
+          "maximum_raw_score": 280.3916403036118
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 181.13249409212315,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 199.19117976005333,
+          "maximum_raw_score": 307.3781629628612
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-0506d0c2c1be0551",
+      "relevant_source_suffix": "dev/loom/wall_5w.py",
+      "stored_full_rank": 4,
+      "stored_lexical_rank": 5,
+      "nonlexical_only_sections": 132,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6373626373626373,
+          "relevant_raw_score": 74.45366399401357,
+          "maximum_raw_score": 142.5852062302538
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.036865416555028,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 216.4699612130575,
+          "maximum_raw_score": 296.0706201162621
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 181.13249409212315,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 152.45881959704312,
+          "maximum_raw_score": 214.4674959714783
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-8daabb88ae073b6e",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 173,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 14.387249079810868,
+          "maximum_raw_score": 39.38786431770517
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.03021978021978022,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 43.54792864242656
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 0.9972527472527473,
+          "relevant_raw_score": 42.58153734794779,
+          "maximum_raw_score": 107.4244099799505
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 82.5662283822905,
+          "maximum_raw_score": 150.3926221912462
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 26.05951412680038,
+          "maximum_raw_score": 124.61482788796347
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-650ab76348e7ce4f",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": 20,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 232,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.3626373626373626,
+          "relevant_raw_score": 11.208090184122433,
+          "maximum_raw_score": 31.00187234414069
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.3956043956043956,
+          "relevant_raw_score": 16.92844529990753,
+          "maximum_raw_score": 17.735099087304068
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 33.94061453983258,
+          "maximum_raw_score": 138.87658375036568
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 94.98810124924525,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 42.88455989274746,
+          "maximum_raw_score": 63.36339477969847
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-a39bea80294f7bd6",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 147,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5961538461538461,
+          "relevant_raw_score": 36.429499207167225,
+          "maximum_raw_score": 83.78049639557908
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 16.565434790746917,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 105.99177150582054,
+          "maximum_raw_score": 252.13794668154978
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 112.92734762264979,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 99.5684599597674,
+          "maximum_raw_score": 220.44623288061536
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-b44a2c3ed855d499",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 166,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5439560439560439,
+          "relevant_raw_score": 15.17740562070852,
+          "maximum_raw_score": 55.52373602707693
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.03021978021978022,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 43.54792864242656
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 0.9972527472527473,
+          "relevant_raw_score": 76.47836405032172,
+          "maximum_raw_score": 154.13041420248027
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 112.92734762264979,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 34.298856167429996,
+          "maximum_raw_score": 124.61482788796347
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-35daf04e3db92804",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": 14,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 173,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 9.134594640430077,
+          "maximum_raw_score": 44.47547171487409
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.04120879120879121,
+          "relevant_raw_score": 34.4882352724191,
+          "maximum_raw_score": 35.46048915179978
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 33.72820257337648,
+          "maximum_raw_score": 154.40683268874244
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 87.0640131870923,
+          "maximum_raw_score": 183.87311588893812
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 77.99772725756287,
+          "maximum_raw_score": 83.26235568538385
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-365e599d93879c45",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": 14,
+      "stored_lexical_rank": 19,
+      "nonlexical_only_sections": 178,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.510989010989011,
+          "relevant_raw_score": 14.83150021295419,
+          "maximum_raw_score": 36.00959046999456
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.3956043956043956,
+          "relevant_raw_score": 16.92844529990753,
+          "maximum_raw_score": 17.735099087304068
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 0.9972527472527473,
+          "relevant_raw_score": 43.19534778627121,
+          "maximum_raw_score": 109.38995320250845
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 94.98810124924525,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 40.47447696476838,
+          "maximum_raw_score": 57.24855537824949
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-b1850990800c086d",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 154,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5769230769230769,
+          "relevant_raw_score": 11.69219337230885,
+          "maximum_raw_score": 47.08160640824602
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 16.565434790746917,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 84.00630978387754,
+          "maximum_raw_score": 203.0545747591787
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 112.92734762264979,
+          "maximum_raw_score": 183.87311588893812
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 80.95921686703545,
+          "maximum_raw_score": 157.2378811594552
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-fccaa3b76c574d18",
+      "relevant_source_suffix": "docs/research/live-signal/tongue_braid_residual_note.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 124,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.6593406593406593,
+          "relevant_raw_score": 23.54599222551904,
+          "maximum_raw_score": 115.4802680241875
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 16.565434790746917,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 112.04916419116974,
+          "maximum_raw_score": 295.9256141521069
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 116.88177610154337,
+          "maximum_raw_score": 212.6772814326265
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 113.36227824493278,
+          "maximum_raw_score": 358.2665957277957
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-c0b92df071810b25",
+      "relevant_source_suffix": "content/book/pip-from-the-terminal/manuscript.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 76,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.7912087912087912,
+          "relevant_raw_score": 36.94455062556131,
+          "maximum_raw_score": 102.58052860799486
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 17.67890241913722,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 96.80901196175884,
+          "maximum_raw_score": 262.58945523095935
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 146.08298933583444,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 131.2174612809492,
+          "maximum_raw_score": 307.3781629628612
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-5f75700c467345ed",
+      "relevant_source_suffix": "content/book/pip-from-the-terminal/manuscript.md",
+      "stored_full_rank": null,
+      "stored_lexical_rank": null,
+      "nonlexical_only_sections": 147,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5961538461538461,
+          "relevant_raw_score": 20.46269081290984,
+          "maximum_raw_score": 60.14905791494817
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 17.67890241913722,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 91.98855614985618,
+          "maximum_raw_score": 202.13112808401104
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 140.10724063952574,
+          "maximum_raw_score": 203.32471012510953
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 68.76357096807997,
+          "maximum_raw_score": 105.90717454909591
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-30e11ece7511d9ed",
+      "relevant_source_suffix": "content/book/pip-from-the-terminal/manuscript.md",
+      "stored_full_rank": 17,
+      "stored_lexical_rank": 11,
+      "nonlexical_only_sections": 164,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.5494505494505495,
+          "relevant_raw_score": 18.55772576451804,
+          "maximum_raw_score": 38.092240962499744
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 16.507295149745442,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 54.5910377243013,
+          "maximum_raw_score": 99.19461215882623
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 107.33290553441009,
+          "maximum_raw_score": 174.19899409818242
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 62.08501606983905,
+          "maximum_raw_score": 105.90717454909591
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    },
+    {
+      "query_id": "request-9f419e38814386bc",
+      "relevant_source_suffix": "content/book/pip-from-the-terminal/manuscript.md",
+      "stored_full_rank": 5,
+      "stored_lexical_rank": 2,
+      "nonlexical_only_sections": 66,
+      "top_twenty_order_changed": true,
+      "views": {
+        "lexical": {
+          "query_present": true,
+          "coverage_fraction": 0.8186813186813187,
+          "relevant_raw_score": 76.23334009593421,
+          "maximum_raw_score": 101.83810892708598
+        },
+        "five_w": {
+          "query_present": true,
+          "coverage_fraction": 0.5247252747252747,
+          "relevant_raw_score": 20.926297042329324,
+          "maximum_raw_score": 23.718223206732542
+        },
+        "speech": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 38.994658190111245,
+          "maximum_raw_score": 246.88434231518255
+        },
+        "atomic": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 116.47863900290068,
+          "maximum_raw_score": 223.62967837172786
+        },
+        "prime": {
+          "query_present": true,
+          "coverage_fraction": 1.0,
+          "relevant_raw_score": 154.5952847219363,
+          "maximum_raw_score": 195.19907623965665
+        },
+        "source": {
+          "query_present": false,
+          "coverage_fraction": 0.0,
+          "relevant_raw_score": 0.0,
+          "maximum_raw_score": 0.0
+        }
+      }
+    }
+  ],
+  "promotion": "NONE",
+  "claim_boundary": "Post-hoc diagnosis of an existing development result. The same 31 requests must not be reused as an unbiased capability holdout, and no model or route was trained, tuned, promoted, or partially unfrozen."
+}
