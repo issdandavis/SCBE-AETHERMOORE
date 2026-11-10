@@ -62,4 +62,9 @@ retains suppressed evidence for audit and includes equal-count random feature
 controls, but it is not the active route and is excluded from prospective
 scoring. The unmodified v4 route remains the only candidate boundary.
 
+The prospective boundary is now a hash-pinned preregistration rather than a
+mutable branch tip. Its verifier checks the pinned v4 Git blobs, frozen catalog,
+watcher configuration, admission state, and closed authority gates without
+opening the prospective scoring path.
+
 

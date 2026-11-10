@@ -100,4 +100,20 @@ All nine uncertainty gates failed. The threshold must not be tuned on these same
 requests, and this route must not be sent to the prospective holdout. Status:
 `POST_HOC_NO_GAIN`; promotion and partial unfreeze remain `NONE`.
 
+## Prospective protocol frozen before admission
+
+`PROSPECTIVE_V4_PREREGISTRATION.json` pins the clean v4 candidate at commit
+`3b6dabdf31609760948a8eccfdd929b3c6efd970`, including exact Git blobs for the
+catalog search, evaluator, regression test, and canonical replay result. It also
+pins the catalog database and manifest hashes, watcher configuration, 30-request
+admission floor, source/session-disjoint requirement, result limit, shuffled
+seeds, uncertainty rule, independent replay requirement, and default `NONE`
+promotion/unfreeze decisions. The refuted density sieve is explicitly excluded.
+
+`PROSPECTIVE_V4_VERIFICATION.json` passed every frozen-state check at 1/30
+candidates with scoring and training intake still closed. The verifier performs
+no retrieval scoring and changes no weights. Future evaluation must execute the
+pinned candidate commit from a clean bounded worktree after admission, not the
+later experimental branch state.
+
 

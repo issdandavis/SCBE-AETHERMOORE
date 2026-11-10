@@ -1,0 +1,63 @@
+{
+  "schema": "scbe.prime-token-prospective-preregistration.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "candidate": {
+    "name": "six-view-topology-v4-limit-independent",
+    "git_commit": "3b6dabdf31609760948a8eccfdd929b3c6efd970",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "1c21b0dae63e05b1713579afa37ddfdf8e71286f",
+    "topology_frontier_budget": 200,
+    "result_limit": 20,
+    "selective_sieve_enabled": false,
+    "weights_changed": false
+  },
+  "evaluator": {
+    "source_git_blob": "178f8c10c17a5bb6da415695caf1aeabc27fcdeb",
+    "catalog_test_git_blob": "e2c452e1f73e8cbf0e31c518386256f243482eb2",
+    "repair_result_git_blob": "c9d984039a7ccc41055e3fea558d8d188fa664f1",
+    "repair_result_sha256": "dec09400478d1af9b4489fb1175aa9368ec9748a2c41c64e06ffd55685c25144"
+  },
+  "catalog_boundary": {
+    "database": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\catalog-v6-codex-user-20261107\\catalog.sqlite3",
+    "database_sha256": "1839d609bc8e7263263e4c83d1bac2c3645285a9a664abfc6e9f292cc0b2fba0",
+    "manifest": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\catalog-v6-codex-user-20261107\\MANIFEST.json",
+    "manifest_sha256": "ccfff2e570b29a2e0c2b18bf10986d6d83a13bb4df50f9ef7c7cf5353dfc3dbc"
+  },
+  "prospective_intake": {
+    "watcher_status": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\prospective-watcher-20261107\\WATCHER_STATUS.json",
+    "watcher_config": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\prospective-watcher-20261107\\watcher-headless-config-closed-snapshot-v3.json",
+    "watcher_config_sha256": "16b9ad2ba2b0ba2ecadcdf24095d16b101591b33a17c9d134769d2a7e157a803",
+    "collector_sha256": "2bd78ac15c6c1a3099a9a64d4c13252a25135f6e65b777bf8af6863ddb23ea26",
+    "harvester_sha256": "23e1aa54f8620e50c8a9db0ceeeb83c80658297bc0d38059cf389392d7d7186d",
+    "minimum_candidates": 30,
+    "requires_closed_sources": true,
+    "requires_source_session_disjoint": true,
+    "open_sources_deferred": true,
+    "score_before_admission": false
+  },
+  "controls": {
+    "lexical_only": true,
+    "no_intervention": true,
+    "no_topology": true,
+    "shuffled_binding_seeds": [11, 29, 47],
+    "unchanged_v3_rank_replay": true,
+    "frozen_parent_weights": true
+  },
+  "promotion_gate": {
+    "candidate_must_beat_every_required_control": true,
+    "minimum_effect": "greater_than_max_of_two_pooled_sd_and_finite_evaluation_uncertainty",
+    "independent_replay_required": true,
+    "per_source_regression_check_required": true,
+    "partial_unfreeze_default": "NONE",
+    "promotion_default": "NONE"
+  },
+  "excluded_candidates": [
+    {
+      "name": "auxiliary-density-sieve-0.95",
+      "commit": "205a783ba825317b2139ab0621cd8ffafb849e20",
+      "status": "POST_HOC_NO_GAIN",
+      "prospective_scoring_authorized": false
+    }
+  ],
+  "claim_boundary": "This file freezes mechanics and controls before the 30-request admission boundary. It authorizes neither scoring nor training now. Future scoring must execute the pinned candidate commit in a bounded clean worktree and preserve the source-disjoint per-request ledger."
+}

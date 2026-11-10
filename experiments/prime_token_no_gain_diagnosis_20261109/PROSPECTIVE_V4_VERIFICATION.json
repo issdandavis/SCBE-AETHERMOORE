@@ -1,0 +1,28 @@
+{
+  "schema": "scbe.prime-token-prospective-preregistration-verification.v1",
+  "status": "PASS_FROZEN_NO_SCORING",
+  "preregistration": "C:\\dev\\_wt_scbe_prime_route_diag_20261109\\experiments\\prime_token_no_gain_diagnosis_20261109\\PROSPECTIVE_V4_PREREGISTRATION.json",
+  "preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "candidate_count": 1,
+  "minimum_candidates": 30,
+  "checks": {
+    "candidate_source_blob": true,
+    "evaluator_source_blob": true,
+    "catalog_test_blob": true,
+    "repair_result_blob": true,
+    "catalog_database_hash": true,
+    "catalog_manifest_hash": true,
+    "watcher_config_hash": true,
+    "below_admission_floor": true,
+    "watcher_scoring_closed": true,
+    "watcher_training_closed": true,
+    "source_session_disjoint": true,
+    "promotion_closed": true,
+    "partial_unfreeze_closed": true,
+    "excluded_sieve_not_authorized": true
+  },
+  "scoring_performed": false,
+  "weights_changed": false,
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE"
+}
