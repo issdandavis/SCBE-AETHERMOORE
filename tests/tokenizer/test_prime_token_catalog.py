@@ -11,6 +11,7 @@ import pytest
 
 import python.scbe.prime_token_catalog as catalog_module
 from python.scbe.prime_token_catalog import (
+    AUXILIARY_DENSITY_LIMIT,
     CATALOG_AUDIT_SCHEMA,
     DEFAULT_TOKENIZER_SHA256,
     InputRecord,
@@ -173,6 +174,68 @@ def test_goal_surfing_topology_is_independent_of_output_limit(tmp_path):
     assert [row["section_id"] for row in top_five["results"]] == [
         row["section_id"] for row in top_twenty["results"][:5]
     ]
+
+
+def test_auxiliary_density_sieve_retains_raw_evidence_but_removes_dense_routes(tmp_path):
+    database, _manifest = _catalog(tmp_path)
+
+    receipt = search_goal(
+        database,
+        "why did the launch stop because the sensor failed",
+        limit=4,
+        max_auxiliary_section_coverage=AUXILIARY_DENSITY_LIMIT,
+    )
+
+    sieve = receipt["selectivity_sieve"]
+    assert sieve["enabled"]
+    assert sieve["max_auxiliary_section_coverage"] == AUXILIARY_DENSITY_LIMIT
+    assert sieve["suppressed_feature_count"] > 0
+    assert "lexical" not in sieve["suppressed_query_features"]
+    assert receipt["query_routing_status"]["lexical"] == "ACTIVE"
+    assert any(row["suppressed_evidence_path"] for row in receipt["results"])
+    assert all(
+        feature["section_coverage"] > AUXILIARY_DENSITY_LIMIT
+        for features in sieve["suppressed_query_features"].values()
+        for feature in features
+    )
+
+
+def test_auxiliary_density_sieve_rejects_invalid_coverage(tmp_path):
+    database, _manifest = _catalog(tmp_path)
+
+    with pytest.raises(ValueError, match="must be in"):
+        search_goal(database, "launch evidence", max_auxiliary_section_coverage=0.0)
+
+
+def test_forced_auxiliary_suppression_is_auditable_and_cannot_suppress_lexical(tmp_path):
+    database, _manifest = _catalog(tmp_path)
+    candidate = search_goal(
+        database,
+        "why did the launch stop because the sensor failed",
+        limit=4,
+        max_auxiliary_section_coverage=AUXILIARY_DENSITY_LIMIT,
+    )
+    suppressed = candidate["selectivity_sieve"]["suppressed_query_features"]
+    selected = {view_name: [features[0]["feature_key"]] for view_name, features in suppressed.items() if features}
+    control = search_goal(
+        database,
+        "why did the launch stop because the sensor failed",
+        limit=4,
+        forced_auxiliary_suppressions=selected,
+    )
+
+    assert control["selectivity_sieve"]["forced_control"]
+    assert all(
+        feature["reasons"] == ["forced_control"]
+        for features in control["selectivity_sieve"]["suppressed_query_features"].values()
+        for feature in features
+    )
+    with pytest.raises(ValueError, match="non-lexical"):
+        search_goal(
+            database,
+            "launch evidence",
+            forced_auxiliary_suppressions={"lexical": ["word:launch"]},
+        )
 
 
 def test_size_matched_shuffle_and_ablation_are_explicit_controls(tmp_path):

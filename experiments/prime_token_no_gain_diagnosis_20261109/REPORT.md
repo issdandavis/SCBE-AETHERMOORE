@@ -82,4 +82,22 @@ gate passes. This repair therefore authorizes no route promotion, training, or
 partial unfreezing. Because these requests were already inspected during the
 diagnosis, the replay is post-hoc repair evidence, not a prospective holdout.
 
+## Auxiliary-density sieve: refuted
+
+An optional deterministic sieve suppresses non-lexical query features that
+match more than 95% of catalog sections. Suppressed features are removed from
+both scalar scoring and topology groups, but remain visible in a separate raw
+evidence path. An audit-only forced-suppression control can remove an exact
+feature set and rejects attempts to suppress lexical evidence.
+
+`RESULT_SELECTIVE_SIEVE.json` compared the density candidate with unsieved full,
+lexical-only, no-intervention, three shuffled bindings, and three matched-random
+feature suppressions. Each random arm removed exactly the same number of
+matched features per view. The sieve suppressed 13 features on every request
+and scored MRR 0.507427, below unsieved full at 0.509194 and lexical-only at
+0.514308. It improved 0, tied 29, and harmed 2 requests versus unsieved full.
+All nine uncertainty gates failed. The threshold must not be tuned on these same
+requests, and this route must not be sent to the prospective holdout. Status:
+`POST_HOC_NO_GAIN`; promotion and partial unfreeze remain `NONE`.
+
 

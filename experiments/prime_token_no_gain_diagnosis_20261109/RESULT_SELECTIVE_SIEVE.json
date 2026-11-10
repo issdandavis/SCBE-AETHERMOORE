@@ -1,0 +1,2929 @@
+{
+  "schema": "scbe.prime-token-selective-sieve-development.v1",
+  "status": "POST_HOC_NO_GAIN",
+  "catalog": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\local-pilot-v3\\catalog.sqlite3",
+  "catalog_sha256": "0c051ab5c27da8f70fd0d77830994e03bf55cda0224c696d06ac3cedf404b403",
+  "benchmark": "C:\\dev\\clay-training-runs\\prime-token-catalog-20261106\\independent-requests-20261107\\BENCHMARK.json",
+  "benchmark_sha256": "886cef763c7e2eafdae338e40f0b53c0b8fce52086f110065b0461577a7e380d",
+  "query_count": 31,
+  "density_limit": 0.95,
+  "control_seeds": [
+    11,
+    29,
+    47
+  ],
+  "all_matched_random_suppression_counts_equal": true,
+  "arms": {
+    "selective": [
+      {
+        "mode": "selective",
+        "seed": 0,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.5074274871238819,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 8
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.3371586134453782,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.06470588235294118
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.017261904761904763
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.26666666666666666
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "b62c11da70e33df58b681011c25c5eef8281bcd57b4b876e6a7554db2f77d4de",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "398542eab368788f6d5e80522ed99eb8fc1ca37d58aba49d6a1bbe7f1bd60306",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "951c31f6f02b4561f69dbf7cedf833a1ba41a340a2be2da77c44a375a027cada",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "fb2bc81759d3f0b75ee9093344a434feded0a8b6b49e18f10415441b7ef774ad",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "56134f355d9f4a3913cbda61d16115ceb0d71ae7dbb3e7a501d4e7e0b5e2cc50",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "6aaad97523b6a7ff561675caef1ef41db4aab1ffb58d638016c2dfd3f48d7f22",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "b25b72bfb99745e3ed8d6259bba600c3b388820954c1499064224e633328f361",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "26b032818e95ef8e7f39a74008a19c7c6e6689aadfae688c0f9cc87cba4d385b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "56682df379eabe035f36776897fdf46e6f2672318af7fef9b3d1c99e002d3325",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "857f280cd7577325a5045d42b8b3ff027fa10663b38a6749e8fd59e8a8e8f3aa",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ce42719149569fa7ac3f015890b0360de5647d170e310ecad7cd165dadf8139e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "b5d8dc956d01febd7ad5dd6c6cee1bbc1533cdd429ce53ccd6b02426ee1b9bdf",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "4476f880f154d724c21e925a1f1c33c86408dbc43c1d216902ded9a1db518ec2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9479123f815cf94299ffea45db962bf06363cdfb7755d8e50c36753ea8c46c39",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "4f4c3444ba66773adc35168c2bce9cc6554eee58458ddabe4d3d189a69959459",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "0b3aa984ca45459482d47acb1b8ff5a7b5ed24513b43992315238b6313d1b8cc",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "616b65d2faa4b441a0656675f7d98541e797318fb62a856309aaa82f1b1852ef",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "d12b0d2642f3b84a249df325a015a749cfa159fe66635bb67977f9064fea95f4",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "cde3945945696369dd50449b9a1cfe0bb475a4cd6c49b56f3585aa07f2c14807",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "db373f4ad967b0f39beda111e5bf8977ac3248f0c6049d531ea0a96587ee8655",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "2f25a72727cb6c05dc1776f818e9148d8ed76a8628fca85175460217b008e66a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "37ce623ceddd5f6b2623799d0c3dcf0460656bdd92e8d5e8974ee7aa3a0277d2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "1ef7771e5c0a1e8e18d21d320cf079abb97f05e87f3ccef47df2465c615de2fb",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 14,
+            "reciprocal_rank": 0.07142857142857142,
+            "search_id": "eb459c09039590919e1319a8db9fb3182c5d826b0ec260e88fcec9d7a8522f68",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 15,
+            "reciprocal_rank": 0.06666666666666667,
+            "search_id": "b29dc38867e0b450c89f2edb3aefd36a7b2f81d1491447cd37005bcdce226317",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "e7754d09d9f1d92b706e0a5ad5322aa09591a49b03be43d88f340d09eb57ca05",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "d409c0d081fcb3884692ce55eb1b692af37b12d4f65bd66fb3776ab9c697272c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "99430d3b43e5649a8f366442a103f8a6212f323698189890e346811a5d90c86e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "76c0726b78ff2a15d2e045b511a529bf3bd8fbaf941cd225fb6e0cfccb168ad1",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 17,
+            "reciprocal_rank": 0.058823529411764705,
+            "search_id": "22ccd8191cca7b9bb6d06738a706103f923097181416d72a96ce026752a3486a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "ff858c921009aed814a80230ebdba1cbe85dc79ba4b4f57fd5de750cc427be6a",
+            "suppressed_feature_count": 13
+          }
+        ]
+      }
+    ],
+    "unsieved_full": [
+      {
+        "mode": "unsieved_full",
+        "seed": 0,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.5091940001807175,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.33886992296918766,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.06470588235294118
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.024107142857142855
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.26666666666666666
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "30a35fe6cf27da79d40678d559cb2e3bcd8e53da4a8fbd9743fd15c67f07ce78",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "7d8019d047ab76ba0d3a366beabd330023c7755d19d8534abb8b057dd30b90ac",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d2d13545df31287990c9e2f4a82bb8c7bce1eb883e83d01d86577dbafd44f4e7",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "f08e16d1d5089cb4344dfadd929bf43948d8ec82bd03ee6e9f5c15b8f112e59d",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "461fd06f5268d97b35ea9bfff89c1ea217a42776fb036b508c294c59a155563b",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ed59435062323fe2a99f75f7d096292b59a2d84bceb6d0ecb8a74d964972e97a",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "6bdb3d892881270b400e97042e79aebd80987bcf32435ceeb3e52c158a50b4f2",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ae705a21eb6e448c07318870d767d3e767a72c632c38b37f1e9352d29b4a7366",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "c793b927191d60cef2083acf22ed52973abfc6d0291755d5ede396ca416bd07f",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "518b2ffaeb7212ab7ec6f9262dece0eb7acb480394709e4a2225cb3c4567b1ee",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "b90dd2c965512f88c4ceba6cafaa402fbf68afa7ac849886156f76c5d3b3a6f6",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "669b15d9bfdfea54be8f43dd90a3b65b76dc8d1e62047c5670d21ce6b087649d",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "3cb7f8a162403739b0d277dc5c2802fe837aed147171c593591293e376c992cf",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "eb53b919d01d5cfed8af44e815b5778e49cdc605a694eec00adbec9616f0e71f",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "0bd1d855b4975750731251aecc50988e1f3549f07b10a3404e6d1e1206e865b5",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "fc9f75737cabf6e654b71b6febc2b17e08e6ac6e621c2bb5efbb651e3504d0f6",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "79b6fad18bdec43bc5d8b64b6a1eac0891280336f8d8c9ab6cb8d9c84c839061",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "39dd03374500021323c0c837b32088fd4992b3a0eb1b8dd0e8930a9f8f70bb10",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "a25b8bd029061ef4c22a8e281bea956884f1c333d259fc2994d2ae4d23260373",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "dd8768cfc6793ef0dab1025d0d67db5b8b362e12c0e679f5ad443354cd97a1b8",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 20,
+            "reciprocal_rank": 0.05,
+            "search_id": "d4483816a34c5b53c5d232773bf254ef6dc5c066b422ec2c76d4e4be25390922",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "16f287272c86189bba7f1ee8e3cff91539c39251848a4204f41176f9ce55d2d3",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "c421959058514d6083e11f15151ebc36063690e0c9c7e3248c99bb3ee9e0d543",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 14,
+            "reciprocal_rank": 0.07142857142857142,
+            "search_id": "2362fa58e7d2441f227716f4e91f0845232ce4f0bfe1d4632d97aa8fab1221c4",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 14,
+            "reciprocal_rank": 0.07142857142857142,
+            "search_id": "d0fcd97457126bed39e536fc8247b09120c7ee0b7814918c3f5dcab6ff0e0f78",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "cd58309f0aa509abbd6c7bf63307431c261c16e11a654c9cbfa0e6bfe11b03ad",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "e92538e6a50163c6d142b43fe2a95cd2605178e85226e73699907c20b54c5567",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "b3dbe27924d57e5e18c778c064eef39650bc1eb1c2d9cf268531264c18e5c249",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "ecedadbce20b9a6b5e3320081aa73ae44c54bc4353e122bd5ca62bc06f9ad745",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 17,
+            "reciprocal_rank": 0.058823529411764705,
+            "search_id": "106f8d1379a27213a5f56478f5a2de3e4daefa9f339360cd193eabb132450157",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "19b8f466efdbd3b2045c6884ea3406aeaf943d66bf3e0d28b47261cc198a589a",
+            "suppressed_feature_count": 0
+          }
+        ]
+      }
+    ],
+    "lexical_only": [
+      {
+        "mode": "lexical_only",
+        "seed": 0,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.5143077635437567,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6129032258064516,
+          "missed_within_limit": 9
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.35357655502392343,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.14772727272727273
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.006578947368421052
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.26
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "e06f4fbb4f78d24825f195ae23ced5c19f3ddb7042f77ffca65e1241f057fd81",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "476a80f041253aa3515253d8bf1fed2891d8b681867d29018095ac6afe662d67",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "5443638911fa3d303b149259a5aaf9fa1c45764c5b0e694283a4050483e8579e",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "07af49ec2a7df633d37e1bb50e2e1e0caf1a5b9551b671846b3eca7297d5325d",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "e849c26b15654df861d45690ddc1226ffca7961869e276e6610824eb47df15a6",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "c13ba2faccfa1680d035c49ef09d6cf9ab370a483af22857cfbca73fd0e5b65e",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "928d450a00b7d59422c99659936b6d96997a62d453dbb80dd7e9697c78d8da22",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "36a6e4b6924da84768ce084cafad83d3f56d3098ba86a5ccf3225863aef3379e",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "db07e1dd6892117fa14873ccd6db68d99f912c2f45af6418f81a232b38b2780e",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "3465523a74a000df4b6aa27b0496c630a6c9092bf362132066081fe4b6a8faa4",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "af874f5b15fe7091a9ac49830160b64106b5bf2e2c37c8b0762be492b61e89a3",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "e9a2bdb83d4a9704d46a40078fcd89324d33d8f42fb99f3590370a26d79f368a",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d6cb7cd274abb0fc489dc267429eb94ae390804913ef8ed0d7f4891da43ee3fa",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "bdb18b84588cada243c1895cc48dedbc2291d36a52942094dee41fbb9d45c17c",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 10,
+            "reciprocal_rank": 0.1,
+            "search_id": "779b3bf35203af6ac976eb298716458cc005204d9ece56548602b111507b3371",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "c617d3077f34af36c036a7083a42f595f70eb0ebe5782d2b768ed2eea667ceed",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "69e0696778527f667dfe7cd4feb64a985b262b5880d4bf83ee27a019eebaa008",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "6f78a3960ae5da97a2b9223baa00338f4740f3c91108034f1762af540aafc447",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "3c95c8f0c5e6a17e589476d4850d501aeafd4dcee13104a96accdb3c018b96c3",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "4b9c251ba5d5eb5ad2737784e7a9bcfbde85c4048170d9815c4398f132d1edd9",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "b98e75d33c6f814bc6c68372b94a47a6527ea260ee28ccf9c93dc68564025e5e",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "678b4a44bd3ecaa47a44087ca51ee539ca67ff3decda994c2e56f3d4f03b89dd",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "5548cdc8eb803b62cb0d8363ce1f84f316e0ac338f870335e851eb04e6cdccba",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "d8ee60eb9a02fc160395ad05bb8555b4ec463d8a42eaa506552411c42a77b16c",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 19,
+            "reciprocal_rank": 0.05263157894736842,
+            "search_id": "cd54807a3f610e5c04e9dc5bfaee8841e7350f4361a965750aa6fc212673ecbd",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "77fb5312e169df6d1c1b2754257ce0b8cb01202205dc702484c33e3a868f1f5d",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "e02512fee847a54523f45ba3c3c7022b7b8bd1d7d43e518fdfb3158880870d9a",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "b41c6bae7d34db6dfe4e34994c5c6ba8ecd3799323cde6908bbe526064d26cd1",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "3dedf49782db640d6fd87d325588ade8adfc26383fe0b89600a32a3ec0cae7c2",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 11,
+            "reciprocal_rank": 0.09090909090909091,
+            "search_id": "13d55ff6ce1b880ed74da057affdbba2f722028b0f8545c2c4f84b9fe0084a16",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "e371647967f47ca3b683f2cb5d8f5f789f62a98dc8e3fd1a424eb8f8910e70ab",
+            "suppressed_feature_count": 0
+          }
+        ]
+      }
+    ],
+    "no_intervention": [
+      {
+        "mode": "no_intervention",
+        "seed": 0,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.510545905707196,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 9
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.3444951923076923,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.08173076923076923
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.00625
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.29
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "cb5975dfb1220e689e072c655776fd0c21c7199e3638b2eb5635f7a273bd6f56",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d75f18dc1052fb356b5ad5d61e11f4c7a45d2cbbfffeaeff4af12af5d76857da",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "686370663474bfc95a3ca9336bd6670d2aa4ed7132a52b1680af48bc39a41d05",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "0680b9d7297b820d4c6b30faa4900aaa93ad2e46824951ba15692c65aeb47538",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d7e2ab293a4454742672fca9d4063296308893ee39492518d670427ab06b55c6",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9867e2a68f90a5c24854d298631e203e1627d4a50d89a619366b821be9694917",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "90084c1e9177da5cb86d73f3c9e3f5bb88f8e1828c5bbdeb7c98dcd3425b236c",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "37cd9cf242def58a1e185b7cc1cd8608f23d9086c7abe96bf40deaf19960db69",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "16095ca4560c89d6eb580b086be7efdd2f830a753c0fbe6f0ccb52240b9850f1",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "5bba67aa50952866155c4a1ca560b93c76d9a781ea98f88d70d6e610a06697be",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "649b81d2c86ab284ab7730688d23c02509002562165925e9316b650609e54ffd",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "64baddc24bca9e07a85411987c68edad2b9cb6b788fedfcdf0592abac9ec9321",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "579ffc2050137b67fb0a558f1264c86fd443d51304235ff56e013792d819dd25",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "fdc48f67d61cc8615251de976d6388cdef99077e13d2ce3dd38d68e74b2fb75d",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "c182b16aeb52941fc1909628835dc9c8e04bf413e2aa2e1e9036877209d755d1",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "f550eb8ebb998ba30212fce36874c98aad7061601a372626afc6404c4f0441ed",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "7e27cefd7d0a071a52b802f8ea02885abd2b6f2293003ad0f3c8e2392cab8bb9",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "962dabae92cd7f7cf2d47ff29f1a66fec1c68c53ca130cf550f6e9ec92222331",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "a49179654644c4e5c6541237d6323b8f665629d1e3a0e39f7b6f70cb331b7a3b",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "a74dab544a4cd54149128f2721a8e2c63b3fc48ce230212a4989a653c8986fff",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "09c4d7d3d57f8afe2fd86bc8f1eb65beb63f7327930b67a50a7dca1395af185a",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 20,
+            "reciprocal_rank": 0.05,
+            "search_id": "a165535194fac5632fd697c94a18b8409767bd3513fdb816f967ddf6319bfeed",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "1f993abb5188789b41373ab567f550dab147b509874756cbe978b86c7be73dc0",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "1284b353d8baf49190b1ba291d55612b4dcfcb60151dd4c6536f20d48d9582a4",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "14d2379183827ea91e2a96277ee1f7bb51aae6c0c0150ae4fce7d11c52a0ee24",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "664d576bf63764b055e99fb9922d303a3f27ddac8cfc098dcba15dbc5f61ceb8",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "8179e58d9271c5f4e39b7e5b0404c2563ae8658d2d6e32b3d60cd50d59824e4b",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "2f8345f14b4a8033462be9a54247dd17274c5ab541da543e82b9650d6ee50702",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "2d9deb98db8faaafe9908fde15e93b0721233739711493df666964cfc83b7c77",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 13,
+            "reciprocal_rank": 0.07692307692307693,
+            "search_id": "09f8711e278d6a3b5f593502088e486eeb3662332f07f38dbefd2a00560ceaf0",
+            "suppressed_feature_count": 0
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "d8dde25fc75bacd14c54ef7578cbebceaba97c7a9c41edf217a5ae491b0dcb67",
+            "suppressed_feature_count": 0
+          }
+        ]
+      }
+    ],
+    "shuffled_binding": [
+      {
+        "mode": "shuffled",
+        "seed": 11,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.2871479774705581,
+          "recall_at_1": 0.06451612903225806,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 6
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.2710615079365079,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.4732142857142857
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.05
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 0.4226190476190476
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.1384126984126984
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "59a39688724f05a8812ebb4d9790bc7ac48334babef00c4829113b6dee54cd44",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "cdfae97d340fa263908975f3b71472264beecb25089cdad9e7a20dcf880d7efe",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "e49ff2ce0d1c238d00915d86cb140affec8b811f453aa172248a12f2e5d37317",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "52aee905ee7f4bc5330de5dfac64852c4d654d8756039447e07b562aafa8fd8a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "a41489aaed7d43611b1df35e2f042a05b14efc68bea7142ae51bc747b7108f51",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "dc9fa2b0dd15040a932768fd2acee483c970086eca570323741df327f986f37c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "10416032fa2f5f8c654267ffe8a57cb400c5ef6aa3916f68e7cbe86e60818bdb",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "5a8b236eb8412528b3167618c9d2dddad628dfc4692091522873e7c0a4c837b5",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "1f555643b0338de18e6c03dfefad326330caee11158fdebbd22d6d05d78e6709",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "5b4e83cbec0c3f9a51eda6be3262ff3de6bf0ab4f5ce34dd3d6fafe4fbf83efe",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "cf11945a07e668b51e4d22786c2ff50137358853f0244e9bcaa7cf2f0b8d57cb",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9b3c52e312ff9559b67f6dfe20ad22ee29d6137a8eece4ec5b4b18601edc8c3d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "e199301f7cc3acad841180784f19f01f35962b842c0eb64db4eccd4792ef7713",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "55e8919b13d443814f6a2175f1bbfbb7486cd064e159300833a1b9dceade19ff",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 9,
+            "reciprocal_rank": 0.1111111111111111,
+            "search_id": "a8340ffde6405b31b1a8baaefa8ae1970f9ae25559e54fedfd4a91e8689c918d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "325f0d20cfde25c193eb5933c6d0c951ab3436aeb794956ecf3066b1014a74e6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 7,
+            "reciprocal_rank": 0.14285714285714285,
+            "search_id": "2963de0238536927d7efd55617cd81a6c0484b1d8f8c9cd39632175563c7c118",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 14,
+            "reciprocal_rank": 0.07142857142857142,
+            "search_id": "52cafe49757f84bbee6a1c8cc8dd4d231320b2df0aeebf97dfeb2c82f4d2d53d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 6,
+            "reciprocal_rank": 0.16666666666666666,
+            "search_id": "f97a97201c2138fdc65a63281593dcc3729c522ad9c51f95ccd389ba0edb35be",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "fcbf0c8c6115c95bac6140169d17b6ec782ee42d2aed5441af21319036013b2a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "581cfab0d43d27f0c3a54d38481449849adbdff6a81c019797ee2ed4dcccb68d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "3044daff00fef3c11f3b8a2e3db49f19258323a2dc23def8b8ed92d9318802ca",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "00049ed8240d62bc72471210b05c14970091ec61fd9a0481320154dfd7430c11",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "02384c86efdea460b82f870aa52369b644e641aaf55fc4582cc6fb49ed588a0f",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "3dd461e7682bc740f9a79cffec95d5d6a866428ae7381e025ea86616c2446d82",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "12b57e0f2c1a84bad2756e39e95aed27fb5304b66ee34cbffadf597f7d8b3a66",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "32c1c52fd9f29f1756daf8e0cd09a4782be09af736ff3dde617e3a51d9ebaf2a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 7,
+            "reciprocal_rank": 0.14285714285714285,
+            "search_id": "bd4ac965dd6823cd43b45631ddfa0ea5d6bba5d5568f85c80ff1509a1d9ddfb7",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "f43501ef179a301019f693afc9658e86dc47b8d8b45e0ce158c71f1e315c0b4b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "e373ba407de5ee061ffe3717788e6fcd50af8301e2997beda797b9906be86cde",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "ea23c45150f762ad3d803814d61bf358dd3494b1671831a36c7c5523341841cf",
+            "suppressed_feature_count": 13
+          }
+        ]
+      },
+      {
+        "mode": "shuffled",
+        "seed": 29,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.2709549411162314,
+          "recall_at_1": 0.12903225806451613,
+          "recall_at_5": 0.3548387096774194,
+          "missed_within_limit": 3
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.373765235260771,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.625
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.046875
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 0.15651927437641722
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.6666666666666666
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 9,
+            "reciprocal_rank": 0.1111111111111111,
+            "search_id": "ac4248b309ddeb2a3e68e2e3af54e4e25ec37421e0c78542fc97ec1c0130139c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 8,
+            "reciprocal_rank": 0.125,
+            "search_id": "fa1ed7990a421bd0e81c8727f4959eb463f7023d90da2ca35133dc4a880611ec",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 9,
+            "reciprocal_rank": 0.1111111111111111,
+            "search_id": "0b84f61fe296cab0810976cb4888f33fc07eccebad3e7b9a34fb1792a312e458",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 8,
+            "reciprocal_rank": 0.125,
+            "search_id": "96354d587f8c50deab52b07fcf64468930f3cd9613f35774e15f95058658b2da",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 10,
+            "reciprocal_rank": 0.1,
+            "search_id": "451344b96850c7b9b3a8183b290903877ffbdf1c2e9e6e4fbb550ab03ddd8ea2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "f516ea7bc340313790c168503d80a7e2567184f9adff350fa73a06442c1a74d8",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 6,
+            "reciprocal_rank": 0.16666666666666666,
+            "search_id": "a55e92e5db4a56d6ff9b12ac6e90f6ca3b89244c9c6ce261906eff63dda2b340",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 8,
+            "reciprocal_rank": 0.125,
+            "search_id": "6921242e4b76b2cfd5423ba5d8ada18df6db9efc41b7ee7bc14099a3912c04cd",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 6,
+            "reciprocal_rank": 0.16666666666666666,
+            "search_id": "7ee554346ae04951dace11062a05d36b76b458ae94949babe1a06cc9ce673fcc",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 6,
+            "reciprocal_rank": 0.16666666666666666,
+            "search_id": "b7ec17a46147d1f1230e4505c8129bb01a735b96f7baec53814a70e6b92efc64",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 7,
+            "reciprocal_rank": 0.14285714285714285,
+            "search_id": "73adf65e7a6a378da64ae82dd4759a26c4fad1dc66483c17aa9eea5a55f1af83",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "dc53f5a5551adb4adf8b4eca16c80aed33d414b7d9740021f8d3fc59963f3898",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 7,
+            "reciprocal_rank": 0.14285714285714285,
+            "search_id": "d7421405bc010cc24c29ad7abdf11a12faf4da456277c35cd3e890698d2491a5",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 8,
+            "reciprocal_rank": 0.125,
+            "search_id": "a4d76a81567884d9e8fc92fddc377ab61768d3890dbdf9435ae9279b0ad8d395",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "4e54341c51e82f3f11c2d11f2cede26b2d948ed53ef63c2223421de04b978146",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "923ba62f683e7b1f94c2b838fc930a14dfd50610f2c906e48b9ffda0565561e0",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "16cee8280ce98fcd714149fddea3f98b877349baba11accabfdc591a719c0d05",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "b5ffea2d4322d7afacb31493e0594a5094414aa15293ebc94e5c6663bd5ad242",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "c70565cf6ef21f751a5dc5c6397f89283b436c2108eb1fd0224a4e5b0efbb324",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "5d1820a407933588819890ffdb9c09cf533b5219d821b95a4405a7218ddc16e7",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "534fee0f1eb58e41cdd88fd01076d2c3a76c6b192c51bf0fad03d8c0a02472c2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 12,
+            "reciprocal_rank": 0.08333333333333333,
+            "search_id": "5657f3c8f7d54a41451f98621fc0befdb18308c6f2de1fdff5fcb5ac54fdf764",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 18,
+            "reciprocal_rank": 0.05555555555555555,
+            "search_id": "b6d6b5377111726fa33f11b76be63823b3b1503364ad554dab149c0c81b00b57",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 9,
+            "reciprocal_rank": 0.1111111111111111,
+            "search_id": "0574eeadd7047a1338b89410f72f9b1c87bac5434e7344118eeed6923c5d278e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "82d8e675d91217ac5aa35cf1ab72653d6861ed16d458449d6c763cb9c4958d5b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 16,
+            "reciprocal_rank": 0.0625,
+            "search_id": "9c30a7cfd8263619f377765ee12cf42dd1be4fe9f96984305813087eb763ed89",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 16,
+            "reciprocal_rank": 0.0625,
+            "search_id": "91fe0e67658b83f426d7e4cf06ef929977eff568d3314024370d3b09689157d6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "764332329cbea70469e921e7ea1aeb6bbea1e17ad8d35f7907efa9d8c92ca788",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "aa21437878ac6cb75a5778c41f17cc059dba61674cd4883c014e8846dff97a24",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "7dcdbbe8c3261a35f70445904809f36fb20ac56a4088b721c3bd3d1656f3cb80",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "2f7e313cca5eeeb1130c1d760f07f0b7ef7fc6f9af73f621e79510768626b498",
+            "suppressed_feature_count": 13
+          }
+        ]
+      },
+      {
+        "mode": "shuffled",
+        "seed": 47,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.26505376344086023,
+          "recall_at_1": 0.03225806451612903,
+          "recall_at_5": 0.5806451612903226,
+          "missed_within_limit": 10
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.2561607142857143,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.5833333333333334
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.029166666666666667
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 0.3988095238095238
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.013333333333333332
+            }
+          }
+        },
+        "matched_suppression_counts": null,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "707be82ff4350e1cf1d19aff97644f987f7d9de7ca2c19e906507f3ebe3ec1e5",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "a0141ee2ef5e8a29a675b69956da8bd3684e52b06f56f201ca7e71f855fe7b18",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "3ed142f5eae258ea6216b29c6d052ba5fb54fe8755bff60e684d0f91b2c2a80a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "a4e936376bc940a48691fbb25dfaff5c1088dde660783baf7f6f06470678224b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "05ac665aa89dc04c8f048bf04d0aa02a08012e22fffd09794b6f5b0ddba55cb6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "131d08cc79e471c95931e35846d139d5bfe434176a87f2582b572dddf9da557c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "5f67d0f21ad84fe96c7bb34f7f611bec2647e5c5443698d2c1a742f1f30bdc9c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "24afa4779705df2f3760ffa0ef349846ce6be2a7cf7d7a2ae0ed1d00ec4bc7ff",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "bff3a950a8befa5d9b59f415fa7434468fbf99146fd74b6f692a0ecc1acf0bd6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "8fe0ae637daaa3f48087efcd4df7fe1da046b1aefcfd6f59c26965030b354a6a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "977ce7f713743810faa84f413a2713698cf60dc7e2ab8b62c3852cbec2734e38",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "08f79867f7ab85da5530c268009d98889f46191d8c096150bd87f4f721678bee",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "0ab00dfe2e892887c3a8062a69d2a511a24dbcb25a7a4e23b1a6bf092628b877",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "86bce671a826e292b5189f533111cfce3402664feeaf4ce3cbe2548cb4074f1f",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "af17709ba0e66a7516ae14579d88e2391bf6ca84a35c2a2a287103a90aeb8054",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 15,
+            "reciprocal_rank": 0.06666666666666667,
+            "search_id": "ec0674fd69d07be2edb5ee45e213bd18d7bd77fb9abd001a3f3d5fa03d6a00b1",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "da25a939a3c85a09fda397256d8be7e10f52e699fb8e9eed99c630e003066940",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "5be93bd66cc9136c6ced8c70ec38fdd379eb222f9eb9e309f2841b75e8471914",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "adebedc01c31d190e6b225f815ee38c5871a6cab27d3ac49fac53dd342ef2cf5",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "eb845762714ed30f3e67ac7c7d61ef4ced0a57e207656c61d87e3d72a0bdbe9b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "3535e0415c83a4172bc128e8b87ebead8cab292c6b4f56c4ea74d731f3fc9883",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "fef6279c23b449358a90c89da2a2d9e168a7dcfff9998673aacfb876017acc05",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "6ace0549521804c13fe6d469607d1e6506ca09d45a7f6191825e05f99a1d9de2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 15,
+            "reciprocal_rank": 0.06666666666666667,
+            "search_id": "fd817fbfe8cb00436390fd5848f23b4113b09b9d1f530a26e6b82ff21c016758",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 6,
+            "reciprocal_rank": 0.16666666666666666,
+            "search_id": "f8f24df41bfc99632f7bd3833899d38fc502da5966f09f8a96b5385ae5ee464e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "ea4cb84903454ea7a1b7a10c85fc52d15e7941e2e39a62bdb73ca346e05f7e01",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "9619b21de23fc9e999ecaf77b7ed883f9b847c5052806944da10518fc31ced4e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "d0f7900ceba16184e3df95d96bf2cffaf586ee827e7fa2c3c94c81b032bc930c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "497b4d70524225d1842b9c3dee80b638b06f0ff18e0625caa97e896780a645ac",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "69258b8dc92a24fdc1f2d733bcea7ebd590fd6c95782eca83e3e192654369d55",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "search_id": "1335d5eea0a6de051b2456668213973d8b05a252ca26e7aa1c5b4feb2f2fa636",
+            "suppressed_feature_count": 13
+          }
+        ]
+      }
+    ],
+    "matched_random_suppression": [
+      {
+        "mode": "matched_random",
+        "seed": 11,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.512085015974959,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.3432330945198592,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.06470588235294118
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.024893162393162395
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.2833333333333333
+            }
+          }
+        },
+        "matched_suppression_counts": true,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9bc0f7a79d662d057318c39ef8a3817012014cf250a46c04c5dc8a57e576e419",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "47630b4e567178caf3e925c23786c0b2f733ee7755f4894d9c36f6e99a2f816e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ae774bf559bcf76905a9127c40a657622686bbceda8415eb650442cd780c3995",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "05d07a19a502564219cbe823cf260f85040f245b84fe7926157a104fab78328f",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "dc5dd4d398bdf8f8866859902b377619994f5f7b1aa64dedafd23661c7df57b0",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ff959f80f331a301db40edb4a186d16817bafbb67c8cc712a3e271ea3f7c5535",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ce4906e14272229f479e47c0204911aa9d6ddcc5711545779de81f0779694ed2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "251aec378d0c36fec5b88e9f78ee3824ea3d1acc5397c39f8e54f1f02eebd9fb",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "a83a5ea0d1a6ed1f3244d751b551d37574fd76ca7c41d906ab38bb7a192b2ca4",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "08289a0e26183fed49023acc9759937331567ac4e9b8721f11da49b6a7e934a1",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d8956b9ac8fbff083608879fd39888642f70935a5656ca28e028b46f3287e9e8",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "e6fcd794dfa9fbddc9af2f3c1361c92869e9ea45269002c36c4331f1e91f5fa5",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "5f5ae885cf6a2a73d454d46f0ce45669c387b4b1c9bd83894c27eead466fee8d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "3090dc8d39b11c5f14d5e9b05d4d807e57a3c2afdc5e3b4fc7df0a8395fe0400",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "1268b8c4ebb1576130f2cb9305a6ad6d6613f1407f3000b56cc832285a772bb3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "13289c9c5f283be88c1386ae468eb48a5a822e48f2a2963b880edce8dda654b6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "816a5bb1fcf0e9a676d81f036566429abbfc2b1808f3029542719c7f16300513",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "b08f5ad4d455d63e860dbdf45e3a9885072c782a206759cf22537ad3efb48cc3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "b5c0a3e69ed3af33690ae6b2c6380b787c21c46a2613f7e1a1ea474883b070e3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "7621859a5907633458e9c1e262d67f67eb8064841adfeade9f1cbb605c9df3b4",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 18,
+            "reciprocal_rank": 0.05555555555555555,
+            "search_id": "7ec06ee346f055d863481ff3b9d678f199709d73bc4bdb045c9dad2b9f3b43c6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "d2cc2a01a460444d66f2087b82a54812637ad02665a24e8c03fc3168e14899bd",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "0773026cdc9baee1bfb6fc290efa613d117ef0470d55463e05a4a340fdc7fa56",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 15,
+            "reciprocal_rank": 0.06666666666666667,
+            "search_id": "015c68564dd98119e41d2a20624ab80e643d9d85f202365665552fe86be5e05c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 13,
+            "reciprocal_rank": 0.07692307692307693,
+            "search_id": "9a6e363e7d3e57484519396252f20432248ff78e3937876549a6c42ac73950b7",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "9b38486da167093f720b14c9911b54adddb0e5199436c615c1dd17d6fbf73704",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "bdf43ff5ea201a0123f26f0d7567b4934e534e7639f9ca26c4d30f14b878f324",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "da5646e7a23fd40fd25a137ef454bd37ded23ff21eeb1843a4f4c6c03dd06c73",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "ec1214d4973dde394caa52bbf7fff31e3ebfd2cc2ccbba5f3611eed7268c9d08",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 17,
+            "reciprocal_rank": 0.058823529411764705,
+            "search_id": "e828dc6ca1f1a79f1e547c1e07623911da8fb677b1e100207c3a9fc8ee0325d8",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "26b0b3dbe675318ec18cbdaa59aaf7892860bcfd9d035cf145e8ec596cf2e389",
+            "suppressed_feature_count": 13
+          }
+        ]
+      },
+      {
+        "mode": "matched_random",
+        "seed": 29,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.5121443039799177,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 7
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.3432905297746629,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.06470588235294118
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.025122903412377096
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.2833333333333333
+            }
+          }
+        },
+        "matched_suppression_counts": true,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "11b7d299df9f045f4175b23404e72b04ebe1a93fa9668ac85ed676419373c6db",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "6f8f7fc7b62a268731073b130e565be4fb46d82d2d034d9ebe53b880df3fa95c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "a1b8a3ee035829757ca4a93848a940b46dae48b093f9ef3db8bfffb0de6ae66a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "73ddeaaa8a1f25e7d098bcfd07a41063379c3fadfdb3f377cfa8e7a60294c98d",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "40ef64f0ccfd834015dcccabb877ff9a92939e2626c77f0fbe0328b72a761ea7",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "2bed3d70e1c7172d79e45531d975507a45b3704941d62a94f3263b256a90c464",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ca7ce9483f812583d6df5b582f825c9f7909591a93634340989b979f8072c1b0",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9d515cc827db6db4dca9a74bd3593336f83ee587db6782610684adff21443087",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "792594463ae4ca2e7db86cf34a65a7490a0f8e66db620bec8d47f8495b3f6c5b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "4c09127b76f2911bbad614d6e1389d925cba3094e4926396fcf7523baea5ea8a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d6e3854ce509998b0b8c35f067a7b208b64951344635747af0a3efe184ceec47",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "66fe8e831b303e0d02ed30dbd3e1a77a22db585dbe848fe45dda436a1d53a746",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "8ae9ccb1c03aa30a60cef3481bf5a9564420a9c5acd6c46f57feaec2cbff57bd",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "3ea130bac2ed2a2f8207c45476153d1eb2123b9607228ea5c55c2a159916a75c",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "74827226d25f99aeff6c68f82c13f960e0113a58eb5b5a72bb3eda99a51d7ed3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "bb54ef0f82e5e8aed472f431d94db16efe7a6220d9b8a543d7d21b10397bfcfb",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "2002e6e3e4ab618f65377dbd5cb5a612f4186ec41aea161843f6d5ead0db1b29",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "39495416be43d83d23b6aba16614602380262b3f4db7b00c0bd7b54dd1522cfa",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "6ca97fd2c50510f30feb89f8c498d49dfd779c74c36591978f4d5ee3a01d4986",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "a7ae3c1a9af08388c3b673c64c7b528201d468ef57e6867846e5bbc03b33857e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 19,
+            "reciprocal_rank": 0.05263157894736842,
+            "search_id": "b785ecf4115c1420b81c7b7ba4fc981fcb7aa191b66ea3bea365710c3d71c5be",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "9286300396e3ceabfc4f91947de15f059823c4e078860cf71ac8f8fd7182c105",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "316eafd0292050b81ecdd7430c9c865c15d3f517185af578418e4df95c197be3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 14,
+            "reciprocal_rank": 0.07142857142857142,
+            "search_id": "5c1fdc53d1e16518bbf2c1ab9001698c43270724872186a66b33d43d64d60a4e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 13,
+            "reciprocal_rank": 0.07692307692307693,
+            "search_id": "8c8612e9289b6860bc67859e6abbc68acff97cdcd1e8c950a38976af90f434ec",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "267386ec4818fee2f7e4fb06dd35e50703a91aeed976c723265eb9befe94dade",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "6d5626d463c81f61290038600410703de2344669dda1b66b85ae68f02398474b",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "117aabc5764c5bc115ab60fd2c5c4bdd58079c7f51d7f4995f20dbb7a9e02c84",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "6f3b3a42f9193306d14149e1d16c1808279fbafffa440dfb90c0a63e83a78db3",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 17,
+            "reciprocal_rank": 0.058823529411764705,
+            "search_id": "d169bafbe2bed3f96a36b48264cc096b882ea91ffaec36c470fe1c03514f727e",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "53e3111613b1b6e4b1ad1ce82e85a629b514877bb9a8f2ee28954aabe413032e",
+            "suppressed_feature_count": 13
+          }
+        ]
+      },
+      {
+        "mode": "matched_random",
+        "seed": 47,
+        "metrics": {
+          "queries": 31,
+          "mrr": 0.5070340501792114,
+          "recall_at_1": 0.45161290322580644,
+          "recall_at_5": 0.6451612903225806,
+          "missed_within_limit": 8
+        },
+        "macro_source_metrics": {
+          "sources": 4,
+          "macro_mrr": 0.3366753472222222,
+          "by_source": {
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md": {
+              "queries": 4,
+              "mrr": 0.06388888888888888
+            },
+            "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md": {
+              "queries": 8,
+              "mrr": 0.01614583333333333
+            },
+            "C:\\dev\\loom\\clay_sieve.py": {
+              "queries": 14,
+              "mrr": 1.0
+            },
+            "C:\\dev\\loom\\wall_5w.py": {
+              "queries": 5,
+              "mrr": 0.26666666666666666
+            }
+          }
+        },
+        "matched_suppression_counts": true,
+        "outcomes": [
+          {
+            "query_id": "request-f5bf7822f5a317e3",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "e02cde7433e0c6dad10ad749c5625735799469381fe2fe0623c13899c173937a",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-154458444011192d",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "9c424a18d70e4a6615947db20982a8c4e02321cad561d9c40e3d0835c74c3301",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-725968af07fc86ee",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "d66b78b36e92a8b4d84e29a7202df6beaf5abbcd520b390be693b6767f89c112",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fd93510cd47b181b",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "becec3daaef4a84c2b38a1ff5f9cf83d389e5aca14d194684bedc16eec9171ec",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2857bbec801ebb13",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ded1f7e6651271d6d3b0953f81c3fbbb62358ff0058aec0dc26ca92cdf1baaea",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9a86d5ce15b126b9",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "ef81fc154bebffc79168b53d02cdea3922d9333fdb641699e444695c7fceb7e1",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-2cb096ddf125261c",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "91e6f35a4fe774fbe1f710e6c2b8b8e6b332a2d46ebbe772338667dab8252997",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7e84dfe2f402d92a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "1efa02b084a8971045aa68c127b6290681dfcaeae2746f0dfa55ca255f253c68",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-4bc0d4165e8c22db",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "51a0f0c279c8e0b0c1537cb59993ba41e9a83caa1e6e8556d46e5c91afb90634",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-ae4ffa21d2e30ec0",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "7800f69b3a50d89ef2f418212f28081b4bf3ece7469b33e1ac3d8ef6da817739",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-eab43a8a825bb76e",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "813b9a3b89f7dd9f4861ae07d37ce8607d0f0aff61307a6ebdf489dba40cd3ed",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-956d5b26090acf64",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "a395ef5b880bb502a84f63842df284ea18af11d4a9a7cf40d69b4e5d98df8497",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-efb50eaa4cdc7653",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "c4bf8cba494a703295d9b0e3844921b35afbfc99ac29c8c4665042f9caad3f59",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-7ac7a8655498cf7a",
+            "relevant_source_uri": "C:\\dev\\loom\\clay_sieve.py",
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "search_id": "b531a068af3b209287ce88310c895ca51bcc84075458522361f102f4b8872565",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-98cfb35947150418",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "2f0ffbdaf328c92fd8eb684818707095f8454a1c7829b6af54b8994f74e39c40",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-75dfd602e9382a3b",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "a6b95a7fbb70cb2ed36c947066af3f4ea4318549252560f15f97b5d5048e93d9",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-6e1aca686112ea6f",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "9bc38be5eff16af5bcb2b2ccaa5c9699f1108975dd1eede052e9f2705d458936",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-aaf2983a8ca562e0",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 3,
+            "reciprocal_rank": 0.3333333333333333,
+            "search_id": "3c98e57e7549f4d758847d66a270fb223323f2dcefbe96dceed604f183b9f0c2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-0506d0c2c1be0551",
+            "relevant_source_uri": "C:\\dev\\loom\\wall_5w.py",
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "search_id": "ba3462210b824d64e3793539b4bdc9ea7d6eb3776d94b78b25b7aae32eb67863",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-8daabb88ae073b6e",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "2d6616c0794172e85f5c7b0efea3a343f3133bbdec09506baa12fd88363a1962",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-650ab76348e7ce4f",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "08c3b20c6ff698033592052a51ffcaee30bbc811399c4bf73b77f035b07f50d2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-a39bea80294f7bd6",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "4b6e0c930efcd89069bd6cf5e43a19fccbb417054378edf03d883dcf16e9a4db",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b44a2c3ed855d499",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "4a0cfee41818ff7d73958c086d9640fda9addd3c9a3a8aaafc6cfb64fc9c84de",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-35daf04e3db92804",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 16,
+            "reciprocal_rank": 0.0625,
+            "search_id": "6e58c70d523562074f56b99721f5ed1224eb6a6b3dd52eb25b230d1d1e2bd7e2",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-365e599d93879c45",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": 15,
+            "reciprocal_rank": 0.06666666666666667,
+            "search_id": "cb76fe4c755a2cf3cb37aa77e1ece1686a59d3bf8839dea043852fb77b03fd43",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-b1850990800c086d",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "81aba42d662c91cac98af6008c2fd3e9eb1019afb6c3307072858444523d19f6",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-fccaa3b76c574d18",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\docs\\research\\live-signal\\tongue_braid_residual_note.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "9b54f63342ac027dc1334d0de9b18e41ebec89f693d0d137942c319a0aae048f",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-c0b92df071810b25",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "f608ff0599867f5705fbc11f6ded17fa6d76dc2fca3cf30ed2acf7d11d76cf14",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-5f75700c467345ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": null,
+            "reciprocal_rank": 0.0,
+            "search_id": "49d98d6497973d383674c4ffdda7f6e608ef379028e639f7f5dac5c2650e8870",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-30e11ece7511d9ed",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 18,
+            "reciprocal_rank": 0.05555555555555555,
+            "search_id": "2f8064cb73fcc84c2b0554e6ae50bf79a0c90985822baebab9634d8e5c8df9d8",
+            "suppressed_feature_count": 13
+          },
+          {
+            "query_id": "request-9f419e38814386bc",
+            "relevant_source_uri": "C:\\Users\\issda\\SCBE-AETHERMOORE\\content\\book\\pip-from-the-terminal\\manuscript.md",
+            "rank": 5,
+            "reciprocal_rank": 0.2,
+            "search_id": "5963d359e59e9905b78203e2b0d234a9d64f4ad72d0a6d79d039cb053c262dff",
+            "suppressed_feature_count": 13
+          }
+        ]
+      }
+    ]
+  },
+  "gates": {
+    "unsieved_full": {
+      "mean_difference": -0.0017665130568356375,
+      "pooled_sd": 0.46209300082279126,
+      "two_pooled_sd": 0.9241860016455825,
+      "passes_two_pooled_sd": false
+    },
+    "lexical_only": {
+      "mean_difference": -0.006880276419874941,
+      "pooled_sd": 0.46326084522280214,
+      "two_pooled_sd": 0.9265216904456043,
+      "passes_two_pooled_sd": false
+    },
+    "no_intervention": {
+      "mean_difference": -0.003118418583314218,
+      "pooled_sd": 0.4629351146914039,
+      "two_pooled_sd": 0.9258702293828078,
+      "passes_two_pooled_sd": false
+    },
+    "shuffled_binding_seed_11": {
+      "mean_difference": 0.2202795096533237,
+      "pooled_sd": 0.3729614240938625,
+      "two_pooled_sd": 0.745922848187725,
+      "passes_two_pooled_sd": false
+    },
+    "shuffled_binding_seed_29": {
+      "mean_difference": 0.23647254600765039,
+      "pooled_sd": 0.3940705057130468,
+      "two_pooled_sd": 0.7881410114260936,
+      "passes_two_pooled_sd": false
+    },
+    "shuffled_binding_seed_47": {
+      "mean_difference": 0.24237372368302162,
+      "pooled_sd": 0.37063802290209086,
+      "two_pooled_sd": 0.7412760458041817,
+      "passes_two_pooled_sd": false
+    },
+    "matched_random_suppression_seed_11": {
+      "mean_difference": -0.0046575288510772375,
+      "pooled_sd": 0.46133182185308136,
+      "two_pooled_sd": 0.9226636437061627,
+      "passes_two_pooled_sd": false
+    },
+    "matched_random_suppression_seed_29": {
+      "mean_difference": -0.004716816856035871,
+      "pooled_sd": 0.46130398132314865,
+      "two_pooled_sd": 0.9226079626462973,
+      "passes_two_pooled_sd": false
+    },
+    "matched_random_suppression_seed_47": {
+      "mean_difference": 0.0003934369446703412,
+      "pooled_sd": 0.46323346102268304,
+      "two_pooled_sd": 0.9264669220453661,
+      "passes_two_pooled_sd": false
+    }
+  },
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "The requests were already inspected while deriving this sieve. This is development evidence that may reject or freeze a candidate, but cannot establish prospective capability, change weights, or authorize promotion."
+}

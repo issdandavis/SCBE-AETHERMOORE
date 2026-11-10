@@ -50,6 +50,7 @@ WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_RELATIONSHIPS_PER_OCCURRENCE = 12
 TOPOLOGY_FRONTIER_BUDGET = 200
+AUXILIARY_DENSITY_LIMIT = 0.95
 VIEW_NAMES = ("lexical", "five_w", "speech", "atomic", "prime", "source")
 EXPLICIT_ROUTE_VIEWS = ("five_w", "speech", "atomic", "prime", "source")
 EXPLICIT_ROUTE_MARKERS = {
@@ -1540,6 +1541,8 @@ def search_goal(
     control_seed: int = 0,
     source_kinds: Sequence[str] = (),
     expected_catalog_sha256: str | None = None,
+    max_auxiliary_section_coverage: float | None = None,
+    forced_auxiliary_suppressions: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, Any]:
     """Search ideas/evidence, then use grammar only as returned constraints.
 
@@ -1550,6 +1553,16 @@ def search_goal(
         raise ValueError("goal must be nonempty")
     if control not in {"aligned", "shuffled"}:
         raise ValueError("control must be aligned or shuffled")
+    if max_auxiliary_section_coverage is not None and not (
+        0.0 < max_auxiliary_section_coverage <= 1.0
+    ):
+        raise ValueError("max_auxiliary_section_coverage must be in (0, 1]")
+    forced_suppressions = {
+        str(view_name): {str(feature_key) for feature_key in feature_keys}
+        for view_name, feature_keys in (forced_auxiliary_suppressions or {}).items()
+    }
+    if set(forced_suppressions) - (set(VIEW_NAMES) - {"lexical"}):
+        raise ValueError("forced suppressions must name non-lexical views")
     ablated = set(ablate_views)
     if ablated - set(VIEW_NAMES):
         raise ValueError("unknown ablation view")
@@ -1560,7 +1573,7 @@ def search_goal(
         catalog_hash = expected_catalog_sha256.strip().casefold()
         if not SHA256_RE.fullmatch(catalog_hash):
             raise ValueError("expected_catalog_sha256 must be a lowercase SHA-256")
-    search_id = stable_id(
+    search_identity: list[Any] = [
         "search",
         catalog_hash,
         goal,
@@ -1573,7 +1586,22 @@ def search_goal(
         topology_steps,
         damping,
         ALGORITHM_REVISION,
-    )
+    ]
+    if max_auxiliary_section_coverage is not None:
+        search_identity.extend(
+            ["auxiliary-density-limit", max_auxiliary_section_coverage]
+        )
+    if forced_suppressions:
+        search_identity.extend(
+            [
+                "forced-auxiliary-suppressions",
+                {
+                    view_name: sorted(feature_keys)
+                    for view_name, feature_keys in sorted(forced_suppressions.items())
+                },
+            ]
+        )
+    search_id = stable_id(*search_identity)
     connection = sqlite3.connect(catalog_path)
     connection.row_factory = sqlite3.Row
     lexicon = FunctionLexicon()
@@ -1604,6 +1632,12 @@ def search_goal(
         rotate = {}
     scores: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     evidence: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    suppressed_evidence: dict[str, dict[str, list[str]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    active_query_features: dict[str, set[str]] = defaultdict(set)
+    suppressed_query_features: dict[str, dict[str, float]] = defaultdict(dict)
+    suppression_reasons: dict[tuple[str, str], set[str]] = defaultdict(set)
     for view_name in VIEW_NAMES:
         if view_name in ablated or not query[view_name]:
             continue
@@ -1622,6 +1656,28 @@ def search_goal(
             target = row["section_id"]
             if control == "shuffled" and view_name != "lexical":
                 target = rotate[target]
+            section_coverage = int(row["section_frequency"]) / max(1, len(section_ids))
+            dense_suppression = (
+                max_auxiliary_section_coverage is not None
+                and view_name != "lexical"
+                and section_coverage > max_auxiliary_section_coverage
+            )
+            forced_suppression = row["feature_key"] in forced_suppressions.get(
+                view_name, set()
+            )
+            if dense_suppression or forced_suppression:
+                suppressed_query_features[view_name][row["feature_key"]] = section_coverage
+                if dense_suppression:
+                    suppression_reasons[(view_name, row["feature_key"])].add(
+                        "density_limit"
+                    )
+                if forced_suppression:
+                    suppression_reasons[(view_name, row["feature_key"])].add(
+                        "forced_control"
+                    )
+                suppressed_evidence[target][view_name].append(row["feature_key"])
+                continue
+            active_query_features[view_name].add(row["feature_key"])
             idf = 1.0 + math.log(
                 (len(section_ids) + 1) / (int(row["section_frequency"]) + 1)
             )
@@ -1668,8 +1724,14 @@ def search_goal(
             frontier,
         ).fetchall()
         groups: dict[tuple[str, str], list[str]] = defaultdict(list)
+        suppressed_group_keys = {
+            (view_name, feature_key)
+            for view_name, features in suppressed_query_features.items()
+            for feature_key in features
+        }
         for row in rows:
-            if row["view_name"] not in ablated:
+            group_key = (row["view_name"], row["feature_key"])
+            if row["view_name"] not in ablated and group_key not in suppressed_group_keys:
                 groups[(row["view_name"], row["feature_key"])].append(row["section_id"])
         current = dict(base)
         center = sum(current.values()) / len(current)
@@ -1748,6 +1810,10 @@ def search_goal(
                     view: sorted(set(keys))
                     for view, keys in evidence[section_id].items()
                 },
+                "suppressed_evidence_path": {
+                    view: sorted(set(keys))
+                    for view, keys in suppressed_evidence[section_id].items()
+                },
                 "content_tokens": content_tokens[:24],
                 "grammar_constraints": grammar_constraints[:24],
             }
@@ -1767,6 +1833,51 @@ def search_goal(
         "query_view_status": {
             view_name: ("PRESENT" if query[view_name] else "ABSENT")
             for view_name in VIEW_NAMES
+        },
+        "query_routing_status": {
+            view_name: (
+                "ABLATED"
+                if view_name in ablated
+                else "ABSENT"
+                if not query[view_name]
+                else "ACTIVE"
+                if active_query_features[view_name]
+                else "SUPPRESSED_DENSE"
+                if suppressed_query_features[view_name]
+                else "NO_CATALOG_MATCH"
+            )
+            for view_name in VIEW_NAMES
+        },
+        "selectivity_sieve": {
+            "enabled": max_auxiliary_section_coverage is not None,
+            "max_auxiliary_section_coverage": max_auxiliary_section_coverage,
+            "lexical_exempt": True,
+            "suppressed_feature_count": sum(
+                len(features) for features in suppressed_query_features.values()
+            ),
+            "suppressed_query_features": {
+                view_name: [
+                    {
+                        "feature_key": feature_key,
+                        "section_coverage": coverage,
+                        "reasons": sorted(
+                            suppression_reasons[(view_name, feature_key)]
+                        ),
+                    }
+                    for feature_key, coverage in sorted(features.items())
+                ]
+                for view_name, features in sorted(suppressed_query_features.items())
+            },
+            "raw_suppressed_evidence_retained": True,
+            "matched_query_auxiliary_features": {
+                view_name: sorted(
+                    active_query_features[view_name]
+                    | set(suppressed_query_features[view_name])
+                )
+                for view_name in VIEW_NAMES
+                if view_name != "lexical"
+            },
+            "forced_control": bool(forced_suppressions),
         },
         "views": list(VIEW_NAMES),
         "view_weights": dict(VIEW_WEIGHTS),

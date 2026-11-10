@@ -57,4 +57,9 @@ The shuffled-control binding uses a separately frozen hash salt, so candidate
 revision changes cannot move the control. The v4 repair is confined to this
 worktree and remains unpromoted pending genuinely prospective evidence.
 
+The subsequent auxiliary-density branch is terminal `POST_HOC_NO_GAIN`. It
+retains suppressed evidence for audit and includes equal-count random feature
+controls, but it is not the active route and is excluded from prospective
+scoring. The unmodified v4 route remains the only candidate boundary.
+
 
