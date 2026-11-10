@@ -140,11 +140,11 @@ contract-supplement hash, authority fields, and admission ordering before labels
 are read. This closes the gap between an externally audited runner declaration
 and the code that actually performs the one-shot run.
 
-`PROSPECTIVE_V4_RUNNER_SUPPLEMENT_V3.json` is the active declaration. It
-supersedes V2 and pins the independent rank-replay implementation at commit
-`4d4c353d247c8ef271629a0d59c22c930680a0a1`. Verification V3 passes every
-source, contract, runner, inventory, independent-replay, authority, and
-no-promotion check while the queue remains 1/30. No labels were opened and no
+`PROSPECTIVE_V4_RUNNER_SUPPLEMENT_V4.json` is the active declaration. It
+supersedes V3 and pins the independently assembled query-feature and rank replay
+at commit `55c08155d6102b0ca7d2824464529ac170449c91`. Verification V4 passes all
+42 source, contract, runner, inventory, independent-replay, authority, and
+no-promotion checks while the queue remains 1/30. No labels were opened and no
 scoring or weight change occurred during the transition.
 
 

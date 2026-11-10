@@ -1,0 +1,38 @@
+{
+  "schema": "scbe.prime-token-prospective-runner-supplement.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "supersedes_runner_supplement_sha256": "eace19fa97d837f56bbc39065c9dfe6bb097e3f573c9354d81e67b594de7a0ff",
+  "base_preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "contract_supplement_sha256": "c228b57cf647c946cc3ac051cba1c541017d007d9fa608587c323d30cab1ec1c",
+  "runner": {
+    "git_commit": "55c08155d6102b0ca7d2824464529ac170449c91",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "825c41b8a66ba41a2f061b94ebedbfe0ecf8be3f",
+    "replay_verifier_git_blob": "227f05aa0bf02b32e40708021825bc38a56a40fb",
+    "independent_rank_replay_git_blob": "b2766f8a7221d58e4f0e4ecf09d929a5a780fc4c",
+    "integration_test_git_blob": "32df6f7b596f72fdc06c2368da066fa07750e030",
+    "system_inventory_git_blob": "591db591d3eb935f091d39c3c9e34bd940ee617d",
+    "system_inventory_sha256": "78b4255213b7f417aa820e616a24b9d98eb90d8454f4d6eac786725520c3c389"
+  },
+  "admission_order": [
+    "validate_queue_floor_and_hash",
+    "validate_catalog_source_inventory_and_preparation",
+    "validate_contract_blobs",
+    "validate_runner_blobs_and_authority",
+    "open_independent_labels",
+    "build_reviewed_benchmark",
+    "score_once",
+    "write_exclusive_bundle",
+    "reconstruct_source_chain_and_aggregates",
+    "independently_reconstruct_query_features_sql_ranks_topology_and_search_ids",
+    "replay_pinned_production_evaluator"
+  ],
+  "labels_open_before_admission": false,
+  "deterministic_replay_required": true,
+  "independent_rank_replay_required": true,
+  "exclusive_non_overwriting_output": true,
+  "training_intake": "NOT_AUTHORIZED",
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "This active supplement is required by the one-shot runner itself. It opens no labels and authorizes no scoring, training, serving, merge, promotion, or partial unfreeze. Token splitting, normalization, atomic/speech feature assembly, Five-W routing, prime-route assembly, SQL scoring, topology, ranks, offsets, and search identities are separately reconstructed. The lower-level atomic classifier, function-lexicon registry, and prime sieve remain shared pinned authorities."
+}
