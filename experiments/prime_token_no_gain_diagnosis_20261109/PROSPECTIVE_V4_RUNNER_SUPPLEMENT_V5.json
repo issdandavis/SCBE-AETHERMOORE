@@ -1,0 +1,43 @@
+{
+  "schema": "scbe.prime-token-prospective-runner-supplement.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "supersedes_runner_supplement_sha256": "3dc2b54a3636a5e4977558e0d238148da9d2f8c10a530d8f16e0bbc7ac1224d8",
+  "base_preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "contract_supplement_sha256": "c228b57cf647c946cc3ac051cba1c541017d007d9fa608587c323d30cab1ec1c",
+  "runner": {
+    "git_commit": "8828be7e693ac9730cd8555eb32092358c0aff12",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "ccd2993efd55e3524ba36645ba09578cf9215dc0",
+    "replay_verifier_git_blob": "5a369b697eeaf1a94628e16b3e7d5d4d7763d896",
+    "independent_rank_replay_git_blob": "b2766f8a7221d58e4f0e4ecf09d929a5a780fc4c",
+    "integration_test_git_blob": "086ef2d0af1e384653c2a3c70701b3cbab1c3114",
+    "atomic_tokenization_git_blob": "cf20f1f52e4b666e97f2f702a629e05a60ca4033",
+    "function_lexicon_git_blob": "d0d70d0cd27cd5ef4dda30737f67f32ab21c69d7",
+    "prime_sieve_git_blob": "8b655f7cb33684c8c78cb9a3b502e01dbdf644b9",
+    "function_lexicon_registry_git_blob": "9dfd4a777e5d63bbf03f63c7a704b9c6bf44819d",
+    "function_lexicon_registry_sha256": "524ebcd33581fb413e805bd47f6ab6841d5c9e22e0a29a146184853d9830d1a3",
+    "system_inventory_git_blob": "591db591d3eb935f091d39c3c9e34bd940ee617d",
+    "system_inventory_sha256": "78b4255213b7f417aa820e616a24b9d98eb90d8454f4d6eac786725520c3c389"
+  },
+  "admission_order": [
+    "validate_queue_floor_and_hash",
+    "validate_catalog_source_inventory_and_preparation",
+    "validate_contract_blobs",
+    "validate_runner_blobs_and_lower_level_authorities",
+    "open_independent_labels",
+    "build_reviewed_benchmark",
+    "score_once",
+    "write_exclusive_bundle",
+    "reconstruct_source_chain_and_aggregates",
+    "independently_reconstruct_query_features_sql_ranks_topology_and_search_ids",
+    "replay_pinned_production_evaluator"
+  ],
+  "labels_open_before_admission": false,
+  "deterministic_replay_required": true,
+  "independent_rank_replay_required": true,
+  "exclusive_non_overwriting_output": true,
+  "training_intake": "NOT_AUTHORIZED",
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "This active successor declaration opens no labels and authorizes no scoring, training, serving, merge, promotion, or partial unfreeze. Independent query-feature, SQL, topology, rank, offset, and search-ID reconstruction still shares the lower-level atomic classifier, function-lexicon code/data, and prime sieve with production; V5 makes that residual common mode exact by pinning every code/data blob and the registry content hash before admission."
+}
