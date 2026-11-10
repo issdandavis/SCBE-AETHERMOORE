@@ -163,6 +163,11 @@ def main() -> int:
                 "experiments/prime_token_no_gain_diagnosis_20261109/verify_prospective_v4_bundle.py",
             )
             == runner["replay_verifier_git_blob"],
+            "runner_independent_rank_replay_blob": git_blob(
+                runner_commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/independent_v4_rank_replay.py",
+            )
+            == runner["independent_rank_replay_git_blob"],
             "runner_integration_test_blob": git_blob(
                 runner_commit,
                 "experiments/prime_token_no_gain_diagnosis_20261109/test_prospective_v4_run.py",
@@ -183,6 +188,9 @@ def main() -> int:
             ),
             "runner_replay_required": bool(
                 runner_supplement.get("deterministic_replay_required")
+            ),
+            "runner_independent_rank_replay_required": bool(
+                runner_supplement.get("independent_rank_replay_required")
             ),
             "runner_exclusive_output": bool(
                 runner_supplement.get("exclusive_non_overwriting_output")

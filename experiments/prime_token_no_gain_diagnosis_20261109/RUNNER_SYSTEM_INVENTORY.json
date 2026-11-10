@@ -1,6 +1,6 @@
 {
   "schema": "codex.system-inventory.v1",
-  "generated_at": "2026-11-10T08:04:07.593475+00:00",
+  "generated_at": "2026-11-10T08:45:32.155580+00:00",
   "read_only": true,
   "roots": [
     {
@@ -91,13 +91,21 @@
         "training-data",
         "workflows"
       ],
-      "file_count": 6924,
-      "total_bytes": 97155782,
+      "file_count": 7051,
+      "total_bytes": 102434108,
       "truncated": false,
       "categories": {
         "checkpoints_and_receipts": {
-          "count": 21,
+          "count": 29,
           "paths": [
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\RUN_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\SOURCE_PREPARATION_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\RUN_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\SOURCE_PREPARATION_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\RUN_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\SOURCE_PREPARATION_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\RUN_RECEIPT.json",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\v4-bundle\\SOURCE_PREPARATION_RECEIPT.json",
             "content\\book\\pip-from-the-terminal\\BUILD_RECEIPT.md",
             "docs\\articles\\2026-05-23-the-governance-receipt-why-your-audit-log-is-probably-useless.md",
             "docs\\map-room\\session_handoff_latest.md",
@@ -123,11 +131,35 @@
           "paths_truncated": false
         },
         "dataset_artifacts": {
-          "count": 26,
+          "count": 50,
           "paths": [
             ".scbe\\geoseal_calls.jsonl",
             ".scbe\\lanes\\research.jsonl",
             "_kaggle_pull\\vtc_data\\vtc_mbpp_refined.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-0dba858a\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-2f3abba7\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-5b93ffcc\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_one_shot_run_reuses_so0\\catalog\\tokens.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\occurrences.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\sections.jsonl",
+            "artifacts\\pytest_temp_root\\session-6d93f814\\pytest-of-issda\\pytest-0\\test_v4_runner_rejects_subfloo0\\catalog\\tokens.jsonl",
             "cloud-archive\\gcp-vertex-notebook-2026-01-27\\aethermoor\\ai_sessions\\_test_upload.jsonl",
             "deliverables\\SCBE_Production_Pack\\packages\\content-spin-engine\\output-tracker.csv",
             "docs\\repo-state-history.jsonl",
@@ -289,7 +321,7 @@
           "paths_truncated": false
         },
         "tests": {
-          "count": 1301,
+          "count": 1302,
           "paths": [
             "aether-browser\\tests\\test_scbe_security_layer.py",
             "apps\\aether-desktop\\backend\\tests\\test_audit.py",
@@ -307,6 +339,7 @@
             "examples\\SCBEAgent\\test\\test_main.py",
             "examples\\TestAgent\\test\\test_main.py",
             "experiments\\prime_token_no_gain_diagnosis_20261109\\test_prospective_v4_contract.py",
+            "experiments\\prime_token_no_gain_diagnosis_20261109\\test_prospective_v4_run.py",
             "packages\\agent-bus\\tests\\board-fields.test.ts",
             "packages\\agent-bus\\tests\\cleanup.test.ts",
             "packages\\agent-bus\\tests\\command-session.test.ts",
@@ -389,8 +422,7 @@
             "symphonic_cipher\\tests\\test_fourteen_layer.py",
             "symphonic_cipher\\tests\\test_full_system.py",
             "symphonic_cipher\\tests\\test_harmonic_scaling.py",
-            "symphonic_cipher\\tests\\test_patent_modules.py",
-            "tests\\acceptance.tamper.test.ts"
+            "symphonic_cipher\\tests\\test_patent_modules.py"
           ],
           "paths_truncated": true
         }
@@ -480,7 +512,12 @@
       "git": {
         "root": "C:/dev/_wt_scbe_prime_route_diag_20261109",
         "status_available": true,
-        "status_lines": [],
+        "status_lines": [
+          "M experiments/prime_token_no_gain_diagnosis_20261109/prospective_v4_run.py",
+          " M experiments/prime_token_no_gain_diagnosis_20261109/test_prospective_v4_run.py",
+          " M experiments/prime_token_no_gain_diagnosis_20261109/verify_prospective_v4_bundle.py",
+          "?? experiments/prime_token_no_gain_diagnosis_20261109/independent_v4_rank_replay.py"
+        ],
         "status_truncated": false
       }
     },
@@ -489,7 +526,7 @@
       "exists": true,
       "immediate_directories": [],
       "file_count": 15,
-      "total_bytes": 4578618,
+      "total_bytes": 4633312,
       "truncated": false,
       "categories": {
         "checkpoints_and_receipts": {
@@ -512,7 +549,7 @@
         },
         {
           "path": "watcher-launcher-closed-snapshot-v3.log",
-          "bytes": 234094
+          "bytes": 288788
         },
         {
           "path": "SYSTEM_INVENTORY.json",
@@ -1114,12 +1151,12 @@
         "whole_response_stage12_overnight_20260921",
         "workday_check_20261002"
       ],
-      "file_count": 47422,
-      "total_bytes": 16292244290,
+      "file_count": 47363,
+      "total_bytes": 15455401989,
       "truncated": false,
       "categories": {
         "checkpoints_and_receipts": {
-          "count": 1380,
+          "count": 1360,
           "paths": [
             "adaptive_session_20260905\\HANDOFF.md",
             "adaptive_session_20260905\\consecutive_output_plan_20260907\\PLAN_RECEIPT.json",
@@ -1225,7 +1262,7 @@
           "paths_truncated": true
         },
         "dataset_artifacts": {
-          "count": 781,
+          "count": 771,
           "paths": [
             "adaptive_session_20260905\\foundation_window_trial\\retention.jsonl",
             "agent_support_loop_20261010\\STAGED_EXAMPLES.jsonl",
@@ -1543,7 +1580,7 @@
           "paths_truncated": true
         },
         "model_and_tokenizer_artifacts": {
-          "count": 633,
+          "count": 623,
           "paths": [
             "binding_continuation_20261014\\backups\\copy.pt",
             "binding_preservation_repair_20261016\\backups\\copy.pt",

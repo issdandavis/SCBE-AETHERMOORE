@@ -38,11 +38,15 @@ def _runner_supplement(path: Path) -> Path:
             "replay_verifier_git_blob": _git_blob_sha1(
                 MODULE_ROOT / "verify_prospective_v4_bundle.py"
             ),
+            "independent_rank_replay_git_blob": _git_blob_sha1(
+                MODULE_ROOT / "independent_v4_rank_replay.py"
+            ),
             "system_inventory_git_blob": _git_blob_sha1(inventory),
             "system_inventory_sha256": sha256_file(inventory),
         },
         "labels_open_before_admission": False,
         "deterministic_replay_required": True,
+        "independent_rank_replay_required": True,
         "exclusive_non_overwriting_output": True,
         "training_intake": "NOT_AUTHORIZED",
         "promotion": "NONE",
@@ -79,6 +83,7 @@ def test_v4_one_shot_run_reuses_source_chain_and_replays_exactly(tmp_path: Path)
     verification = verify_v4_bundle(output)
     assert verification["status"] == "VERIFIED_TOPOLOGY_V4_NO_AUTOMATIC_PROMOTION"
     assert verification["error_count"] == 0
+    assert verification["independent_rank_replay_sha256"]
     assert verification["deterministic_replay_sha256"]
 
     # A forged raw search identity can preserve every aggregate. The replay must
@@ -97,7 +102,10 @@ def test_v4_one_shot_run_reuses_source_chain_and_replays_exactly(tmp_path: Path)
 
     forged = verify_v4_bundle(output)
     assert forged["status"] == "INVALID_TOPOLOGY_V4_BUNDLE"
-    assert "deterministic evaluator replay differs" in " ".join(forged["errors"])
+    assert "independent SQL/ranking/topology replay differs" in " ".join(
+        forged["errors"]
+    )
+    assert forged["deterministic_replay_sha256"] is None
 
 
 def test_v4_runner_rejects_subfloor_queue_before_reading_labels(tmp_path: Path) -> None:

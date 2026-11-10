@@ -23,6 +23,9 @@ from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_contract 
     SCHEMA as RESULT_SCHEMA,
     evaluate_v4_prospective_catalog,
 )
+from experiments.prime_token_no_gain_diagnosis_20261109.independent_v4_rank_replay import (
+    independent_replay_rank_ledger,
+)
 from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_run import (
     MODULE_ROOT,
     REPO_ROOT,
@@ -36,7 +39,7 @@ from experiments.prime_token_no_gain_diagnosis_20261109.verify_prospective_v4_re
 )
 
 
-VERIFICATION_SCHEMA = "scbe.prime-token-topology-v4-verification.v1"
+VERIFICATION_SCHEMA = "scbe.prime-token-topology-v4-verification.v2"
 
 
 def verify_v4_bundle(
@@ -131,6 +134,8 @@ def verify_v4_bundle(
         "prime_token_prospective.py": REPO_ROOT / "python/scbe/prime_token_prospective.py",
         "prospective_v4_contract.py": MODULE_ROOT / "prospective_v4_contract.py",
         "prospective_v4_run.py": MODULE_ROOT / "prospective_v4_run.py",
+        "independent_v4_rank_replay.py": MODULE_ROOT
+        / "independent_v4_rank_replay.py",
         "verify_prospective_v4_result.py": MODULE_ROOT / "verify_prospective_v4_result.py",
     }
     expected_hashes = {name: _sha256_file(path) for name, path in implementation_paths.items()}
@@ -140,7 +145,21 @@ def verify_v4_bundle(
     aggregate_errors = verify_result(result)
     errors.extend(f"aggregate: {error}" for error in aggregate_errors)
 
+    independent_rank_replay_hash = None
     replay_hash = None
+    if not errors:
+        independent_arms = independent_replay_rank_ledger(
+            catalog,
+            benchmark,
+            catalog_sha256=str(receipt["catalog_sha256"]),
+            control_seeds=expected_seeds,
+            limit=int(receipt["result_limit"]),
+        )
+        independent_rank_replay_hash = canonical_sha256(independent_arms)
+        if independent_rank_replay_hash != canonical_sha256(result.get("arms")):
+            errors.append(
+                "independent SQL/ranking/topology replay differs from the sealed arm ledger"
+            )
     if not errors:
         replay = evaluate_v4_prospective_catalog(
             str(catalog),
@@ -162,6 +181,7 @@ def verify_v4_bundle(
         "benchmark_sha256": benchmark_hash,
         "result_sha256": result_hash,
         "run_receipt_sha256": _sha256_file(receipt_path),
+        "independent_rank_replay_sha256": independent_rank_replay_hash,
         "deterministic_replay_sha256": replay_hash,
         "query_count": len(benchmark.get("queries", [])),
         "error_count": len(errors),
@@ -173,8 +193,10 @@ def verify_v4_bundle(
         "partial_unfreeze": "NOT_AUTHORIZED",
         "claim_boundary": (
             "The verifier reconstructs the source chain, independently recomputes aggregates, "
-            "and replays the pinned deterministic evaluator. Shared retrieval code remains a "
-            "known common-mode limitation; no model authority is granted."
+            "rebuilds SQL scoring, topology propagation, ranks, control offsets, and search IDs "
+            "without the production retrieval/evaluator functions, then replays the pinned "
+            "deterministic evaluator. Query feature primitives remain a named common-mode "
+            "limitation; no model authority is granted."
         ),
     }
     return {**core, "verification_sha256": _canonical_sha256(core)}

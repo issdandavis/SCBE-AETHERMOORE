@@ -100,7 +100,9 @@ closed source snapshots [measured]
   -> reviewed benchmark [measured]
   -> topology-v4 contract + controls [measured]
   -> exclusive bundle directory [measured]
-  -> source-chain reconstruction + aggregate verification + deterministic replay [measured]
+  -> source-chain reconstruction + aggregate verification [measured]
+  -> independent read-only SQL/rank/topology reconstruction [measured]
+  -> deterministic production-evaluator replay [measured]
 ```
 
 Inputs are the four existing source-chain JSON objects, the immutable catalog,
@@ -114,11 +116,14 @@ mismatch all fail closed. No training, merge, serving, promotion, or partial
 unfreeze edge exists. Rollback is removal of the additive experiment branch;
 no weight or live catalog file is modified.
 
-`verify_prospective_v4_bundle.py` independently reconstructs aggregate gates and
-replays the deterministic evaluator against the sealed catalog. The replay
-shares retrieval code with the producer, so implementation bugs in that shared
-search remain a named common-mode limitation rather than independent capability
-evidence.
+`verify_prospective_v4_bundle.py` independently reconstructs aggregate gates,
+calls `independent_v4_rank_replay.py` to rebuild SQL scores, shuffled offsets,
+topology propagation, result ranks, and search IDs without the production
+retrieval/evaluator functions, and finally replays the pinned production
+evaluator against the sealed catalog. The independent path opens SQLite
+read-only and compares the complete arm ledger. Atomic, speech, and Five-W
+query-feature primitives remain shared and are the narrower named common-mode
+limitation; this remains evaluator integrity evidence, not learned capability.
 
 `PROSPECTIVE_V4_RUNNER_SUPPLEMENT.json` freezes the runner, replay verifier,
 integration test, and pre-build system inventory to commit
@@ -132,8 +137,10 @@ contract-supplement hash, authority fields, and admission ordering before labels
 are read. This closes the gap between an externally audited runner declaration
 and the code that actually performs the one-shot run.
 
-`PROSPECTIVE_V4_RUNNER_SUPPLEMENT_V2.json` is the active runner declaration. It
-supersedes the audit-only first supplement and pins the self-checking runner at
-commit `ba5427c6660225d6ff1529c94ddde9d5d9cf3531`.
+`PROSPECTIVE_V4_RUNNER_SUPPLEMENT_V2.json` pins the prior self-checking runner at
+commit `ba5427c6660225d6ff1529c94ddde9d5d9cf3531`. A successor declaration must
+pin the independent rank-replay module and require both independent and
+production replay before it becomes active; no labels may open during that
+transition.
 
 

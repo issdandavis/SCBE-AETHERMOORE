@@ -87,6 +87,8 @@ def _validate_runner_supplement(
     paths = {
         "source_git_blob": Path(__file__).resolve(),
         "replay_verifier_git_blob": MODULE_ROOT / "verify_prospective_v4_bundle.py",
+        "independent_rank_replay_git_blob": MODULE_ROOT
+        / "independent_v4_rank_replay.py",
         "system_inventory_git_blob": MODULE_ROOT / "RUNNER_SYSTEM_INVENTORY.json",
     }
     for field, source in paths.items():
@@ -100,6 +102,8 @@ def _validate_runner_supplement(
         raise ValueError("runner supplement permits labels before admission")
     if not bool(supplement.get("deterministic_replay_required")):
         raise ValueError("runner supplement does not require deterministic replay")
+    if not bool(supplement.get("independent_rank_replay_required")):
+        raise ValueError("runner supplement does not require independent rank replay")
     if not bool(supplement.get("exclusive_non_overwriting_output")):
         raise ValueError("runner supplement does not require exclusive output")
     if supplement.get("training_intake") != "NOT_AUTHORIZED":
@@ -196,6 +200,8 @@ def build_v4_prospective_run(
         "prime_token_prospective.py": REPO_ROOT / "python/scbe/prime_token_prospective.py",
         "prospective_v4_contract.py": MODULE_ROOT / "prospective_v4_contract.py",
         "prospective_v4_run.py": Path(__file__).resolve(),
+        "independent_v4_rank_replay.py": MODULE_ROOT
+        / "independent_v4_rank_replay.py",
         "verify_prospective_v4_result.py": MODULE_ROOT / "verify_prospective_v4_result.py",
     }
     receipt_core = {
