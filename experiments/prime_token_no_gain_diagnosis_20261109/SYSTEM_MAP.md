@@ -121,9 +121,12 @@ calls `independent_v4_rank_replay.py` to rebuild SQL scores, shuffled offsets,
 topology propagation, result ranks, and search IDs without the production
 retrieval/evaluator functions, and finally replays the pinned production
 evaluator against the sealed catalog. The independent path opens SQLite
-read-only and compares the complete arm ledger. Atomic, speech, and Five-W
-query-feature primitives remain shared and are the narrower named common-mode
-limitation; this remains evaluator integrity evidence, not learned capability.
+read-only and compares the complete arm ledger. Token splitting, normalization,
+atomic/speech feature assembly, Five-W routing, and prime-route assembly are now
+separately implemented. The lower-level atomic classifier, function-lexicon
+registry, and prime sieve remain shared authorities and the narrower named
+common-mode limitation; this remains evaluator integrity evidence, not learned
+capability.
 
 `PROSPECTIVE_V4_RUNNER_SUPPLEMENT.json` freezes the runner, replay verifier,
 integration test, and pre-build system inventory to commit

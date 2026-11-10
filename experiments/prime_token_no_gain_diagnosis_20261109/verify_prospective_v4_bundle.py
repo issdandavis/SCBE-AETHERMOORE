@@ -195,7 +195,8 @@ def verify_v4_bundle(
             "The verifier reconstructs the source chain, independently recomputes aggregates, "
             "rebuilds SQL scoring, topology propagation, ranks, control offsets, and search IDs "
             "without the production retrieval/evaluator functions, then replays the pinned "
-            "deterministic evaluator. Query feature primitives remain a named common-mode "
+            "deterministic evaluator. The lower-level atomic classifier, function-lexicon "
+            "registry, and prime sieve remain shared authorities and a named common-mode "
             "limitation; no model authority is granted."
         ),
     }

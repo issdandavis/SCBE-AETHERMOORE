@@ -3,31 +3,26 @@
 This module deliberately does not import or call ``search_goal``,
 ``evaluate_catalog``, or ``evaluate_v4_prospective_catalog``.  It reconstructs
 the frozen SQL scoring, topology propagation, rank ledger, and search identity
-through a separately written loop.  Query feature primitives remain shared and
-are named as the residual common-mode boundary in the bundle verifier.
+through a separately written loop.  The lower-level atomic classifier,
+function-lexicon registry, and prime sieve remain shared authorities and are
+named as the residual common-mode boundary in the bundle verifier.
 """
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from hashlib import sha256
 import math
 from pathlib import Path
+import re
 import sqlite3
 from statistics import mean
 from typing import Any
 
 from python.scbe.function_lexicon import FunctionLexicon
-from python.scbe.prime_token_catalog import (
-    PrimeOracle,
-    ROLE_PRIMES,
-    WORD_RE,
-    _atomic_payload,
-    _five_w,
-    _speech_payload,
-    normalize_word,
-)
+from python.scbe.atomic_tokenization import map_token_to_atomic_state
+from python.scbe.chemistry_sieve_spectrum import primes_through
 
 
 ALGORITHM_REVISION = "six-view-topology-v4"
@@ -43,6 +38,34 @@ VIEW_WEIGHTS = {
     "atomic": 0.5,
     "prime": 0.75,
     "source": 0.75,
+}
+WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
+ROLE_ORDER = ("who", "what", "when", "where", "why", "unknown")
+ROLE_PRIMES = {"who": 2, "what": 3, "when": 5, "where": 7, "why": 11, "unknown": 13}
+ROLE_COLORS = {
+    "who": "#2563EB",
+    "what": "#16A34A",
+    "when": "#F59E0B",
+    "where": "#7C3AED",
+    "why": "#DC2626",
+    "unknown": "#64748B",
+}
+WHEN_WORDS = {
+    "after", "already", "before", "during", "eventually", "later", "meanwhile",
+    "next", "now", "recently", "since", "soon", "then", "today", "tomorrow",
+    "until", "when", "whenever", "yesterday",
+}
+WHERE_WORDS = {
+    "above", "across", "at", "behind", "below", "beside", "between", "inside",
+    "near", "outside", "over", "through", "under", "where", "within",
+}
+WHY_WORDS = {
+    "because", "consequently", "due", "hence", "reason", "so", "therefore", "why",
+}
+WHO_WORDS = {
+    "he", "her", "hers", "him", "his", "i", "me", "mine", "our", "ours", "she",
+    "their", "theirs", "them", "they", "we", "who", "whom", "whose", "you", "your",
+    "yours",
 }
 ARM_CONFIGS: dict[str, dict[str, Any]] = {
     "full": {"control": "aligned", "ablate_views": ()},
@@ -77,16 +100,157 @@ def _normal_path(value: str) -> str:
     return value.replace("\\", "/").casefold()
 
 
+def _normalize_word(surface: str) -> str:
+    return surface.casefold().replace("’", "'")
+
+
+class _PrimeOracle:
+    def __init__(self) -> None:
+        self.limit = 1
+        self.primes: tuple[int, ...] = ()
+        self.prime_set: set[int] = set()
+
+    def _grow(self, value: int) -> None:
+        if value <= self.limit:
+            return
+        limit = max(1024, self.limit)
+        while limit < value:
+            limit *= 2
+        self.primes = primes_through(limit)
+        self.prime_set = set(self.primes)
+        self.limit = limit
+
+    def describe(self, value: int) -> dict[str, Any]:
+        number = int(value)
+        if number < 2:
+            return {"kind": "edge", "factors": []}
+        self._grow(number)
+        if number in self.prime_set:
+            return {"kind": "prime", "factors": [number]}
+        rest = number
+        factors: list[int] = []
+        for prime in self.primes:
+            if prime * prime > rest:
+                break
+            while rest % prime == 0:
+                factors.append(prime)
+                rest //= prime
+        if rest > 1:
+            factors.append(rest)
+        return {"kind": "composite", "factors": factors}
+
+
+def _atomic_features(surface: str) -> tuple[dict[str, Any], list[str]]:
+    state = map_token_to_atomic_state(surface, language="en")
+    payload = {
+        "semantic_class": state.semantic_class,
+        "resolved": bool(state.semantic_resolved),
+        "element": state.element.symbol,
+        "tau": state.tau.as_dict(),
+    }
+    features = [
+        f"semantic:{state.semantic_class}",
+        f"resolved:{int(state.semantic_resolved)}",
+        f"element:{state.element.symbol}",
+    ]
+    features.extend(
+        f"tau:{tongue}:{value}" for tongue, value in state.tau.as_dict().items()
+    )
+    return payload, features
+
+
+def _speech_features(
+    lexicon: FunctionLexicon, surface: str
+) -> tuple[list[dict[str, Any]], list[str]]:
+    compact = [
+        {
+            "id": row["id"],
+            "kind": row["kind"],
+            "family": row["family"],
+            "upos": row["upos"],
+        }
+        for row in lexicon.lookup(surface)[:16]
+    ]
+    features = [
+        feature
+        for row in compact
+        for feature in (
+            f"primitive:{row['id']}",
+            f"kind:{row['kind']}",
+            f"family:{row['family']}",
+            f"upos:{row['upos']}",
+        )
+    ]
+    if not compact:
+        features.append("candidate:ABSENT")
+    return compact, features
+
+
+def _five_w_primary(words: Sequence[dict[str, Any]]) -> tuple[str, str]:
+    scores = Counter({role: 0.0 for role in ROLE_ORDER})
+    evidence: dict[str, list[str]] = {role: [] for role in ROLE_ORDER}
+    for word in words:
+        normalized = word["normalized"]
+        surface = word["surface"]
+        atomic = word["atomic"]
+        speech = word["speech"]
+
+        def mark(role: str, amount: float) -> None:
+            scores[role] += amount
+            if surface not in evidence[role] and len(evidence[role]) < 12:
+                evidence[role].append(surface)
+
+        upos = {row["upos"] for row in speech}
+        families = {row["family"] for row in speech}
+        if (
+            normalized in WHO_WORDS
+            or "PRON" in upos
+            or (surface[:1].isupper() and surface[1:].islower())
+        ):
+            mark("who", 1.25)
+        if atomic["semantic_class"] in {"ACTION", "ENTITY", "MODIFIER"} or upos & {
+            "NOUN", "VERB", "ADJ", "ADV",
+        }:
+            mark(
+                "what",
+                0.65
+                if speech and all(row["kind"] == "function" for row in speech)
+                else 1.0,
+            )
+        if normalized in WHEN_WORDS or atomic["semantic_class"] == "TEMPORAL":
+            mark("when", 1.5)
+        if normalized in WHERE_WORDS or (
+            "preposition" in families and normalized not in WHEN_WORDS
+        ):
+            mark("where", 1.1)
+        if normalized in WHY_WORDS or normalized in {"cause", "causes", "caused"}:
+            mark("why", 1.6)
+    nonzero = [role for role in ROLE_ORDER[:-1] if scores[role] > 0]
+    primary = (
+        max(
+            nonzero,
+            key=lambda role: (
+                scores[role] / max(1, len(evidence[role])),
+                scores[role],
+                -ROLE_ORDER.index(role),
+            ),
+        )
+        if nonzero
+        else "unknown"
+    )
+    return primary, ROLE_COLORS[primary]
+
+
 def _query_features_independent(goal: str) -> dict[str, set[str]]:
-    """Assemble query views separately while retaining pinned feature primitives."""
+    """Assemble query views without production catalog feature helpers."""
     lexicon = FunctionLexicon()
     words: list[dict[str, Any]] = []
     features: dict[str, set[str]] = {view: set() for view in VIEW_NAMES}
     for match in WORD_RE.finditer(goal):
         surface = match.group(0)
-        normalized = normalize_word(surface)
-        atomic, atomic_features = _atomic_payload(surface)
-        speech, speech_features = _speech_payload(lexicon, surface)
+        normalized = _normalize_word(surface)
+        atomic, atomic_features = _atomic_features(surface)
+        speech, speech_features = _speech_features(lexicon, surface)
         words.append(
             {
                 "surface": surface,
@@ -96,13 +260,13 @@ def _query_features_independent(goal: str) -> dict[str, set[str]]:
             }
         )
         features["lexical"].add(f"word:{normalized}")
-        for view, key in atomic_features + speech_features:
-            features[view].add(key)
-    five_w = _five_w(words)
-    features["five_w"].add(f"role:{five_w['primary']}")
-    features["five_w"].add(f"color:{five_w['color']}")
-    oracle = PrimeOracle()
-    route_prime = ROLE_PRIMES[five_w["primary"]]
+        features["atomic"].update(atomic_features)
+        features["speech"].update(speech_features)
+    primary, color = _five_w_primary(words)
+    features["five_w"].add(f"role:{primary}")
+    features["five_w"].add(f"color:{color}")
+    oracle = _PrimeOracle()
+    route_prime = ROLE_PRIMES[primary]
     for ordinal in range(1, len(words) + 1):
         prime = oracle.describe(ordinal)
         features["prime"].add(f"kind:{prime['kind']}")
