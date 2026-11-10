@@ -168,6 +168,30 @@ def main() -> int:
                 "experiments/prime_token_no_gain_diagnosis_20261109/independent_v4_rank_replay.py",
             )
             == runner["independent_rank_replay_git_blob"],
+            "runner_atomic_tokenization_blob": git_blob(
+                runner_commit,
+                "python/scbe/atomic_tokenization.py",
+            )
+            == runner["atomic_tokenization_git_blob"],
+            "runner_function_lexicon_blob": git_blob(
+                runner_commit,
+                "python/scbe/function_lexicon.py",
+            )
+            == runner["function_lexicon_git_blob"],
+            "runner_prime_sieve_blob": git_blob(
+                runner_commit,
+                "python/scbe/chemistry_sieve_spectrum.py",
+            )
+            == runner["prime_sieve_git_blob"],
+            "runner_function_lexicon_registry_blob": git_blob(
+                runner_commit,
+                "lexicons/function_primitives.json",
+            )
+            == runner["function_lexicon_registry_git_blob"],
+            "runner_function_lexicon_registry_hash": sha256_file(
+                REPO_ROOT / "lexicons/function_primitives.json"
+            )
+            == runner["function_lexicon_registry_sha256"],
             "runner_integration_test_blob": git_blob(
                 runner_commit,
                 "experiments/prime_token_no_gain_diagnosis_20261109/test_prospective_v4_run.py",

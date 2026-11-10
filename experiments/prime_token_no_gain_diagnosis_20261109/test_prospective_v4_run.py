@@ -13,6 +13,7 @@ from tests.tokenizer.test_prime_token_prospective import _fixture
 
 from experiments.prime_token_no_gain_diagnosis_20261109.prospective_v4_run import (
     MODULE_ROOT,
+    REPO_ROOT,
     _git_blob_sha1,
     build_v4_prospective_run,
     write_bundle_exclusive,
@@ -40,6 +41,21 @@ def _runner_supplement(path: Path) -> Path:
             ),
             "independent_rank_replay_git_blob": _git_blob_sha1(
                 MODULE_ROOT / "independent_v4_rank_replay.py"
+            ),
+            "atomic_tokenization_git_blob": _git_blob_sha1(
+                REPO_ROOT / "python/scbe/atomic_tokenization.py"
+            ),
+            "function_lexicon_git_blob": _git_blob_sha1(
+                REPO_ROOT / "python/scbe/function_lexicon.py"
+            ),
+            "prime_sieve_git_blob": _git_blob_sha1(
+                REPO_ROOT / "python/scbe/chemistry_sieve_spectrum.py"
+            ),
+            "function_lexicon_registry_git_blob": _git_blob_sha1(
+                REPO_ROOT / "lexicons/function_primitives.json"
+            ),
+            "function_lexicon_registry_sha256": sha256_file(
+                REPO_ROOT / "lexicons/function_primitives.json"
             ),
             "system_inventory_git_blob": _git_blob_sha1(inventory),
             "system_inventory_sha256": sha256_file(inventory),
@@ -120,4 +136,27 @@ def test_v4_runner_rejects_subfloor_queue_before_reading_labels(tmp_path: Path) 
     paths["labels"].unlink()
 
     with pytest.raises(ValueError, match="at least 30 candidates"):
+        _run(paths, runner_supplement)
+
+
+@pytest.mark.parametrize(
+    ("field", "message"),
+    [
+        ("atomic_tokenization_git_blob", "atomic_tokenization.py differs"),
+        ("function_lexicon_registry_sha256", "function lexicon registry hash"),
+    ],
+)
+def test_v4_runner_rejects_shared_authority_tamper_before_reading_labels(
+    tmp_path: Path,
+    field: str,
+    message: str,
+) -> None:
+    paths = _fixture(tmp_path)
+    runner_supplement = _runner_supplement(tmp_path / "RUNNER_SUPPLEMENT.json")
+    declaration = json.loads(runner_supplement.read_text(encoding="utf-8"))
+    declaration["runner"][field] = "0" * (40 if field.endswith("git_blob") else 64)
+    runner_supplement.write_bytes(json_bytes(declaration))
+    paths["labels"].unlink()
+
+    with pytest.raises(ValueError, match=message):
         _run(paths, runner_supplement)

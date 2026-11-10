@@ -128,6 +128,11 @@ def verify_v4_bundle(
         errors.append("source chain is incomplete")
 
     implementation_paths = {
+        "atomic_tokenization.py": REPO_ROOT / "python/scbe/atomic_tokenization.py",
+        "function_lexicon.py": REPO_ROOT / "python/scbe/function_lexicon.py",
+        "chemistry_sieve_spectrum.py": REPO_ROOT
+        / "python/scbe/chemistry_sieve_spectrum.py",
+        "function_primitives.json": REPO_ROOT / "lexicons/function_primitives.json",
         "prime_token_catalog.py": REPO_ROOT / "python/scbe/prime_token_catalog.py",
         "prime_token_benchmark.py": REPO_ROOT / "python/scbe/prime_token_benchmark.py",
         "prime_token_query_harvest.py": REPO_ROOT / "python/scbe/prime_token_query_harvest.py",

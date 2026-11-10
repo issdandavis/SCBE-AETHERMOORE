@@ -128,6 +128,15 @@ registry, and prime sieve remain shared authorities and the narrower named
 common-mode limitation; this remains evaluator integrity evidence, not learned
 capability.
 
+The successor runner declaration also pins the exact Git blobs for
+`atomic_tokenization.py`, `function_lexicon.py`,
+`chemistry_sieve_spectrum.py`, and `lexicons/function_primitives.json`, plus the
+registry JSON's SHA-256. The one-shot receipt and independent bundle verifier
+include those four authorities in their implementation-hash ledger. This does
+not make the replay implementation-independent at that lower layer; it makes
+the remaining common mode exact, immutable, and auditable instead of merely
+named.
+
 `PROSPECTIVE_V4_RUNNER_SUPPLEMENT.json` freezes the runner, replay verifier,
 integration test, and pre-build system inventory to commit
 `da30f43aa1396fa64a3b5693842002e9bd936ca6`. It is chained to both the base

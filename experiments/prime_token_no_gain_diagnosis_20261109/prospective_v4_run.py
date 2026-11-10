@@ -89,6 +89,13 @@ def _validate_runner_supplement(
         "replay_verifier_git_blob": MODULE_ROOT / "verify_prospective_v4_bundle.py",
         "independent_rank_replay_git_blob": MODULE_ROOT
         / "independent_v4_rank_replay.py",
+        "atomic_tokenization_git_blob": REPO_ROOT
+        / "python/scbe/atomic_tokenization.py",
+        "function_lexicon_git_blob": REPO_ROOT / "python/scbe/function_lexicon.py",
+        "prime_sieve_git_blob": REPO_ROOT
+        / "python/scbe/chemistry_sieve_spectrum.py",
+        "function_lexicon_registry_git_blob": REPO_ROOT
+        / "lexicons/function_primitives.json",
         "system_inventory_git_blob": MODULE_ROOT / "RUNNER_SYSTEM_INVENTORY.json",
     }
     for field, source in paths.items():
@@ -98,6 +105,10 @@ def _validate_runner_supplement(
         "system_inventory_sha256"
     ):
         raise ValueError("runner system inventory hash mismatch")
+    if sha256_file(REPO_ROOT / "lexicons/function_primitives.json") != runner.get(
+        "function_lexicon_registry_sha256"
+    ):
+        raise ValueError("function lexicon registry hash mismatch")
     if bool(supplement.get("labels_open_before_admission")):
         raise ValueError("runner supplement permits labels before admission")
     if not bool(supplement.get("deterministic_replay_required")):
@@ -194,6 +205,11 @@ def build_v4_prospective_run(
         for role, payload in source_chain.items()
     }
     implementation_paths = {
+        "atomic_tokenization.py": REPO_ROOT / "python/scbe/atomic_tokenization.py",
+        "function_lexicon.py": REPO_ROOT / "python/scbe/function_lexicon.py",
+        "chemistry_sieve_spectrum.py": REPO_ROOT
+        / "python/scbe/chemistry_sieve_spectrum.py",
+        "function_primitives.json": REPO_ROOT / "lexicons/function_primitives.json",
         "prime_token_catalog.py": REPO_ROOT / "python/scbe/prime_token_catalog.py",
         "prime_token_benchmark.py": REPO_ROOT / "python/scbe/prime_token_benchmark.py",
         "prime_token_query_harvest.py": REPO_ROOT / "python/scbe/prime_token_query_harvest.py",
