@@ -120,4 +120,10 @@ shares retrieval code with the producer, so implementation bugs in that shared
 search remain a named common-mode limitation rather than independent capability
 evidence.
 
+`PROSPECTIVE_V4_RUNNER_SUPPLEMENT.json` freezes the runner, replay verifier,
+integration test, and pre-build system inventory to commit
+`da30f43aa1396fa64a3b5693842002e9bd936ca6`. It is chained to both the base
+preregistration and the evaluator-contract supplement, so neither admission nor
+scoring mechanics can be substituted independently after labels exist.
+
 

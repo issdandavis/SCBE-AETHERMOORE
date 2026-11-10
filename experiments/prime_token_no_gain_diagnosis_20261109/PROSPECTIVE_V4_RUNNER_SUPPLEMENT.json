@@ -1,0 +1,32 @@
+{
+  "schema": "scbe.prime-token-prospective-runner-supplement.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "base_preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "contract_supplement_sha256": "c228b57cf647c946cc3ac051cba1c541017d007d9fa608587c323d30cab1ec1c",
+  "runner": {
+    "git_commit": "da30f43aa1396fa64a3b5693842002e9bd936ca6",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "1f50509f6b4ceaadca466d8e45009bb8184d6067",
+    "replay_verifier_git_blob": "79ec9f144f97ab3b9e5c32878c401ce076add0f7",
+    "integration_test_git_blob": "5f31b35446d7a74e4f6f0bd1b84b4347279b2400",
+    "system_inventory_git_blob": "3cfb83b23971919f0a05a43fb8c7c22eba3ef17e",
+    "system_inventory_sha256": "5f06b7ba313f9bd75dbabe8e6413f4a55d90971c67f9aeef11a07e44c7e38e0a"
+  },
+  "admission_order": [
+    "validate_queue_floor_and_hash",
+    "validate_catalog_source_inventory_and_preparation",
+    "validate_contract_blobs",
+    "open_independent_labels",
+    "build_reviewed_benchmark",
+    "score_once",
+    "write_exclusive_bundle",
+    "reconstruct_and_replay"
+  ],
+  "labels_open_before_admission": false,
+  "deterministic_replay_required": true,
+  "exclusive_non_overwriting_output": true,
+  "training_intake": "NOT_AUTHORIZED",
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "This supplement freezes the post-admission one-shot runner and replay verifier. It does not open labels, score the current queue, change weights, or authorize training, serving, merge, promotion, or partial unfreeze."
+}

@@ -33,6 +33,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preregistration", type=Path, required=True)
     parser.add_argument("--contract-supplement", type=Path)
+    parser.add_argument("--runner-supplement", type=Path)
     parser.add_argument("--active-state", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -86,6 +87,7 @@ def main() -> int:
         ),
     }
     supplement_payload: dict[str, Any] | None = None
+    contract_supplement_hash: str | None = None
     if args.contract_supplement is not None:
         supplement = json.loads(
             args.contract_supplement.read_text(encoding="utf-8")
@@ -129,6 +131,73 @@ def main() -> int:
             "path": str(args.contract_supplement.resolve()),
             "sha256": sha256_file(args.contract_supplement),
         }
+        contract_supplement_hash = supplement_payload["sha256"]
+    runner_payload: dict[str, Any] | None = None
+    if args.runner_supplement is not None:
+        runner_supplement = json.loads(
+            args.runner_supplement.read_text(encoding="utf-8")
+        )
+        runner = runner_supplement["runner"]
+        runner_commit = runner["git_commit"]
+        runner_checks = {
+            "runner_supplement_schema": runner_supplement.get("schema")
+            == "scbe.prime-token-prospective-runner-supplement.v1",
+            "runner_supplement_frozen": runner_supplement.get("status")
+            == "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+            "runner_base_preregistration_hash": runner_supplement.get(
+                "base_preregistration_sha256"
+            )
+            == sha256_file(args.preregistration),
+            "runner_contract_supplement_hash": contract_supplement_hash is not None
+            and runner_supplement.get("contract_supplement_sha256")
+            == contract_supplement_hash,
+            "runner_algorithm_revision": runner.get("algorithm_revision")
+            == candidate["algorithm_revision"],
+            "runner_source_blob": git_blob(
+                runner_commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/prospective_v4_run.py",
+            )
+            == runner["source_git_blob"],
+            "runner_replay_verifier_blob": git_blob(
+                runner_commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/verify_prospective_v4_bundle.py",
+            )
+            == runner["replay_verifier_git_blob"],
+            "runner_integration_test_blob": git_blob(
+                runner_commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/test_prospective_v4_run.py",
+            )
+            == runner["integration_test_git_blob"],
+            "runner_system_inventory_blob": git_blob(
+                runner_commit,
+                "experiments/prime_token_no_gain_diagnosis_20261109/RUNNER_SYSTEM_INVENTORY.json",
+            )
+            == runner["system_inventory_git_blob"],
+            "runner_system_inventory_hash": sha256_file(
+                REPO_ROOT
+                / "experiments/prime_token_no_gain_diagnosis_20261109/RUNNER_SYSTEM_INVENTORY.json"
+            )
+            == runner["system_inventory_sha256"],
+            "runner_labels_closed_before_admission": not bool(
+                runner_supplement.get("labels_open_before_admission")
+            ),
+            "runner_replay_required": bool(
+                runner_supplement.get("deterministic_replay_required")
+            ),
+            "runner_exclusive_output": bool(
+                runner_supplement.get("exclusive_non_overwriting_output")
+            ),
+            "runner_no_training": runner_supplement.get("training_intake")
+            == "NOT_AUTHORIZED",
+            "runner_no_promotion": runner_supplement.get("promotion") == "NONE",
+            "runner_no_partial_unfreeze": runner_supplement.get("partial_unfreeze")
+            == "NONE",
+        }
+        checks.update(runner_checks)
+        runner_payload = {
+            "path": str(args.runner_supplement.resolve()),
+            "sha256": sha256_file(args.runner_supplement),
+        }
     payload: dict[str, Any] = {
         "schema": "scbe.prime-token-prospective-preregistration-verification.v1",
         "status": "PASS_FROZEN_NO_SCORING" if all(checks.values()) else "FAIL",
@@ -138,6 +207,7 @@ def main() -> int:
         "minimum_candidates": intake["minimum_candidates"],
         "checks": checks,
         "contract_supplement": supplement_payload,
+        "runner_supplement": runner_payload,
         "scoring_performed": False,
         "weights_changed": False,
         "promotion": "NONE",
