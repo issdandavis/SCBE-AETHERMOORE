@@ -132,4 +132,8 @@ contract-supplement hash, authority fields, and admission ordering before labels
 are read. This closes the gap between an externally audited runner declaration
 and the code that actually performs the one-shot run.
 
+`PROSPECTIVE_V4_RUNNER_SUPPLEMENT_V2.json` is the active runner declaration. It
+supersedes the audit-only first supplement and pins the self-checking runner at
+commit `ba5427c6660225d6ff1529c94ddde9d5d9cf3531`.
+
 

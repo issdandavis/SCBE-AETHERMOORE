@@ -1,0 +1,34 @@
+{
+  "schema": "scbe.prime-token-prospective-runner-supplement.v1",
+  "status": "FROZEN_BEFORE_ADMISSION_NO_SCORING",
+  "supersedes_runner_supplement_sha256": "e1e0ee4363135500a0c27f4207aa96ee07958ab7116d03f221e6bd9bae374a4b",
+  "base_preregistration_sha256": "ad57a5e150c61d8d0f34daaeb1fb3b80d922da54e410c141282c31f0505de194",
+  "contract_supplement_sha256": "c228b57cf647c946cc3ac051cba1c541017d007d9fa608587c323d30cab1ec1c",
+  "runner": {
+    "git_commit": "ba5427c6660225d6ff1529c94ddde9d5d9cf3531",
+    "algorithm_revision": "six-view-topology-v4",
+    "source_git_blob": "e275c51cc6231831c2e0a4592934f78834ea3388",
+    "replay_verifier_git_blob": "41c9f5f3708fa8a8966a5c9a77960c1af3400f36",
+    "integration_test_git_blob": "0d6cd4e639ef5470835609c4812c0348e8810df0",
+    "system_inventory_git_blob": "3cfb83b23971919f0a05a43fb8c7c22eba3ef17e",
+    "system_inventory_sha256": "5f06b7ba313f9bd75dbabe8e6413f4a55d90971c67f9aeef11a07e44c7e38e0a"
+  },
+  "admission_order": [
+    "validate_queue_floor_and_hash",
+    "validate_catalog_source_inventory_and_preparation",
+    "validate_contract_blobs",
+    "validate_runner_blobs_and_authority",
+    "open_independent_labels",
+    "build_reviewed_benchmark",
+    "score_once",
+    "write_exclusive_bundle",
+    "reconstruct_and_replay"
+  ],
+  "labels_open_before_admission": false,
+  "deterministic_replay_required": true,
+  "exclusive_non_overwriting_output": true,
+  "training_intake": "NOT_AUTHORIZED",
+  "promotion": "NONE",
+  "partial_unfreeze": "NONE",
+  "claim_boundary": "This active supplement is required by the one-shot runner itself. It opens no labels and authorizes no scoring, training, serving, merge, promotion, or partial unfreeze."
+}
