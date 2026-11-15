@@ -50,8 +50,12 @@ try:
     from python.scbe.cube_token import TONGUES, CubeToken
     from python.scbe.wolfram_face import token_rule as _wolfram_rule
     from python.scbe.tongue_roles import TONGUE_ROLE
-    from python.scbe.atomic_tokenization import chemical_element, parse_formula
-    from python.scbe.periodic_table import resolve_periodic_token, six_lane_embedding
+    from python.scbe.atomic_tokenization import parse_formula
+    from python.scbe.periodic_table import (
+        periodic_element,
+        resolve_periodic_token,
+        six_lane_embedding,
+    )
     from python.scbe.bit_spine import BitSpine
 except ModuleNotFoundError:  # pragma: no cover - direct execution
     import sys
@@ -61,8 +65,12 @@ except ModuleNotFoundError:  # pragma: no cover - direct execution
     from python.scbe.cube_token import TONGUES, CubeToken
     from python.scbe.wolfram_face import token_rule as _wolfram_rule
     from python.scbe.tongue_roles import TONGUE_ROLE
-    from python.scbe.atomic_tokenization import chemical_element, parse_formula
-    from python.scbe.periodic_table import resolve_periodic_token, six_lane_embedding
+    from python.scbe.atomic_tokenization import parse_formula
+    from python.scbe.periodic_table import (
+        periodic_element,
+        resolve_periodic_token,
+        six_lane_embedding,
+    )
     from python.scbe.bit_spine import BitSpine
 
 
@@ -499,7 +507,10 @@ def all_faces(token: str, context: str | None = None) -> Dict[str, Any]:
     chem = dict(cube.chem_face())
     material_resolution = resolve_periodic_token(token)
     chem["material_resolution"] = material_resolution
-    real = chemical_element(token)
+    # ``chemical_element`` intentionally remains the historical curated feature
+    # surface.  The cube's display enrichment consumes the complete physical
+    # row directly, while its semantic chemistry face remains unchanged.
+    real = periodic_element(token)
     if real is not None:
         chem["real_element"] = {
             "symbol": real.symbol,

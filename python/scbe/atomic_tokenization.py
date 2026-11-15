@@ -9,8 +9,10 @@ generator, and a test harness.
 
 The linguistic plane intentionally remains a compact seven-class semantic
 lattice.  Physical chemistry is separate: ``PHYSICAL_PERIODIC_TABLE`` contains
-all 118 element identities, while ``PERIODIC_TABLE`` remains the historical
-small routing table used by the molecule/Rust-parity surfaces.
+all 118 element identities and measured display fields, while ``PERIODIC_TABLE``
+remains the historical small routing table used by the molecule/Rust-parity
+surfaces.  The complete identity-only publication surface remains available
+through ``chemical_identity``; neither surface invents physical features.
 
   phi: V x L x C -> P
 
@@ -34,14 +36,10 @@ from typing import Dict, Literal, Optional, Sequence, Tuple
 try:
     from .periodic_table import (
         PERIODIC_TABLE as PHYSICAL_PERIODIC_TABLE,
-        PeriodicElement,
-        periodic_element,
     )
 except ImportError:  # direct file loading used by the lazy-import regression test
     from python.scbe.periodic_table import (
         PERIODIC_TABLE as PHYSICAL_PERIODIC_TABLE,
-        PeriodicElement,
-        periodic_element,
     )
 
 Tongue = Literal["KO", "AV", "RU", "CA", "UM", "DR"]
@@ -61,6 +59,7 @@ class Element:
     valence: int
     electronegativity: float
     witness_stable: bool = False
+    feature_source: str = "curated"
 
 
 @dataclass(frozen=True, slots=True)
@@ -467,25 +466,41 @@ PERIODIC_TABLE: Dict[str, Element] = {
     "Zn": Element("Zn", 30, 12, 4, 2, 1.65),
     "Br": Element("Br", 35, 17, 4, 1, 2.96),
     "Ag": Element("Ag", 47, 11, 5, 1, 1.93),
+    "Mo": Element("Mo", 42, 6, 5, 6, 2.16),
     "I": Element("I", 53, 17, 5, 1, 2.66),
     "Au": Element("Au", 79, 11, 6, 3, 2.54),
     "Pb": Element("Pb", 82, 14, 6, 2, 2.33),
 }
 
-_SYMBOL_BY_LOWER: Dict[str, str] = {s.lower(): s for s in PHYSICAL_PERIODIC_TABLE}
+_SYMBOL_BY_LOWER: Dict[str, str] = {s.lower(): s for s in PERIODIC_TABLE}
 _FORMULA_TOKEN = re.compile(r"^([A-Z][a-z]?\d*)+$")
 _FORMULA_PART = re.compile(r"([A-Z][a-z]?)(\d*)")
 
 
-def chemical_element(token: str) -> Optional[PeriodicElement]:
-    """The physical periodic-table row for a symbol or element name, else None.
+def chemical_element(token: str) -> Optional[Element]:
+    """The curated chemistry-feature row for an element symbol, else None.
 
-    Case-insensitive (h/H/Hydrogen -> Hydrogen). Opt-in for chemistry surfaces;
-    does not change classify_token_semantic or the encoder trit face.
+    This preserves the historical feature-bearing surface used by chemistry and
+    cube consumers.  Complete identity-only coverage lives in
+    :func:`chemical_identity`; complete physical display rows live in
+    :func:`python.scbe.periodic_table.periodic_element`.
     """
     if not token:
         return None
-    return periodic_element(token)
+    canon = _SYMBOL_BY_LOWER.get(token.strip().lower())
+    return PERIODIC_TABLE[canon] if canon else None
+
+
+def chemical_identity(token: str):
+    """Return complete periodic identity without importing chemistry tooling.
+
+    The import stays lazy so this module's standalone, RDKit-free readers keep
+    working when tests load the file directly rather than as package code.
+    """
+
+    from .periodic_identity import periodic_identity
+
+    return periodic_identity(token)
 
 
 def parse_formula(token: str) -> Optional[Dict[str, int]]:
