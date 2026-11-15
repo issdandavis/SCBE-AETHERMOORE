@@ -51,6 +51,7 @@ try:
     from python.scbe.wolfram_face import token_rule as _wolfram_rule
     from python.scbe.tongue_roles import TONGUE_ROLE
     from python.scbe.atomic_tokenization import chemical_element, parse_formula
+    from python.scbe.periodic_table import resolve_periodic_token, six_lane_embedding
     from python.scbe.bit_spine import BitSpine
 except ModuleNotFoundError:  # pragma: no cover - direct execution
     import sys
@@ -61,6 +62,7 @@ except ModuleNotFoundError:  # pragma: no cover - direct execution
     from python.scbe.wolfram_face import token_rule as _wolfram_rule
     from python.scbe.tongue_roles import TONGUE_ROLE
     from python.scbe.atomic_tokenization import chemical_element, parse_formula
+    from python.scbe.periodic_table import resolve_periodic_token, six_lane_embedding
     from python.scbe.bit_spine import BitSpine
 
 
@@ -495,19 +497,34 @@ def all_faces(token: str, context: str | None = None) -> Dict[str, Any]:
     cube = CubeToken(token)
     raw = _raw_bytes(cube)
     chem = dict(cube.chem_face())
+    material_resolution = resolve_periodic_token(token)
+    chem["material_resolution"] = material_resolution
     real = chemical_element(token)
     if real is not None:
         chem["real_element"] = {
             "symbol": real.symbol,
             "Z": real.Z,
+            "name": real.name,
             "group": real.group,
+            "physical_group": real.physical_group,
             "period": real.period,
             "valence": real.valence,
             "electronegativity": real.electronegativity,
+            "block": real.block,
+            "standard_atomic_weight": real.standard_atomic_weight,
+            "reference_mass_number": real.reference_mass_number,
+            "six_lane_embedding": six_lane_embedding(real),
         }
-    composition = parse_formula(token)
+    composition = (
+        material_resolution.get("composition")
+        if material_resolution.get("status") == "RESOLVED"
+        and material_resolution.get("kind") == "formula"
+        else parse_formula(token)
+    )
     if composition and len(composition) > 1:
         chem["composition"] = composition
+    if material_resolution.get("status") == "REVIEW":
+        chem["material_review"] = material_resolution
     return {
         "token": token,
         "core": {"hex": raw.hex(), "bytes": list(raw), "byte_count": len(raw)},

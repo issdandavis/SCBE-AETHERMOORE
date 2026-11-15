@@ -10,8 +10,10 @@ toxicity, synthesis, thermodynamics, or bioactivity engine.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Dict, Mapping
 
+from .periodic_table import PERIODIC_TABLE
 from .reaction_balance import parse_formula
 
 
@@ -31,44 +33,31 @@ class ElementDimension:
         return self.mass_number - self.atomic_number
 
 
-# Common biology/materials elements plus the early periodic table. Mass numbers
-# are the most common stable isotope (or longest-lived/common teaching isotope
-# where appropriate); atomic weights are standard average weights for molar-mass
-# estimates. Keep this small and auditable instead of pretending to be NIST.
-ELEMENTS: Mapping[str, ElementDimension] = {
-    "H": ElementDimension("H", 1, 1, 1.008),
-    "He": ElementDimension("He", 2, 4, 4.0026),
-    "Li": ElementDimension("Li", 3, 7, 6.94),
-    "Be": ElementDimension("Be", 4, 9, 9.0122),
-    "B": ElementDimension("B", 5, 11, 10.81),
-    "C": ElementDimension("C", 6, 12, 12.011),
-    "N": ElementDimension("N", 7, 14, 14.007),
-    "O": ElementDimension("O", 8, 16, 15.999),
-    "F": ElementDimension("F", 9, 19, 18.998),
-    "Ne": ElementDimension("Ne", 10, 20, 20.180),
-    "Na": ElementDimension("Na", 11, 23, 22.990),
-    "Mg": ElementDimension("Mg", 12, 24, 24.305),
-    "Al": ElementDimension("Al", 13, 27, 26.982),
-    "Si": ElementDimension("Si", 14, 28, 28.085),
-    "P": ElementDimension("P", 15, 31, 30.974),
-    "S": ElementDimension("S", 16, 32, 32.06),
-    "Cl": ElementDimension("Cl", 17, 35, 35.45),
-    "Ar": ElementDimension("Ar", 18, 40, 39.948),
-    "K": ElementDimension("K", 19, 39, 39.098),
-    "Ca": ElementDimension("Ca", 20, 40, 40.078),
-    "Fe": ElementDimension("Fe", 26, 56, 55.845),
-    "Co": ElementDimension("Co", 27, 59, 58.933),
-    "Cu": ElementDimension("Cu", 29, 63, 63.546),
-    "Zn": ElementDimension("Zn", 30, 64, 65.38),
-    "Se": ElementDimension("Se", 34, 80, 78.971),
-    "Br": ElementDimension("Br", 35, 79, 79.904),
-    "I": ElementDimension("I", 53, 127, 126.904),
-}
+# Full identity coverage comes from the canonical 118-row NIST-aligned table.
+# ``atomic_weight`` falls back to the NIST parenthesized reference mass number
+# when an element has no standard atomic weight. The output identifies that
+# distinction through the claim boundary and the periodic identity layer.
+ELEMENTS: Mapping[str, ElementDimension] = MappingProxyType(
+    {
+        symbol: ElementDimension(
+            symbol=symbol,
+            atomic_number=element.atomic_number,
+            mass_number=element.reference_mass_number,
+            atomic_weight=(
+                element.standard_atomic_weight
+                if element.standard_atomic_weight is not None
+                else float(element.reference_mass_number)
+            ),
+        )
+        for symbol, element in PERIODIC_TABLE.items()
+    }
+)
 
 CLAIM_BOUNDARY = [
     "formula-level dimensional accounting only",
-    "neutron counts use common isotope mass numbers, not isotope-resolved samples",
-    "molar mass is an average-weight estimate",
+    "all 118 identities come from the NIST SP 966 June 2024 table",
+    "neutron counts use a reference/common isotope mass number, not an isotope-resolved sample",
+    "molar mass uses standard atomic weight when present and the parenthesized reference mass otherwise",
     "not a thermodynamics, kinetics, synthesis, toxicity, or bioactivity claim",
 ]
 

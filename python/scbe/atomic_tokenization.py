@@ -7,8 +7,10 @@ Six Sacred Tongue trit channels. The implementation is intentionally finite and
 deterministic so it can serve as a governance primitive, a training feature
 generator, and a test harness.
 
-This module does not try to model the full periodic table. It encodes the
-publication-facing ideas in a compact runtime form:
+The linguistic plane intentionally remains a compact seven-class semantic
+lattice.  Physical chemistry is separate: ``PHYSICAL_PERIODIC_TABLE`` contains
+all 118 element identities, while ``PERIODIC_TABLE`` remains the historical
+small routing table used by the molecule/Rust-parity surfaces.
 
   phi: V x L x C -> P
 
@@ -28,6 +30,19 @@ from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
 from typing import Dict, Literal, Optional, Sequence, Tuple
+
+try:
+    from .periodic_table import (
+        PERIODIC_TABLE as PHYSICAL_PERIODIC_TABLE,
+        PeriodicElement,
+        periodic_element,
+    )
+except ImportError:  # direct file loading used by the lazy-import regression test
+    from python.scbe.periodic_table import (
+        PERIODIC_TABLE as PHYSICAL_PERIODIC_TABLE,
+        PeriodicElement,
+        periodic_element,
+    )
 
 Tongue = Literal["KO", "AV", "RU", "CA", "UM", "DR"]
 TONGUES: Tuple[Tongue, ...] = ("KO", "AV", "RU", "CA", "UM", "DR")
@@ -421,11 +436,11 @@ def map_token_to_element(
     return element_table[semantic_class]
 
 
-# ── real chemistry recognition ────────────────────────────────────────────────
-# Additive: this gives the chemistry SURFACES (AI Chemistry Set, the cube's
-# chemistry face) real periodic-table awareness. It does NOT touch the linguistic
-# classifier or map_token_to_element, so the AST-encoder trit face — and its
-# Rust/Python parity — are unchanged.
+# ── legacy chemistry routing rows ─────────────────────────────────────────────
+# This small table is retained for molecule feature parity and historical score
+# receipts.  It is not the physical identity authority; that is the complete
+# PHYSICAL_PERIODIC_TABLE imported above.  The linguistic classifier and
+# map_token_to_element remain unchanged, preserving Rust/Python parity.
 PERIODIC_TABLE: Dict[str, Element] = {
     "H": Element("H", 1, 1, 1, 1, 2.20),
     "He": Element("He", 2, 18, 1, 0, 0.0, witness_stable=True),
@@ -457,21 +472,20 @@ PERIODIC_TABLE: Dict[str, Element] = {
     "Pb": Element("Pb", 82, 14, 6, 2, 2.33),
 }
 
-_SYMBOL_BY_LOWER: Dict[str, str] = {s.lower(): s for s in PERIODIC_TABLE}
+_SYMBOL_BY_LOWER: Dict[str, str] = {s.lower(): s for s in PHYSICAL_PERIODIC_TABLE}
 _FORMULA_TOKEN = re.compile(r"^([A-Z][a-z]?\d*)+$")
 _FORMULA_PART = re.compile(r"([A-Z][a-z]?)(\d*)")
 
 
-def chemical_element(token: str) -> Optional[Element]:
-    """The real periodic-table Element if the token is an element symbol, else None.
+def chemical_element(token: str) -> Optional[PeriodicElement]:
+    """The physical periodic-table row for a symbol or element name, else None.
 
-    Case-insensitive (h/H -> Hydrogen). Opt-in for chemistry surfaces; does not
-    change classify_token_semantic or the encoder trit face.
+    Case-insensitive (h/H/Hydrogen -> Hydrogen). Opt-in for chemistry surfaces;
+    does not change classify_token_semantic or the encoder trit face.
     """
     if not token:
         return None
-    canon = _SYMBOL_BY_LOWER.get(token.strip().lower())
-    return PERIODIC_TABLE[canon] if canon else None
+    return periodic_element(token)
 
 
 def parse_formula(token: str) -> Optional[Dict[str, int]]:
@@ -489,7 +503,7 @@ def parse_formula(token: str) -> Optional[Dict[str, int]]:
     composition: Dict[str, int] = {}
     consumed = 0
     for sym, count in _FORMULA_PART.findall(raw):
-        if sym not in PERIODIC_TABLE:
+        if sym not in PHYSICAL_PERIODIC_TABLE:
             return None
         composition[sym] = composition.get(sym, 0) + (int(count) if count else 1)
         consumed += len(sym) + len(count)

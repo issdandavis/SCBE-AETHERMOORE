@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import math
-import re
 from dataclasses import dataclass
 from typing import Any, Iterable
+
+from python.scbe.periodic_table import PERIODIC_TABLE, resolve_periodic_token
 
 SEMANTIC_ROLES = {
     "observe": {"phase": 0.10, "reactivity": 0.20, "valence": 2, "stability": 0.90},
@@ -50,47 +51,54 @@ ROLE_ALIASES = {
 
 RESOURCE_KEYS = ("power", "compute", "time", "comms", "wear")
 ROLE_RESOURCE_COSTS = {
-    "observe": {"power": 0.06, "compute": 0.08, "time": 0.08, "comms": 0.01, "wear": 0.02},
-    "measure": {"power": 0.10, "compute": 0.12, "time": 0.10, "comms": 0.02, "wear": 0.03},
+    "observe": {
+        "power": 0.06,
+        "compute": 0.08,
+        "time": 0.08,
+        "comms": 0.01,
+        "wear": 0.02,
+    },
+    "measure": {
+        "power": 0.10,
+        "compute": 0.12,
+        "time": 0.10,
+        "comms": 0.02,
+        "wear": 0.03,
+    },
     "gate": {"power": 0.05, "compute": 0.18, "time": 0.06, "comms": 0.01, "wear": 0.01},
     "move": {"power": 0.28, "compute": 0.08, "time": 0.16, "comms": 0.02, "wear": 0.22},
-    "compute": {"power": 0.16, "compute": 0.32, "time": 0.18, "comms": 0.01, "wear": 0.03},
-    "transmit": {"power": 0.18, "compute": 0.10, "time": 0.12, "comms": 0.38, "wear": 0.02},
-    "repair": {"power": 0.22, "compute": 0.16, "time": 0.25, "comms": 0.03, "wear": 0.18},
-    "report": {"power": 0.04, "compute": 0.06, "time": 0.05, "comms": 0.12, "wear": 0.01},
+    "compute": {
+        "power": 0.16,
+        "compute": 0.32,
+        "time": 0.18,
+        "comms": 0.01,
+        "wear": 0.03,
+    },
+    "transmit": {
+        "power": 0.18,
+        "compute": 0.10,
+        "time": 0.12,
+        "comms": 0.38,
+        "wear": 0.02,
+    },
+    "repair": {
+        "power": 0.22,
+        "compute": 0.16,
+        "time": 0.25,
+        "comms": 0.03,
+        "wear": 0.18,
+    },
+    "report": {
+        "power": 0.04,
+        "compute": 0.06,
+        "time": 0.05,
+        "comms": 0.12,
+        "wear": 0.01,
+    },
     "hold": {"power": 0.01, "compute": 0.01, "time": 0.04, "comms": 0.0, "wear": 0.0},
 }
 
-ELEMENT_SYMBOLS = {
-    "H",
-    "He",
-    "Li",
-    "Be",
-    "B",
-    "C",
-    "N",
-    "O",
-    "F",
-    "Ne",
-    "Na",
-    "Mg",
-    "Al",
-    "Si",
-    "P",
-    "S",
-    "Cl",
-    "Ar",
-    "K",
-    "Ca",
-    "Fe",
-    "Cu",
-    "Zn",
-    "Ag",
-    "Au",
-    "Hg",
-    "Pb",
-    "U",
-}
+ELEMENT_SYMBOLS = frozenset(PERIODIC_TABLE)
 
 
 @dataclass(frozen=True)
@@ -163,9 +171,17 @@ def _byte_signature(token: str) -> dict[str, Any]:
 
 
 def _material_elements(token: str) -> list[str]:
-    # This is deliberately conservative: only direct element symbols are treated
-    # as material chemistry. Code tokens still get the structural chemistry lane.
-    return [match.group(0) for match in re.finditer(r"[A-Z][a-z]?", token) if match.group(0) in ELEMENT_SYMBOLS]
+    # Material classification requires a fully resolved physical element or
+    # formula.  Substring matches would incorrectly turn ordinary tokens such
+    # as ``GPU`` into phosphorus/uranium material.  Unresolved chemistry still
+    # survives in the periodic REVIEW packet; it simply receives no authority
+    # to occupy the material lane.
+    resolution = resolve_periodic_token(token)
+    if resolution["status"] != "RESOLVED":
+        return []
+    if resolution["kind"] == "element":
+        return [resolution["element"]["symbol"]]
+    return list(resolution.get("composition", {}))
 
 
 def build_atomic_workflow_unit(token: str, *, explicit_role: str | None = None) -> dict[str, Any]:
@@ -275,7 +291,8 @@ def _readvance_unit(original_unit: dict[str, Any], *, momentum: float) -> dict[s
         cost_factor = 0.65
     unit = build_atomic_workflow_unit(token, explicit_role=explicit_role)
     unit["resource_cost"] = _scale_cost(
-        unit["resource_cost"], max(0.25, cost_factor * (1.0 - min(momentum, 0.9) * 0.25))
+        unit["resource_cost"],
+        max(0.25, cost_factor * (1.0 - min(momentum, 0.9) * 0.25)),
     )
     unit["fallback_kind"] = "readvance_from_better_footing"
     unit["original_unit"] = original_unit

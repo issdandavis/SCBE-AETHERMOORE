@@ -93,6 +93,24 @@ def test_chem_face_differentiates_chemistry():
     assert "real_element" not in chem and "composition" not in chem
 
 
+def test_chem_face_exposes_full_table_and_review_packets():
+    og = all_faces("Og")["faces"]["chemistry"]
+    unknown = all_faces("NaXx2")["faces"]["chemistry"]
+
+    assert og["real_element"]["Z"] == 118
+    assert og["real_element"]["reference_mass_number"] == 294
+    assert set(og["real_element"]["six_lane_embedding"]["trits"]) == {
+        "KO",
+        "AV",
+        "RU",
+        "CA",
+        "UM",
+        "DR",
+    }
+    assert unknown["material_resolution"]["status"] == "REVIEW"
+    assert unknown["material_review"]["unknown_fragments"] == ["Xx"]
+
+
 def test_linguistic_classifier_untouched():
     # the chemistry layer is additive — the encoder/parity path is unchanged
     from python.scbe.atomic_tokenization import classify_token_semantic
