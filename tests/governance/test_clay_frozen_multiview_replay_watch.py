@@ -6,6 +6,7 @@ from pathlib import Path
 from python.scbe.clay_frozen_multiview_replay_watch import (
     inspect_or_replay,
     sha256_file,
+    verifier_dependency_receipt,
     verifier_sha256,
     watch,
 )
@@ -29,12 +30,15 @@ def _run(tmp_path: Path) -> Path:
 
 
 def _passing_receipt(run: Path) -> dict:
+    contract = verifier_dependency_receipt()
     return {
         "status": "PASS_INDEPENDENT_INFERENCE_REPLAY_NO_PROMOTION",
         "promotion": "NONE",
         "partial_unfreeze_authorized": False,
         "producer_result_sha256": sha256_file(run / "RESULT.json"),
         "independent_dataset_builder_sha256": verifier_sha256(),
+        "verifier_contract": contract,
+        "verifier_contract_sha256": contract["contract_sha256"],
         "errors": [],
     }
 
@@ -156,3 +160,40 @@ def test_watcher_records_terminal_replay_exception_and_stops(tmp_path: Path) -> 
     assert state["status"] == "REPLAY_WATCH_ERROR_REVIEW_REQUIRED"
     assert state["error_type"] == "RuntimeError"
     assert state["authority"]["promotion"] == "NONE"
+
+
+def test_watcher_fails_terminal_on_verifier_drift_before_result(tmp_path: Path) -> None:
+    run = _run(tmp_path)
+    contract = verifier_dependency_receipt()
+    source_sha = contract["files"]["source_adapter"]["sha256"]
+
+    exit_code = watch(
+        run,
+        poll_seconds=60,
+        once=True,
+        expected_verifier_sha256="0" * 64,
+        expected_source_adapter_sha256=source_sha,
+    )
+    state = json.loads((run / "INDEPENDENT_REPLAY_WATCH_STATUS.json").read_text(encoding="utf-8"))
+
+    assert exit_code == 1
+    assert state["status"] == "VERIFIER_BINDING_MISMATCH_REVIEW_REQUIRED"
+    assert state["producer_result_exists"] is False
+    assert state["authority"]["promotion"] == "NONE"
+
+
+def test_watcher_fails_terminal_on_source_adapter_drift(tmp_path: Path) -> None:
+    run = _run(tmp_path)
+
+    exit_code = watch(
+        run,
+        poll_seconds=60,
+        once=True,
+        expected_verifier_sha256=verifier_sha256(),
+        expected_source_adapter_sha256="f" * 64,
+    )
+    state = json.loads((run / "INDEPENDENT_REPLAY_WATCH_STATUS.json").read_text(encoding="utf-8"))
+
+    assert exit_code == 1
+    assert state["status"] == "VERIFIER_BINDING_MISMATCH_REVIEW_REQUIRED"
+    assert state["error_type"] == "VerifierBindingError"

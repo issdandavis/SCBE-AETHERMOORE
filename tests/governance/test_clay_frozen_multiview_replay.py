@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import inspect
 import math
+from pathlib import Path
 import random
 
 import pytest
@@ -13,6 +15,7 @@ from python.scbe.clay_frozen_multiview_adapter import FrozenActionModel
 from python.scbe.clay_frozen_multiview_data import build_frozen_multiview_dataset
 from python.scbe.clay_frozen_multiview_replay import (
     ReplayFrozenActionModel,
+    _load_payload,
     _paired_exact_p,
     byte_token_identity_receipt,
     build_replay_dataset,
@@ -21,12 +24,42 @@ from python.scbe.clay_frozen_multiview_replay import (
     replay_action_metrics,
     replay_output_diagnostics,
     trainable_weight_diagnostics,
+    verifier_dependency_receipt,
 )
 
 
 def test_replay_paired_exact_p_handles_large_discordant_counts() -> None:
     assert _paired_exact_p(5, 0) == 0.0625
     assert _paired_exact_p(5000, 0) == math.nextafter(0.0, 1.0)
+
+
+def test_verifier_dependency_receipt_binds_replay_and_source_adapter() -> None:
+    receipt = verifier_dependency_receipt()
+
+    assert set(receipt["files"]) == {"independent_replay", "source_adapter"}
+    for row in receipt["files"].values():
+        path = Path(row["path"])
+        assert row["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert len(receipt["contract_sha256"]) == 64
+
+
+def test_model_payload_loader_uses_tensor_only_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    payload_path = tmp_path / "model.pt"
+    torch.save({"model_state": {"weight": torch.tensor([1.0])}}, payload_path)
+    observed: dict[str, object] = {}
+    original = torch.load
+
+    def recording_load(*args, **kwargs):
+        observed.update(kwargs)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(torch, "load", recording_load)
+    digest = hashlib.sha256(payload_path.read_bytes()).hexdigest()
+
+    loaded = _load_payload(payload_path, digest)
+
+    assert "model_state" in loaded
+    assert observed["weights_only"] is True
 
 
 class FakeReplayProvider:

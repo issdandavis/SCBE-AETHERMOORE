@@ -28,7 +28,9 @@ from typing import Any, Mapping, Sequence
 import torch
 from torch import Tensor, nn
 
-from python.scbe.clay_paired_orbit_training import ClaySourceAdapter
+from python.scbe import clay_paired_orbit_training as source_adapter_module
+
+ClaySourceAdapter = source_adapter_module.ClaySourceAdapter
 
 SCHEMA = "clay.frozen-multiview-adapter-independent-replay.v1"
 DATA_SCHEMA = "clay.frozen-multiview-action-data.v1"
@@ -146,6 +148,26 @@ def _canonical_json(value: Any) -> bytes:
 
 def _stable_hash(value: Any) -> str:
     return hashlib.sha256(_canonical_json(value)).hexdigest()
+
+
+def verifier_dependency_receipt() -> dict[str, Any]:
+    """Bind the replay implementation and its shared source adapter as one evaluator."""
+
+    paths = {
+        "independent_replay": Path(__file__).resolve(strict=True),
+        "source_adapter": Path(source_adapter_module.__file__).resolve(strict=True),
+    }
+    files = {
+        role: {"path": str(path), "sha256": _file_sha256(path)}
+        for role, path in paths.items()
+    }
+    return {
+        "schema": f"{SCHEMA}.verifier-dependencies.v1",
+        "files": files,
+        "contract_sha256": _stable_hash(
+            {role: row["sha256"] for role, row in sorted(files.items())}
+        ),
+    }
 
 
 def _replay_feature_bytes(feature: Tensor) -> bytes:
@@ -1063,7 +1085,7 @@ def compare_producer_weight_effect(
 def _load_payload(path: Path, expected_sha256: str) -> dict[str, Any]:
     if _file_sha256(path) != expected_sha256:
         raise RuntimeError(f"artifact hash mismatch: {path}")
-    payload = torch.load(path, map_location="cpu", weights_only=False)
+    payload = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(payload, dict):
         raise RuntimeError(f"model payload is not a mapping: {path}")
     return payload
@@ -1084,6 +1106,7 @@ def verify_completed_artifacts(
     manifest = _read_json(run_dir / "RUN_MANIFEST.json")
     config = manifest["config"]
     errors: list[str] = []
+    verifier_contract = verifier_dependency_receipt()
 
     provider = ClaySourceAdapter(Path(config["source_dir"]))
     dataset = build_replay_dataset(
@@ -1274,6 +1297,8 @@ def verify_completed_artifacts(
         "run_dir": str(run_dir),
         "independent_dataset_builder": str(Path(__file__).resolve()),
         "independent_dataset_builder_sha256": _file_sha256(Path(__file__).resolve()),
+        "verifier_contract": verifier_contract,
+        "verifier_contract_sha256": verifier_contract["contract_sha256"],
         "dataset_manifest_sha256": dataset.manifest["manifest_sha256"],
         "dataset_manifest_matches": dataset_matches,
         "source_hashes_match": source_hashes_match,
@@ -1298,6 +1323,7 @@ def verify_run(run_dir: Path, *, tolerance: float = 1e-12) -> dict[str, Any]:
     producer = _read_json(run_dir / "RESULT.json")
     config = manifest["config"]
     errors: list[str] = []
+    verifier_contract = verifier_dependency_receipt()
 
     provider = ClaySourceAdapter(Path(config["source_dir"]))
     dataset = build_replay_dataset(
@@ -1469,6 +1495,8 @@ def verify_run(run_dir: Path, *, tolerance: float = 1e-12) -> dict[str, Any]:
         "run_dir": str(run_dir),
         "independent_dataset_builder": str(Path(__file__).resolve()),
         "independent_dataset_builder_sha256": _file_sha256(Path(__file__).resolve()),
+        "verifier_contract": verifier_contract,
+        "verifier_contract_sha256": verifier_contract["contract_sha256"],
         "producer_result_sha256": _file_sha256(run_dir / "RESULT.json"),
         "dataset_manifest_sha256": dataset.manifest["manifest_sha256"],
         "token_identity": token_identity,

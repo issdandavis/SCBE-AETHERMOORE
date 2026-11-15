@@ -21,6 +21,8 @@ def main() -> int:
     parser.add_argument("--tolerance", type=float, default=1e-12)
     parser.add_argument("--poll-seconds", type=int, default=600)
     parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--verifier-sha256", required=True)
+    parser.add_argument("--source-adapter-sha256", required=True)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     configure_threads(args.threads)
@@ -31,6 +33,8 @@ def main() -> int:
         tolerance=args.tolerance,
         poll_seconds=args.poll_seconds,
         once=args.once,
+        expected_verifier_sha256=args.verifier_sha256,
+        expected_source_adapter_sha256=args.source_adapter_sha256,
     )
 
 
