@@ -6,7 +6,8 @@ A Sacred Egg is a cryptographic secret container inspired by biological
 egg architecture:
 
 - **Yolk**: 32-byte secret payload (the actual secret material)
-- **Shell**: SHA-256 derived identifier (public-safe handle)
+- **Shell**: Rotatable public-safe handle
+- **Owner commitment**: Stable SHA-256(yolk || context) proof target
 - **Albumen**: Context-derived keys (HKDF output bound to purpose)
 
 Access is governed by a ring-based model:
@@ -20,7 +21,8 @@ Ritual Ceremonies:
 - Solitary Incubation: Derives keys in isolation (multiple cycles)
 - Triadic Binding: Cryptographically binds 3 eggs into a triad
 - Ring Descent: Privilege escalation (OUTER → INNER)
-- Fail-to-Noise: On auth failure, regenerate shell (old → random new)
+- Fail-to-Noise: On auth failure, regenerate the public shell without changing
+  the stable carton identity or the owner's proof target
 
 Integration:
 - Uses HKDF-SHA256 for all key derivation (consistent with SCBE envelope.ts)
@@ -116,12 +118,14 @@ def hkdf_sha256(ikm: bytes, salt: bytes, info: bytes, length: int = 32) -> bytes
     return _hkdf_expand(prk, info, length)
 
 
-def possesses_yolk(presented_secret: bytes, shell_hash: bytes, context: str) -> bool:
+def possesses_yolk(
+    presented_secret: bytes, owner_commitment: bytes, context: str
+) -> bool:
     """Non-destructive proof-of-knowledge check for an egg's yolk.
 
-    The shell is the PUBLIC commitment ``shell_hash == SHA-256(yolk || context)``. A caller
-    who knows the yolk can reproduce it; one who does not cannot. This re-derives the shell
-    from ``presented_secret`` and constant-time compares.
+    The stable owner commitment is ``SHA-256(yolk || context)``. A caller who
+    knows the yolk can reproduce it; one who does not cannot. The public shell
+    may rotate after a rejected attempt without changing this proof target.
 
     This is the single, canonical definition of the ring gate: ``SacredRituals.ring_descent``
     calls it, and so does any consumer that needs the SAME authorization signal (e.g. the
@@ -131,14 +135,14 @@ def possesses_yolk(presented_secret: bytes, shell_hash: bytes, context: str) -> 
 
     Args:
         presented_secret: The secret the caller claims is the yolk.
-        shell_hash: The egg's public shell commitment.
+        owner_commitment: Stable proof target derived from yolk and context.
         context: The egg's context label (bound into the shell).
 
     Returns:
-        True iff ``presented_secret`` reproduces ``shell_hash`` (authorized).
+        True iff ``presented_secret`` reproduces ``owner_commitment``.
     """
     recomputed = hashlib.sha256(presented_secret + context.encode("utf-8")).digest()
-    return hmac.compare_digest(recomputed, shell_hash)
+    return hmac.compare_digest(recomputed, owner_commitment)
 
 
 # =============================================================================
@@ -151,13 +155,14 @@ class SacredEgg:
     """A cryptographic secret container.
 
     The egg encapsulates a 32-byte yolk (secret) with:
-    - A shell_hash (SHA-256 identifier derived from yolk + context)
+    - A rotatable shell_hash public handle
+    - A stable owner commitment derived from yolk + context
     - Albumen keys (HKDF-derived operational keys)
     - Ring-based access control
 
     Attributes:
-        egg_id: Unique identifier (first 8 bytes of shell_hash, hex)
-        shell_hash: SHA-256 derived from yolk + context (public-safe)
+        egg_id: Stable carton identifier (first 8 bytes of owner commitment)
+        shell_hash: Rotatable public-safe handle
         ring: Current access ring
         context: Purpose/domain label bound into key derivation
         created_at: Unix timestamp of creation
@@ -175,6 +180,14 @@ class SacredEgg:
 
     # Private: yolk is only accessible at CORE ring
     _yolk: bytes = field(default=b"", repr=False)
+    _owner_commitment: bytes = field(default=b"", repr=False)
+
+    def __post_init__(self) -> None:
+        # Backward-compatible construction for callers that predate the split.
+        # A newly created egg sets this explicitly; older in-memory constructors
+        # safely treat their initial shell as the stable proof target.
+        if not self._owner_commitment:
+            self._owner_commitment = self.shell_hash
 
     @staticmethod
     def create(
@@ -199,9 +212,11 @@ class SacredEgg:
         if len(yolk) != YOLK_SIZE:
             raise ValueError(f"Yolk must be {YOLK_SIZE} bytes, got {len(yolk)}")
 
-        # Shell = SHA-256(yolk || context)
-        shell_hash = hashlib.sha256(yolk + context.encode("utf-8")).digest()
-        egg_id = shell_hash[:8].hex()
+        # The initial shell equals the stable owner commitment. Fail-to-noise
+        # may later rotate only the shell handle.
+        owner_commitment = hashlib.sha256(yolk + context.encode("utf-8")).digest()
+        shell_hash = owner_commitment
+        egg_id = owner_commitment[:8].hex()
 
         return SacredEgg(
             egg_id=egg_id,
@@ -212,6 +227,7 @@ class SacredEgg:
             lineage=list(parent_ids) if parent_ids else [],
             albumen={},
             _yolk=yolk,
+            _owner_commitment=owner_commitment,
         )
 
     def get_yolk(self, ring: EggRing) -> bytes:
@@ -227,7 +243,9 @@ class SacredEgg:
             PermissionError: If ring is insufficient
         """
         if not ring_allows(ring, EggRing.CORE):
-            raise PermissionError(f"Yolk access requires CORE ring, caller has {ring.value}")
+            raise PermissionError(
+                f"Yolk access requires CORE ring, caller has {ring.value}"
+            )
         return self._yolk
 
     def derive_albumen(self, label: str, salt: Optional[bytes] = None) -> bytes:
@@ -269,7 +287,9 @@ class SacredEgg:
             KeyError: If label not found
         """
         if not ring_allows(ring, EggRing.INNER):
-            raise PermissionError(f"Albumen access requires INNER ring, caller has {ring.value}")
+            raise PermissionError(
+                f"Albumen access requires INNER ring, caller has {ring.value}"
+            )
         if label not in self.albumen:
             raise KeyError(f"No albumen key for label '{label}'")
         return self.albumen[label]
@@ -277,6 +297,14 @@ class SacredEgg:
     def get_shell(self) -> bytes:
         """Get the shell hash (available at any ring)."""
         return self.shell_hash
+
+    def get_owner_commitment(self) -> bytes:
+        """Return the stable proof target used for owner authorization.
+
+        This commitment is not the rotatable routing handle. Possession still
+        requires the yolk; the commitment alone cannot authorize a descent.
+        """
+        return self._owner_commitment
 
     def strip_to_ring(self, target_ring: EggRing) -> "SacredEgg":
         """Create a copy of this egg stripped to a lower privilege ring.
@@ -301,6 +329,7 @@ class SacredEgg:
                 lineage=list(self.lineage),
                 albumen=dict(self.albumen),
                 _yolk=self._yolk,
+                _owner_commitment=self._owner_commitment,
             )
         elif target_ring == EggRing.INNER:
             return SacredEgg(
@@ -312,6 +341,7 @@ class SacredEgg:
                 lineage=list(self.lineage),
                 albumen=dict(self.albumen),
                 _yolk=b"",  # yolk stripped
+                _owner_commitment=self._owner_commitment,
             )
         else:  # OUTER or CA
             return SacredEgg(
@@ -323,6 +353,7 @@ class SacredEgg:
                 lineage=list(self.lineage),
                 albumen={},  # albumen stripped
                 _yolk=b"",  # yolk stripped
+                _owner_commitment=self._owner_commitment,
             )
 
 
@@ -348,7 +379,9 @@ class EggCarton:
     @staticmethod
     def create(name: str = "default") -> "EggCarton":
         """Create a new empty carton."""
-        carton_id = hashlib.sha256(f"carton:{name}:{time.time()}".encode()).hexdigest()[:12]
+        carton_id = hashlib.sha256(f"carton:{name}:{time.time()}".encode()).hexdigest()[
+            :12
+        ]
         return EggCarton(carton_id=carton_id)
 
     def add(self, egg: SacredEgg) -> str:
@@ -578,11 +611,10 @@ class SacredRituals:
             )
 
         # Verify authorization: the caller must prove knowledge of the egg's
-        # secret (the yolk). shell_hash == SHA-256(yolk || context) is the
-        # PUBLIC commitment to that secret, so re-deriving the shell from the
-        # presented auth_secret and constant-time comparing it to the stored
-        # shell_hash is a sound proof-of-knowledge check: a caller who does not
-        # know the yolk cannot reproduce shell_hash and is denied.
+        # secret (the yolk). The stable owner commitment is
+        # SHA-256(yolk || context), so re-deriving it from the presented secret
+        # and constant-time comparing it is a proof-of-knowledge check. The
+        # public shell may rotate independently after a rejected attempt.
         #
         # SECURITY (fail-closed): this comparison is the gate. A prior revision
         # computed an HMAC and then mutated the ring UNCONDITIONALLY — any
@@ -590,13 +622,14 @@ class SacredRituals:
         # OUTER -> CORE. The descent must reject when the secret does not match.
         # The check is factored into the module-level `possesses_yolk` so the same
         # gate is shared verbatim by every consumer (e.g. the repulsor's intent).
-        if not possesses_yolk(auth_secret, egg.shell_hash, egg.context):
+        if not possesses_yolk(auth_secret, egg.get_owner_commitment(), egg.context):
             # Documented ritual (Fail-to-Noise): a rejected attempt burns the
             # shell handle to random noise so it cannot be replayed or
             # correlated, then the descent is denied.
             SacredRituals.fail_to_noise(egg)
             raise PermissionError(
-                f"Ring descent denied: auth_secret does not authorize " f"{egg.ring.value} -> {target_ring.value}"
+                f"Ring descent denied: auth_secret does not authorize "
+                f"{egg.ring.value} -> {target_ring.value}"
             )
 
         # Authorized — bind the proof into a receipt over (shell, target ring).
@@ -626,8 +659,8 @@ class SacredRituals:
         This makes the old shell handle useless, preventing replay
         or correlation attacks.
 
-        The yolk is NOT changed — the egg retains its secret identity
-        but becomes unrecognizable from the outside.
+        The yolk, owner commitment, and stable carton ID are NOT changed. Only
+        the public shell handle rotates.
 
         Args:
             egg: The egg to regenerate
@@ -640,9 +673,6 @@ class SacredRituals:
         # Generate new random shell
         noise = secrets.token_bytes(SHELL_SIZE)
         egg.shell_hash = noise
-
-        # Update egg_id to match new shell
-        egg.egg_id = noise[:8].hex()
 
         return FailToNoiseResult(
             egg_id=egg.egg_id,

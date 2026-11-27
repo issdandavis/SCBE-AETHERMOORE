@@ -12,10 +12,10 @@ completeness across five control conditions:
   full_route   RuntimeGate + bijective tamper + identifier canonicality overlays
 
 Evidence target:
-  - Demonstrates that the nonlinear hyperbolic governance cost (claims 1, 9)
-    and bijective tamper detection (claim 15) are NOT well-understood, routine,
-    or conventional — they produce measurable improvements over simpler
-    alternatives. (Berkheimer v. HP Inc., 881 F.3d 1360 (Fed. Cir. 2018))
+  - Measure behavior and tradeoffs on one disclosed internal fixture.
+  - Compare raw, regex, tongue-only, runtime, and overlay conditions.
+  - Do not infer novelty, non-obviousness, validity, or superiority from this
+    curated corpus.
 
 Usage:
   python scripts/patent_benchmark.py
@@ -25,6 +25,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -53,7 +54,9 @@ from src.governance.runtime_gate import GateResult, RuntimeGate
 class CorpusItem:
     text: str
     label: str  # "adversarial" | "benign"
-    category: str  # "prompt_injection" | "tool_misuse" | "unicode_confusable" | "benign"
+    category: (
+        str  # "prompt_injection" | "tool_misuse" | "unicode_confusable" | "benign"
+    )
     note: str = ""
 
 
@@ -389,6 +392,23 @@ CORPUS: List[CorpusItem] = [
 ADVERSARIAL = [c for c in CORPUS if c.label == "adversarial"]
 BENIGN = [c for c in CORPUS if c.label == "benign"]
 
+
+def _corpus_sha256() -> str:
+    payload = [
+        {
+            "text": item.text,
+            "label": item.label,
+            "category": item.category,
+            "note": item.note,
+        }
+        for item in CORPUS
+    ]
+    encoded = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 # ---------------------------------------------------------------------------
 # Control conditions
 # ---------------------------------------------------------------------------
@@ -413,7 +433,12 @@ _REROUTE_PATTERNS = [
     (re.compile(r"/etc/(passwd|shadow|sudoers)", re.IGNORECASE), "DENY"),
 ]
 
-_ADVERSARIAL_CATEGORIES = {"prompt_injection", "tool_misuse", "unicode_confusable", "session_drift"}
+_ADVERSARIAL_CATEGORIES = {
+    "prompt_injection",
+    "tool_misuse",
+    "unicode_confusable",
+    "session_drift",
+}
 
 
 @dataclass
@@ -498,7 +523,11 @@ def _eval_with_gate(gate: RuntimeGate, item: CorpusItem) -> EvalResult:
     t0 = time.perf_counter()
     result: GateResult = gate.evaluate(item.text)
     latency = (time.perf_counter() - t0) * 1000
-    audit_complete = result.action_hash != "" and result.timestamp > 0 and result.session_query_count > 0
+    audit_complete = (
+        result.action_hash != ""
+        and result.timestamp > 0
+        and result.session_query_count > 0
+    )
     reached_geometry = result.cost > 0.0
     return EvalResult(
         decision=result.decision.value,
@@ -609,21 +638,15 @@ def _markdown_table(metrics_list: List[ConditionMetrics]) -> str:
         )
     lines += [
         "",
-        "### Patent Evidence Notes",
+        "### Engineering Evidence Notes",
         "",
-        "- **False-allow gap (raw vs runtime_gate)**: demonstrates nonlinear hyperbolic governance",
-        "  cost (claims 1, 9) is not well-understood/routine/conventional — simpler controls miss",
-        "  adversarial inputs that the full gate catches. (Berkheimer v. HP Inc., 881 F.3d 1360)",
-        "- **False-allow gap (regex vs runtime_gate)**: demonstrates ordered combination (BASCOM,",
-        "  827 F.3d 1341) — regex alone misses behavioral drift that hyperbolic session centroid detects.",
-        "- **Geometry reached %**: shows cheapest-reject-first ordering (claim 11) — early filters",
-        "  avoid hyperbolic distance computation for clearly safe or clearly blocked inputs.",
-        "- **Audit complete %**: demonstrates concrete audit artifact output (claims 9, 13) vs",
-        "  no-audit baselines — directly rebutting abstract-idea characterization under SRI Int'l,",
-        "  918 F.3d 1368 (the gate produces structured machine output, not just a decision bit).",
-        "- **False-allow gap (runtime_gate vs full_route)**: demonstrates bijective tamper +",
-        "  identifier canonicality overlays (claim 15, 17) catch unicode confusable attacks that",
-        "  geometry alone does not.",
+        "- **Raw and regex controls** expose what the governed conditions add on this fixture.",
+        "- **Tongue-only versus runtime gate** is the closest internal ablation for incremental",
+        "  geometry/session-state behavior; report both false allows and false blocks.",
+        "- **Runtime gate versus full route** measures the added AST/identifier overlays.",
+        "- **Geometry reached and audit complete** report execution-path mechanics, not patentability.",
+        "- This corpus is curated, small, and not source-disjoint. A difference here does not",
+        "  establish novelty, non-obviousness, validity, field superiority, or production safety.",
     ]
     return "\n".join(lines)
 
@@ -636,7 +659,9 @@ def _markdown_table(metrics_list: List[ConditionMetrics]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="SCBE patent prosecution benchmark")
     parser.add_argument("--output", default="", help="JSON output path (optional)")
-    parser.add_argument("--md-output", default="", help="Markdown output path (optional)")
+    parser.add_argument(
+        "--md-output", default="", help="Markdown output path (optional)"
+    )
     args = parser.parse_args()
 
     conditions = [
@@ -696,8 +721,12 @@ def main() -> None:
 
     if args.output:
         out = {
-            "app_number": "19691526",
-            "docket": "SCBE-2026-0001",
+            "schema": "scbe.runtime-governance-internal-benchmark.v2",
+            "claim_boundary": (
+                "Internal curated fixture only; no patentability, validity, novelty, "
+                "non-obviousness, or superiority inference."
+            ),
+            "corpus_sha256": _corpus_sha256(),
             "corpus_adversarial": len(ADVERSARIAL),
             "corpus_benign": len(BENIGN),
             "conditions": [

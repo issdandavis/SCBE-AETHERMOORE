@@ -72,7 +72,9 @@ def test_transparency_is_exact_and_global(centers, gate, gate_idx):
         d_star, _ = layer_8_multi_well(u, centers)
         d_eff, _ = effective_realm_distance(u, centers, gate_idx, 0.0)
         assert d_eff == d_star  # exact
-        assert layer_12_harmonic_scaling(d_eff, 0.0) == layer_12_harmonic_scaling(d_star, 0.0)
+        assert layer_12_harmonic_scaling(d_eff, 0.0) == layer_12_harmonic_scaling(
+            d_star, 0.0
+        )
     assert checked > 40
 
 
@@ -84,7 +86,10 @@ def test_lambda_zero_is_off(centers, gate, gate_idx):
             continue
         assert repulsor_potential(u, gate, 1.0, lambda_=0.0) == 0.0
         d_star, _ = layer_8_multi_well(u, centers)
-        assert effective_realm_distance(u, centers, gate_idx, 1.0, lambda_=0.0)[0] == d_star
+        assert (
+            effective_realm_distance(u, centers, gate_idx, 1.0, lambda_=0.0)[0]
+            == d_star
+        )
 
 
 # --------------------------------------------------------------------- GENUINE divergence (no epsilon)
@@ -145,7 +150,9 @@ def test_grad_dH_matches_numerical():
         v = rng.uniform(-0.85, 0.85, size=2)
         if not (_inside(u) and _inside(v)):
             continue
-        if np.linalg.norm(u - v) < 0.08:  # avoid the cusp where numerical itself is poor
+        if (
+            np.linalg.norm(u - v) < 0.08
+        ):  # avoid the cusp where numerical itself is poor
             continue
         checked += 1
         g = grad_d_H(u, v)
@@ -155,7 +162,9 @@ def test_grad_dH_matches_numerical():
             um = u.copy()
             up[i] += h
             um[i] -= h
-            num[i] = (layer_5_hyperbolic_distance(up, v) - layer_5_hyperbolic_distance(um, v)) / (2 * h)
+            num[i] = (
+                layer_5_hyperbolic_distance(up, v) - layer_5_hyperbolic_distance(um, v)
+            ) / (2 * h)
         max_err = max(max_err, float(np.linalg.norm(g - num)))
     assert max_err < 1e-5, f"analytic grad drifted: max_err={max_err}"
 
@@ -178,7 +187,9 @@ def test_potential_tracks_hyperbolic_not_euclidean(gate):
     assert abs(d_out - d_in) > 1e-3  # but different hyperbolic distance
     # potential must follow d_H ordering (nearer in d_H -> larger potential), not Euclidean.
     nearer, farther = (u_out, u_in) if d_out < d_in else (u_in, u_out)
-    assert repulsor_potential(nearer, gate, 1.0) > repulsor_potential(farther, gate, 1.0)
+    assert repulsor_potential(nearer, gate, 1.0) > repulsor_potential(
+        farther, gate, 1.0
+    )
 
 
 # --------------------------------------------------------------------- monotone, linear, clamped intent
@@ -192,7 +203,9 @@ def test_monotone_and_linear_in_intent(gate):
 
 def test_intent_is_clamped(gate):
     p = gate + np.array([0.1, 0.0])
-    assert repulsor_potential(p, gate, 5.0) == repulsor_potential(p, gate, 1.0)  # >1 clamps to 1
+    assert repulsor_potential(p, gate, 5.0) == repulsor_potential(
+        p, gate, 1.0
+    )  # >1 clamps to 1
     assert repulsor_potential(p, gate, -3.0) == 0.0  # <0 clamps to 0
 
 
@@ -279,7 +292,9 @@ def test_intent_grounded_and_agrees_with_live_ring_descent(gate):
     # cross-bind: the SAME secret that makes the REAL ring_descent succeed yields intent 0;
     # a wrong secret that triggers the REAL fail-closed denial yields intent > 0.
     assert SacredRituals.ring_descent(egg, EggRing.INNER, yolk) is not None  # opened
-    egg2 = SacredEgg.create(context="vault", ring=EggRing.OUTER, yolk=secrets.token_bytes(32))
+    egg2 = SacredEgg.create(
+        context="vault", ring=EggRing.OUTER, yolk=secrets.token_bytes(32)
+    )
     wrong = secrets.token_bytes(32)
     assert intent_from_egg(wrong, egg2, u_near, gate) > 0.0
     with pytest.raises(PermissionError):
@@ -292,10 +307,23 @@ def test_possesses_yolk_is_nondestructive():
     yolk = secrets.token_bytes(32)
     egg = SacredEgg.create(context="vault", ring=EggRing.OUTER, yolk=yolk)
     shell_before, ring_before = egg.shell_hash, egg.ring
-    assert possesses_yolk(secrets.token_bytes(32), egg.get_shell(), egg.context) is False
+    commitment = egg.get_owner_commitment()
+    assert possesses_yolk(secrets.token_bytes(32), commitment, egg.context) is False
     assert egg.shell_hash == shell_before  # no fail_to_noise, no mutation
     assert egg.ring == ring_before
-    assert possesses_yolk(yolk, egg.get_shell(), egg.context) is True
+    assert possesses_yolk(yolk, commitment, egg.context) is True
+
+
+def test_owner_intent_survives_public_shell_rotation(gate):
+    from src.crypto.sacred_eggs import EggRing, SacredEgg, SacredRituals
+
+    yolk = secrets.token_bytes(32)
+    egg = SacredEgg.create(context="vault", ring=EggRing.OUTER, yolk=yolk)
+    old_shell = egg.get_shell()
+    SacredRituals.fail_to_noise(egg)
+
+    assert egg.get_shell() != old_shell
+    assert intent_from_egg(yolk, egg, gate * 0.9, gate) == 0.0
 
 
 # --------------------------------------------------------------------- gate is argmax; isometry-invariant
@@ -303,7 +331,9 @@ def test_gate_idx_is_argmax_not_hardcoded(centers):
     assert gate_center(centers)[1] == 3  # default weights -> realm 3 (weight 1.5)
     retuned = (1.0, 9.0, 0.8, 1.5, 1.1)  # now realm 1 is the most-governing
     assert gate_center(centers, retuned)[1] == 1
-    assert np.allclose(gate_center(centers, retuned)[0], np.asarray(centers[1], dtype=float))
+    assert np.allclose(
+        gate_center(centers, retuned)[0], np.asarray(centers[1], dtype=float)
+    )
 
 
 def test_isometry_invariance_catches_euclidean_leakage(gate):
@@ -315,6 +345,11 @@ def test_isometry_invariance_catches_euclidean_leakage(gate):
     tg = mobius_addition(a, gate)
     # sanity: it really changed the Euclidean picture but preserved the hyperbolic distance
     assert abs(np.linalg.norm(tu - tg) - np.linalg.norm(u - gate)) > 1e-3
-    assert abs(layer_5_hyperbolic_distance(tu, tg) - layer_5_hyperbolic_distance(u, gate)) < 1e-9
+    assert (
+        abs(layer_5_hyperbolic_distance(tu, tg) - layer_5_hyperbolic_distance(u, gate))
+        < 1e-9
+    )
     # the potential depends only on d_H, so it is unchanged:
-    assert repulsor_potential(tu, tg, 1.0) == pytest.approx(repulsor_potential(u, gate, 1.0), abs=1e-9)
+    assert repulsor_potential(tu, tg, 1.0) == pytest.approx(
+        repulsor_potential(u, gate, 1.0), abs=1e-9
+    )

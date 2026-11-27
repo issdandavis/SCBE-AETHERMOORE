@@ -561,8 +561,12 @@ class TestRingDescent:
         # Two identical eggs share a yolk; the yolk is the authorizing secret.
         yolk = outer_egg._yolk
         auth_secret = yolk
-        egg1 = SacredEgg.create(context=outer_egg.context, yolk=yolk, ring=EggRing.OUTER)
-        egg2 = SacredEgg.create(context=outer_egg.context, yolk=yolk, ring=EggRing.OUTER)
+        egg1 = SacredEgg.create(
+            context=outer_egg.context, yolk=yolk, ring=EggRing.OUTER
+        )
+        egg2 = SacredEgg.create(
+            context=outer_egg.context, yolk=yolk, ring=EggRing.OUTER
+        )
 
         r1 = SacredRituals.ring_descent(egg1, EggRing.INNER, auth_secret)
         r2 = SacredRituals.ring_descent(egg2, EggRing.INNER, auth_secret)
@@ -586,9 +590,23 @@ class TestRingDescent:
         """A denied descent triggers the documented Fail-to-Noise ritual."""
         old_shell = outer_egg.shell_hash
         with pytest.raises(PermissionError):
-            SacredRituals.ring_descent(outer_egg, EggRing.INNER, secrets.token_bytes(32))
+            SacredRituals.ring_descent(
+                outer_egg, EggRing.INNER, secrets.token_bytes(32)
+            )
         # Shell handle was burned, so a rejected attempt can't be replayed.
         assert outer_egg.shell_hash != old_shell
+
+    def test_owner_can_recover_after_wrong_secret(self, outer_egg):
+        """Burning the public shell must not burn the owner's proof of possession."""
+        owner_secret = outer_egg._yolk
+        with pytest.raises(PermissionError):
+            SacredRituals.ring_descent(
+                outer_egg, EggRing.INNER, secrets.token_bytes(32)
+            )
+
+        result = SacredRituals.ring_descent(outer_egg, EggRing.INNER, owner_secret)
+
+        assert result.new_ring == "INNER"
 
     def test_valid_secret_authorizes_but_wrong_one_does_not(self, outer_egg):
         """The yolk authorizes; a single bit-flip of it does not."""
@@ -597,7 +615,9 @@ class TestRingDescent:
         egg_good = SacredEgg.create(context="t", yolk=good, ring=EggRing.OUTER)
         egg_bad = SacredEgg.create(context="t", yolk=good, ring=EggRing.OUTER)
         # Correct secret -> descends.
-        assert SacredRituals.ring_descent(egg_good, EggRing.CORE, good).new_ring == "CORE"
+        assert (
+            SacredRituals.ring_descent(egg_good, EggRing.CORE, good).new_ring == "CORE"
+        )
         # One-bit-wrong secret -> denied.
         with pytest.raises(PermissionError):
             SacredRituals.ring_descent(egg_bad, EggRing.CORE, bad)
@@ -627,13 +647,11 @@ class TestFailToNoise:
         SacredRituals.fail_to_noise(core_egg)
         assert core_egg._yolk == original_yolk
 
-    def test_updates_egg_id(self, core_egg):
-        """Egg ID should change to match new shell."""
+    def test_preserves_stable_egg_id(self, core_egg):
+        """The carton identity stays stable while the public shell handle rotates."""
         old_id = core_egg.egg_id
         SacredRituals.fail_to_noise(core_egg)
-        assert core_egg.egg_id != old_id
-        # New ID should be derived from new shell
-        assert core_egg.egg_id == core_egg.shell_hash[:8].hex()
+        assert core_egg.egg_id == old_id
 
     def test_old_shell_is_useless(self, core_egg):
         """After fail-to-noise, old shell hash should not match."""
@@ -727,7 +745,7 @@ class TestIntegration:
         assert len(result.binding_hash) == 64
 
     def test_carton_lineage_after_noise(self):
-        """Lineage should survive fail-to-noise (IDs change but chain persists)."""
+        """Lineage and carton lookup survive public-shell rotation."""
         carton = EggCarton.create()
         parent = SacredEgg.create(context="parent")
         carton.add(parent)
@@ -737,5 +755,9 @@ class TestIntegration:
         child = SacredEgg.create(context="child", parent_ids=[old_parent_id])
         carton.add(child)
 
-        # Child still references old parent ID in lineage
+        SacredRituals.fail_to_noise(parent)
+
+        # The carton's stable identity and the child's lineage remain usable.
+        assert parent.egg_id == old_parent_id
+        assert carton.get(old_parent_id) is parent
         assert old_parent_id in child.lineage

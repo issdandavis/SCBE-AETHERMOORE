@@ -89,7 +89,9 @@ _A_AT_T1 = max(0.0, min(1.0, 1.0 - THETA_1 / THETA_2))  # approach ramp at d_H =
 # derived constant. lambda=0 turns the repulsor off (provably reproduces the base pipeline).
 LAMBDA_DEFAULT = (THETA_2 - THETA_1) / (_A_AT_T1 * _GREEN_T1)
 
-_MAX_D = 50.0  # past this d_H, sinh(d) is astronomically large -> force is numerically zero
+_MAX_D = (
+    50.0  # past this d_H, sinh(d) is astronomically large -> force is numerically zero
+)
 
 
 def _clamp01(x: float) -> float:
@@ -100,7 +102,9 @@ def _as_vec(u) -> np.ndarray:
     return np.asarray(u, dtype=np.float64)
 
 
-def gate_center(realm_centers: Sequence, realm_weights: Sequence[float] = REALM_WEIGHTS) -> Tuple[np.ndarray, int]:
+def gate_center(
+    realm_centers: Sequence, realm_weights: Sequence[float] = REALM_WEIGHTS
+) -> Tuple[np.ndarray, int]:
     """Resolve the gated CORE = the most system-governing realm (max L13 weight).
 
     Returns (mu_gate, gate_idx) with gate_idx = argmax(realm_weights); never hardcoded, so a
@@ -133,10 +137,17 @@ def grad_d_H(u, v) -> np.ndarray:
     z = 1.0 + 2.0 * d2 / (A * B)
     if z <= 1.0:
         return np.zeros_like(u)
-    return (1.0 / math.sqrt(z * z - 1.0)) * (2.0 / B) * (2.0 * A * diff + 2.0 * d2 * u) / (A * A)
+    return (
+        (1.0 / math.sqrt(z * z - 1.0))
+        * (2.0 / B)
+        * (2.0 * A * diff + 2.0 * d2 * u)
+        / (A * A)
+    )
 
 
-def repulsor_potential(u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT) -> float:
+def repulsor_potential(
+    u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT
+) -> float:
     """Phi(u; I) = lambda_ * I * G_H(d_H(u, gate)). Exactly 0 when intent<=0 or lambda_==0.
 
     Diverges (+inf) at contact (u == gate) -- a genuine hyperbolic-electrostatic wall, no eps cap.
@@ -149,7 +160,9 @@ def repulsor_potential(u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAUL
     return float(lambda_ * intent * green_potential(d))
 
 
-def repulsor_force(u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT) -> np.ndarray:
+def repulsor_force(
+    u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT
+) -> np.ndarray:
     """F = (lambda_ * I / sinh(d_H)) * grad_u d_H. Zero when intent<=0, lambda_==0, or u==gate.
 
     Points strictly away from the gate everywhere u != gate (verified). Uses the analytic
@@ -166,7 +179,9 @@ def repulsor_force(u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT) -
     return (lambda_ * intent / math.sinh(d)) * grad_d_H(u, mu_gate)
 
 
-def effective_distance(d_star: float, u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT) -> float:
+def effective_distance(
+    d_star: float, u, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT
+) -> float:
     """d_eff = d_star + Phi(u; I). >= d_star always; == d_star exactly when I=0 or lambda_=0.
 
     Heuristic risk inflation (d_star is to the *nearest* realm, Phi is from the *gate* realm);
@@ -175,14 +190,20 @@ def effective_distance(d_star: float, u, mu_gate, intent: float, lambda_: float 
     return float(d_star + repulsor_potential(u, mu_gate, intent, lambda_))
 
 
-def intent_from_egg(presented_secret: bytes, egg, u, mu_gate, theta_2: float = THETA_2) -> float:
+def intent_from_egg(
+    presented_secret: bytes, egg, u, mu_gate, theta_2: float = THETA_2
+) -> float:
     """Grounded intent I = g * a in [0,1] -- the caller never sets `intent` directly.
 
     g = 0.0 for the yolk-holder (possesses_yolk, the shared ring gate) else 1.0;
     a = clip(1 - d_H(u, gate) / theta_2, 0, 1) ramps with an unauthorized approach.
     g=0 forces I=0 at every u (algebraic transparency for the authorized).
     """
-    g = 0.0 if possesses_yolk(presented_secret, egg.get_shell(), egg.context) else 1.0
+    g = (
+        0.0
+        if possesses_yolk(presented_secret, egg.get_owner_commitment(), egg.context)
+        else 1.0
+    )
     d = layer_5_hyperbolic_distance(_as_vec(u), _as_vec(mu_gate))
     a = _clamp01(1.0 - d / theta_2)
     return float(g * a)
@@ -190,7 +211,11 @@ def intent_from_egg(presented_secret: bytes, egg, u, mu_gate, theta_2: float = T
 
 # --------------------------------------------------------------------- higher-level composition
 def effective_realm_distance(
-    u, realm_centers: Sequence, gate_idx: int, intent: float, lambda_: float = LAMBDA_DEFAULT
+    u,
+    realm_centers: Sequence,
+    gate_idx: int,
+    intent: float,
+    lambda_: float = LAMBDA_DEFAULT,
 ) -> Tuple[float, int]:
     """Real L8 d* inflated by the gate repulsion. Returns (d_eff, realm_idx of nearest well)."""
     d_star, realm_idx = layer_8_multi_well(_as_vec(u), realm_centers)
@@ -221,11 +246,15 @@ def governed_decision(
     lambda_: float = LAMBDA_DEFAULT,
 ) -> RiskAssessment:
     """Full L8->L12->L13 decision with the repulsor in the loop (intruder near gate -> DENY)."""
-    d_eff, realm_idx = effective_realm_distance(u, realm_centers, gate_idx, intent, lambda_)
+    d_eff, realm_idx = effective_realm_distance(
+        u, realm_centers, gate_idx, intent, lambda_
+    )
     h_d = layer_12_harmonic_scaling(d_eff, phase_deviation)
     return layer_13_decision(d_eff, h_d, coherence, realm_idx)
 
 
-def force_field(points: Sequence, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT) -> List[np.ndarray]:
+def force_field(
+    points: Sequence, mu_gate, intent: float, lambda_: float = LAMBDA_DEFAULT
+) -> List[np.ndarray]:
     """Convenience: the repulsion force at each of many points (e.g. for quiver rendering)."""
     return [repulsor_force(p, mu_gate, intent, lambda_) for p in points]
