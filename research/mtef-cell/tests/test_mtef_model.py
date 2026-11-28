@@ -96,3 +96,16 @@ def test_margin_gate_requires_real_margin():
 def test_invalid_efficiency():
     with pytest.raises(ValueError):
         PrototypePowerBudget(100, 1.2, 0.1)
+
+
+def test_shared_channel_efficiencies_cannot_exceed_input():
+    with pytest.raises(ValueError, match="share one mechanical input"):
+        PrototypePowerBudget(100, 0.75, 0.30)
+
+
+def test_combined_output_is_bounded_by_mechanical_input():
+    budget = PrototypePowerBudget(100, 0.60, 0.40, 1.0)
+    assert budget.total_channel_efficiency == pytest.approx(1.0)
+    assert budget.combined_raw_w == pytest.approx(100.0)
+    assert budget.combined_after_power_management_w <= budget.mechanical_input_w
+    assert budget.decision_packet()["total_channel_efficiency"] == pytest.approx(1.0)

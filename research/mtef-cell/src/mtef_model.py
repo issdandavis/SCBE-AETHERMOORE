@@ -8,6 +8,7 @@ helpers for early bench tests so power claims stay tied to explicit inputs.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import fsum
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,13 @@ class PrototypePowerBudget:
             if value > 1:
                 raise ValueError(f"{name} must be <= 1.0")
 
+        channel_efficiency = fsum([self.em_efficiency, self.teng_efficiency])
+        if channel_efficiency > 1.0:
+            raise ValueError(
+                "em_efficiency + teng_efficiency must be <= 1.0 "
+                "when both channels share one mechanical input"
+            )
+
     @property
     def em_output_w(self) -> float:
         return self.mechanical_input_w * self.em_efficiency
@@ -47,6 +55,11 @@ class PrototypePowerBudget:
     @property
     def combined_raw_w(self) -> float:
         return self.em_output_w + self.teng_output_w
+
+    @property
+    def total_channel_efficiency(self) -> float:
+        """Fraction of the shared mechanical input assigned to both channels."""
+        return fsum([self.em_efficiency, self.teng_efficiency])
 
     @property
     def combined_after_power_management_w(self) -> float:
@@ -86,6 +99,7 @@ class PrototypePowerBudget:
             "mechanical_input_w": self.mechanical_input_w,
             "em_output_w": self.em_output_w,
             "teng_output_w": self.teng_output_w,
+            "total_channel_efficiency": self.total_channel_efficiency,
             "combined_after_power_management_w": self.combined_after_power_management_w,
             "stronger_individual_w": self.stronger_individual_w,
             "additive_gain_ratio": self.additive_gain_ratio,

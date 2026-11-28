@@ -52,11 +52,26 @@ D. EM + TENG electrically combined through power manager
 | `drag_penalty` | EM loss introduced by TENG channel |
 | `net_gain_ratio` | `P_combined_pm / max(P_em_only, P_teng_only)` |
 
+When the EM and TENG efficiencies are both fractions of the same measured
+mechanical input, their sum must satisfy:
+
+```text
+0 <= eta_em + eta_teng <= 1
+0 <= eta_pmic <= 1
+P_combined_pm = P_mechanical * (eta_em + eta_teng) * eta_pmic
+P_combined_pm <= P_mechanical
+```
+
+The additive gate is meaningful only after this conservation gate passes.
+Separate baseline efficiencies measured in separate runs must not be added as
+if each channel received the full mechanical input during the combined run.
+
 ## Minimum useful pass
 
 Prototype 3 should hit:
 
 ```text
+P_combined_pm <= P_mechanical_input
 net_gain_ratio > 1.0
 ```
 
