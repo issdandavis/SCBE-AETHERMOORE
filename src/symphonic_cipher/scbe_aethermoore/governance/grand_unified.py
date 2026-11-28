@@ -36,6 +36,7 @@ import numpy as np
 from scipy.fft import fft
 
 from ..decision_telemetry import emit_from_grand_unified
+from ...entropy_utils import histogram_shannon_entropy
 
 # =============================================================================
 # CONSTANTS & PHYSICAL INVARIANTS
@@ -202,9 +203,7 @@ def compute_entropy(context_vector: np.ndarray) -> float:
         else:
             flat.append(float(x))
 
-    hist, _ = np.histogram(flat, bins=16, density=True)
-    hist = hist[hist > 0]
-    return -np.sum(hist * np.log2(hist + 1e-9))
+    return histogram_shannon_entropy(flat, bins=16)
 
 
 def tau_dot(t: float) -> float:

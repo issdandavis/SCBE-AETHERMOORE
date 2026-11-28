@@ -31,6 +31,11 @@ import os
 import sys
 from typing import List, Dict
 
+try:
+    from .entropy_utils import histogram_shannon_entropy
+except ImportError:  # Direct script execution from this directory.
+    from entropy_utils import histogram_shannon_entropy
+
 # =============================================================================
 # SECTION 1: CONSTANTS (Unified from both systems)
 # =============================================================================
@@ -198,9 +203,7 @@ def stable_hash(data: str) -> float:
 def compute_entropy(window: list) -> float:
     """Shannon entropy over state window (8th dimension)."""
     flat = np.array(window, dtype=float).flatten()
-    hist, _ = np.histogram(flat, bins=16, density=True)
-    hist = hist[hist > 0]
-    return -np.sum(hist * np.log2(hist + EPSILON_SAFE))
+    return histogram_shannon_entropy(flat, bins=16)
 
 
 def tau_dot(t: float) -> float:

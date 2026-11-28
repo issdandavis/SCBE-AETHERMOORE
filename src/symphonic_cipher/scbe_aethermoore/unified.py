@@ -31,6 +31,8 @@ from typing import Tuple, Dict, Any, List, Optional
 from dataclasses import dataclass
 from enum import Enum
 
+from ..entropy_utils import histogram_shannon_entropy
+
 # =============================================================================
 # CONSTANTS (from physics/math)
 # =============================================================================
@@ -204,14 +206,8 @@ def compute_entropy(window: List) -> float:
     if len(flat) < 2:
         return ETA_TARGET
 
-    # Histogram-based entropy estimation
-    hist, _ = np.histogram(flat, bins=min(16, len(flat)), density=True)
-    hist = hist[hist > 0]
-
-    if len(hist) == 0:
-        return ETA_TARGET
-
-    entropy = -np.sum(hist * np.log2(hist + 1e-9))
+    # Convert density to probability mass using every slot's bin width.
+    entropy = histogram_shannon_entropy(flat, bins=min(16, len(flat)))
 
     # Scale to reasonable range [ETA_MIN, ETA_MAX]
     return max(ETA_MIN, min(ETA_MAX, entropy + ETA_MIN))

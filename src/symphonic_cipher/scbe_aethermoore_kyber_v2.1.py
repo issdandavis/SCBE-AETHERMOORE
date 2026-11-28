@@ -22,6 +22,11 @@ import time
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
+try:
+    from .entropy_utils import histogram_shannon_entropy
+except ImportError:  # Direct script execution from this directory.
+    from entropy_utils import histogram_shannon_entropy
+
 # =============================================================================
 # GLOBAL CONSTANTS
 # =============================================================================
@@ -158,9 +163,7 @@ def compute_entropy(window: list) -> float:
     flat = np.array(window, dtype=float).flatten()
     if len(flat) < 2:
         return ETA_TARGET
-    hist, _ = np.histogram(flat, bins=min(16, len(flat)), density=True)
-    hist = hist[hist > 0]
-    return -np.sum(hist * np.log2(hist + EPSILON_SAFE)) if len(hist) else ETA_TARGET
+    return histogram_shannon_entropy(flat, bins=min(16, len(flat)))
 
 
 def tau_dot(t: float) -> float:

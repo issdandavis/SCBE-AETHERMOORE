@@ -30,6 +30,8 @@ from typing import List, Dict, Any
 
 import numpy as np
 
+from ..entropy_utils import histogram_shannon_entropy
+
 # Try scipy.fft first, fall back to numpy.fft
 try:
     from scipy.fft import fft, fftfreq
@@ -122,11 +124,7 @@ def compute_entropy(window: list) -> float:
     if len(numeric) < 2:
         return 0.0
 
-    hist, _ = np.histogram(numeric, bins=min(16, len(numeric)), density=True)
-    hist = hist[hist > 0]
-    if len(hist) == 0:
-        return 0.0
-    return float(-np.sum(hist * np.log2(hist + 1e-9)))
+    return histogram_shannon_entropy(numeric, bins=min(16, len(numeric)))
 
 
 # =============================================================================
