@@ -8,7 +8,7 @@ helpers for early bench tests so power claims stay tied to explicit inputs.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import fsum
+from math import fsum, isfinite
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,8 @@ class PrototypePowerBudget:
             ("teng_efficiency", self.teng_efficiency),
             ("pmic_efficiency", self.pmic_efficiency),
         ]:
+            if not isfinite(value):
+                raise ValueError(f"{name} must be finite")
             if value < 0:
                 raise ValueError(f"{name} must be non-negative")
         for name, value in [

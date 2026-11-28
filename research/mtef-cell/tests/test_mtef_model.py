@@ -109,3 +109,11 @@ def test_combined_output_is_bounded_by_mechanical_input():
     assert budget.combined_raw_w == pytest.approx(100.0)
     assert budget.combined_after_power_management_w <= budget.mechanical_input_w
     assert budget.decision_packet()["total_channel_efficiency"] == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_power_budget_rejects_non_finite_values(value):
+    with pytest.raises(ValueError, match="must be finite"):
+        PrototypePowerBudget(value, 0.10, 0.10)
+    with pytest.raises(ValueError, match="must be finite"):
+        PrototypePowerBudget(100, value, 0.10)
