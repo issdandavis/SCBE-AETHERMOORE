@@ -17,6 +17,9 @@ assumptions, runtime correspondence and remaining obligations.
 The earlier 47-theorem check is [evidence/proof-portable-20260918.json](evidence/proof-portable-20260918.json).
 The earlier receipt preserves the proof before cross-platform vocabulary-hash
 normalization; the theorem statements are unchanged.
+The supplemental [Shirudo deployment-guard receipt](evidence/deployment-guard-20261127.json)
+records its standalone Lean check, runtime regressions, source hashes, and the
+separately contained aggregate-Mathlib cache failure.
 
 ## What is proved
 
@@ -31,6 +34,7 @@ normalization; the theorem statements are unchanged.
 | `SCBE/NestedRegions.lean` | Exact refinement containment; strictly decreasing width; half-open seams; coordinate inversion/rebasing; normalized weighted embedding with squared norm at most 9/16 | Positive rational width; valid subdivision; normalized nonnegative weights; bounded local coordinates |
 | `SCBE/RestrictedExecution.lean` | Restricted quarantine progress; unscoped refusal; control identity; directed-route and host-check requirements | DCP inspection profile; trusted evidence and scope classification; pure total handler model |
 | `SCBE/InterfaceConnections.lean` | Policy, path, execution and dispatch preserved across bijections; six-tongue specialization; chunk composition and no sequence alias | Full policy transported with the same equivalence; valid vocabulary lists |
+| `SCBE/DeploymentGuard.lean` | Consumed nonces and unsettled targets block preflight; begin preserves floors; ALLOW requires exact attestation and enforced init; exact completion advances sequence without lowering policy floor; Java remains mitigation-only | Abstract receiver state and trusted evidence; Python, Shirudo and TPM correspondence are separate executable/integration obligations |
 
 `Codecs.lean` supports a different token type for each tongue. Its equivalences
 apply to valid vocabulary members, not arbitrary text. The concrete Python table

@@ -7,3 +7,4 @@ import SCBE.Vocabulary
 import SCBE.NestedRegions
 import SCBE.RestrictedExecution
 import SCBE.InterfaceConnections
+import SCBE.DeploymentGuard

@@ -1,0 +1,471 @@
+{
+  "schema": "codex.system-inventory.v1",
+  "generated_at": "2026-11-28T06:01:39.547268+00:00",
+  "read_only": true,
+  "roots": [
+    {
+      "root": "C:\\dev\\scbe-lean-proof\\src\\governance",
+      "exists": true,
+      "immediate_directories": [],
+      "file_count": 26,
+      "total_bytes": 422638,
+      "truncated": false,
+      "categories": {
+        "entrypoints": {
+          "count": 2,
+          "paths": [
+            "stage6_constrained_decoding.py",
+            "sync_client.ts"
+          ],
+          "paths_truncated": false
+        }
+      },
+      "largest_files": [
+        {
+          "path": "runtime_gate.py",
+          "bytes": 106827
+        },
+        {
+          "path": "shirudo_deployment_guard.py",
+          "bytes": 82534
+        },
+        {
+          "path": "tree_of_escalation.py",
+          "bytes": 41322
+        },
+        {
+          "path": "decision_envelope_v1.py",
+          "bytes": 34923
+        },
+        {
+          "path": "offline_mode.ts",
+          "bytes": 24266
+        },
+        {
+          "path": "aligned_foundations_cross_lane.py",
+          "bytes": 22205
+        },
+        {
+          "path": "identifier_canonicality.py",
+          "bytes": 18556
+        },
+        {
+          "path": "council_manifold_backend.py",
+          "bytes": 16435
+        },
+        {
+          "path": "trichromatic_governance.py",
+          "bytes": 12726
+        },
+        {
+          "path": "bijective_tamper.py",
+          "bytes": 12015
+        },
+        {
+          "path": "hybrid_mesh_chain.py",
+          "bytes": 10938
+        },
+        {
+          "path": "stage6_constrained_decoding.py",
+          "bytes": 7101
+        },
+        {
+          "path": "workspace_audit.py",
+          "bytes": 7065
+        },
+        {
+          "path": "flux_parameters.py",
+          "bytes": 5975
+        },
+        {
+          "path": "chemical_bonds.py",
+          "bytes": 5658
+        },
+        {
+          "path": "negative_tongue_lattice.py",
+          "bytes": 5272
+        },
+        {
+          "path": "voxel_store.ts",
+          "bytes": 2266
+        },
+        {
+          "path": "mmx.ts",
+          "bytes": 2127
+        },
+        {
+          "path": "immutable_laws.ts",
+          "bytes": 1415
+        },
+        {
+          "path": "sync_client.ts",
+          "bytes": 943
+        }
+      ],
+      "git": {
+        "root": "C:/dev/scbe-lean-proof",
+        "status_available": true,
+        "status_lines": [
+          "M ../../formal/lean/README.md",
+          " M ../../formal/lean/SCBE.lean",
+          " M ../../formal/lean/SYSTEM_MAP.md",
+          "?? ../../formal/lean/SCBE/DeploymentGuard.lean",
+          "?? ../../formal/lean/evidence/deployment-guard-20261127.json",
+          "?? ../../research/shirudo-scbe-guard/",
+          "?? shirudo_deployment_guard.py",
+          "?? ../../tests/test_shirudo_deployment_guard.py"
+        ],
+        "status_truncated": false
+      }
+    },
+    {
+      "root": "C:\\dev\\scbe-lean-proof\\tests",
+      "exists": true,
+      "immediate_directories": [
+        "adversarial",
+        "api",
+        "crypto",
+        "governance",
+        "harmonic",
+        "industry_standard",
+        "security"
+      ],
+      "file_count": 802,
+      "total_bytes": 6735492,
+      "truncated": false,
+      "categories": {
+        "checkpoints_and_receipts": {
+          "count": 4,
+          "paths": [
+            "test_acta_receipt_export.py",
+            "test_audit_receipts.py",
+            "test_reaction_ledger_checkpoint.py",
+            "security\\test_pqc_receipt_proof.py"
+          ],
+          "paths_truncated": false
+        },
+        "tests": {
+          "count": 777,
+          "paths": [
+            "acceptance.tamper.test.ts",
+            "agent_dispatch_auth.test.ts",
+            "geoseal-operator-space.test.ts",
+            "hydra-terminal-browse.test.ts",
+            "netlify_functions.test.ts",
+            "nonce_reuse_and_provider_switch.test.ts",
+            "shell-executor.test.ts",
+            "test_aaoe.py",
+            "test_action_map_protocol.py",
+            "test_advanced_mathematics.py",
+            "test_aether_bridge.py",
+            "test_aether_desk.py",
+            "test_aetherbrowse_cli.py",
+            "test_aetherbrowse_swarm_runner.py",
+            "test_aetherbrowser_huggingface_nav.py",
+            "test_aetherbrowser_live_smoke.py",
+            "test_aetherbrowser_model_cli.py",
+            "test_aetherbrowser_search.py",
+            "test_aethermoor_bus_mobile_shell.py",
+            "test_aethermoor_spiral_engine.py",
+            "test_aethermoore.py",
+            "test_aethermoore_patents.py",
+            "test_aethermoore_validation.py",
+            "test_aetherpp_lowering.py",
+            "test_aetherpp_parser.py",
+            "test_agent_chat_local_first.py",
+            "test_agent_router_bridge_tasks.py",
+            "test_agent_router_result_quality.py",
+            "test_agent_search_free_sources.py",
+            "test_agent_search_zero_credit.py",
+            "test_agent_storage_zero_credit.py",
+            "test_agent_task_run_and_external_eval.py",
+            "test_agentbus_self_review.py",
+            "test_agentbus_user_e2e.py",
+            "test_agentic_benchmark_ladder.py",
+            "test_agentic_sphere_grid.py",
+            "test_ai_browser.py",
+            "test_ai_orchestration.py",
+            "test_ai_think_mode.py",
+            "test_allatonce_observer.py",
+            "test_ambient_tokenizer_coherence.py",
+            "test_analog_solve.py",
+            "test_answer_stage.py",
+            "test_api_header_compat.py",
+            "test_api_key_hashing.py",
+            "test_arxiv_pipeline.py",
+            "test_ask.py",
+            "test_ast_cube_encoder.py",
+            "test_ast_cube_rust.py",
+            "test_asymmetric_movement.py",
+            "test_atomic_tokenizer_rename_benchmark.py",
+            "test_audio_axis_wav.py",
+            "test_audio_field_observables.py",
+            "test_audio_gate_spectrum_report.py",
+            "test_audit_export_bundle.py",
+            "test_augment_binary_interpretation_matrix.py",
+            "test_auto_file_tracker.py",
+            "test_auto_ledger_offline.py",
+            "test_base_failure_filter.py",
+            "test_beginner_demo.py",
+            "test_better_corpus.py",
+            "test_biblical_null_space.py",
+            "test_bicameral.py",
+            "test_bijective_dna.py",
+            "test_binary_spec_covers_imports.py",
+            "test_bit_spine.py",
+            "test_blocks.py",
+            "test_board.py",
+            "test_bookshelf_pages.py",
+            "test_braid_vault.py",
+            "test_browser_autodrive.py",
+            "test_browser_camera.py",
+            "test_browser_chain_dispatcher_local.py",
+            "test_browser_controller.py",
+            "test_browser_grid.py",
+            "test_browser_linux_support.py",
+            "test_browser_map.py",
+            "test_browser_modules.py",
+            "test_browser_toolkit.py",
+            "test_build_binary_interpretation_matrix_sft.py",
+            "test_build_binary_pillars_sft.py",
+            "test_build_ca_geoseal_smoke_repair_sft.py",
+            "test_build_ca_opcode_final_dpo.py",
+            "test_build_ca_opcode_literal_sft.py",
+            "test_build_coding_system_full_sft.py",
+            "test_build_external_poly_coding_sft.py",
+            "test_build_jupiter_ring_feedback.py",
+            "test_build_manhwa_edit_packet.py",
+            "test_build_offload_sft_records.py",
+            "test_build_rag_index.py",
+            "test_build_repurpose_manifest.py",
+            "test_build_research_campaign.py",
+            "test_build_stage6_atomic_workflow_sft.py",
+            "test_build_stage6_balanced_extras.py",
+            "test_build_stage6_boss_dpo.py",
+            "test_build_training_hub.py",
+            "test_build_training_ingestion_pool.py",
+            "test_build_webtoon_lock_packet.py",
+            "test_ca_semantics.py",
+            "test_canvas.py"
+          ],
+          "paths_truncated": true
+        }
+      },
+      "largest_files": [
+        {
+          "path": "test_industry_grade.py",
+          "bytes": 110740
+        },
+        {
+          "path": "aethermoore_aqm.png",
+          "bytes": 87407
+        },
+        {
+          "path": "compliance_report.py",
+          "bytes": 77746
+        },
+        {
+          "path": "harmonic\\sheafCohomology.test.ts",
+          "bytes": 70007
+        },
+        {
+          "path": "test_spiral_seal_comprehensive.py",
+          "bytes": 58696
+        },
+        {
+          "path": "test_quantum_frequency_bundle.py",
+          "bytes": 57946
+        },
+        {
+          "path": "aethermoore_soliton.png",
+          "bytes": 57145
+        },
+        {
+          "path": "test_geoseal_agent_routing.py",
+          "bytes": 51300
+        },
+        {
+          "path": "api\\polly_commerce_js.test.ts",
+          "bytes": 51105
+        },
+        {
+          "path": "test_sacred_tongues_crossmodal.py",
+          "bytes": 42745
+        },
+        {
+          "path": "harmonic\\linguisticCrossTalk.test.ts",
+          "bytes": 41527
+        },
+        {
+          "path": "test_scbe_comprehensive.py",
+          "bytes": 40790
+        },
+        {
+          "path": "test_geoseal_cli_tokenizer_atomic.py",
+          "bytes": 39433
+        },
+        {
+          "path": "governance\\test_tree_of_escalation.py",
+          "bytes": 37861
+        },
+        {
+          "path": "test_pqc.py",
+          "bytes": 36841
+        },
+        {
+          "path": "test_flight_dynamics.py",
+          "bytes": 36288
+        },
+        {
+          "path": "harmonic\\phdmSheafLattice.test.ts",
+          "bytes": 35916
+        },
+        {
+          "path": "stress_test.py",
+          "bytes": 35186
+        },
+        {
+          "path": "shell-executor.test.ts",
+          "bytes": 34967
+        },
+        {
+          "path": "test_hallucination_divergence.py",
+          "bytes": 34726
+        }
+      ],
+      "git": {
+        "root": "C:/dev/scbe-lean-proof",
+        "status_available": true,
+        "status_lines": [
+          "M ../formal/lean/README.md",
+          " M ../formal/lean/SCBE.lean",
+          " M ../formal/lean/SYSTEM_MAP.md",
+          "?? ../formal/lean/SCBE/DeploymentGuard.lean",
+          "?? ../formal/lean/evidence/deployment-guard-20261127.json",
+          "?? ../research/shirudo-scbe-guard/",
+          "?? ../src/governance/shirudo_deployment_guard.py",
+          "?? test_shirudo_deployment_guard.py"
+        ],
+        "status_truncated": false
+      }
+    },
+    {
+      "root": "C:\\dev\\scbe-lean-proof\\formal\\lean",
+      "exists": true,
+      "immediate_directories": [
+        ".lake",
+        "SCBE",
+        "evidence"
+      ],
+      "file_count": 41,
+      "total_bytes": 135873,
+      "truncated": false,
+      "categories": {
+        "maps": {
+          "count": 1,
+          "paths": [
+            "SYSTEM_MAP.md"
+          ],
+          "paths_truncated": false
+        }
+      },
+      "largest_files": [
+        {
+          "path": "SCBE\\Vocabulary.lean",
+          "bytes": 17903
+        },
+        {
+          "path": "README.md",
+          "bytes": 12169
+        },
+        {
+          "path": "PROOF_GUIDE_20260919.md",
+          "bytes": 10713
+        },
+        {
+          "path": "SYSTEM_MAP.md",
+          "bytes": 10242
+        },
+        {
+          "path": "audit_implementation.py",
+          "bytes": 9965
+        },
+        {
+          "path": "evidence\\proof-extension-20260919.json",
+          "bytes": 9712
+        },
+        {
+          "path": "SCBE\\NestedRegions.lean",
+          "bytes": 6808
+        },
+        {
+          "path": "SCBE\\DeploymentGuard.lean",
+          "bytes": 6498
+        },
+        {
+          "path": "verify.py",
+          "bytes": 6145
+        },
+        {
+          "path": "evidence\\proof-portable-20260918.json",
+          "bytes": 5420
+        },
+        {
+          "path": "evidence\\proof-20260918.json",
+          "bytes": 5420
+        },
+        {
+          "path": "SCBE\\Geometry.lean",
+          "bytes": 4955
+        },
+        {
+          "path": "SCBE\\RestrictedExecution.lean",
+          "bytes": 4537
+        },
+        {
+          "path": ".lake\\contract-audit\\Axioms.lean",
+          "bytes": 3804
+        },
+        {
+          "path": "lake-manifest.json",
+          "bytes": 3106
+        },
+        {
+          "path": "SCBE\\Routing.lean",
+          "bytes": 3017
+        },
+        {
+          "path": "SCBE\\Composition.lean",
+          "bytes": 2843
+        },
+        {
+          "path": "export_vocabulary.py",
+          "bytes": 2723
+        },
+        {
+          "path": "SCBE\\InterfaceConnections.lean",
+          "bytes": 2543
+        },
+        {
+          "path": "evidence\\deployment-guard-20261127.json",
+          "bytes": 2042
+        }
+      ],
+      "git": {
+        "root": "C:/dev/scbe-lean-proof",
+        "status_available": true,
+        "status_lines": [
+          "M README.md",
+          " M SCBE.lean",
+          " M SYSTEM_MAP.md",
+          "?? SCBE/DeploymentGuard.lean",
+          "?? evidence/deployment-guard-20261127.json",
+          "?? ../../research/shirudo-scbe-guard/",
+          "?? ../../src/governance/shirudo_deployment_guard.py",
+          "?? ../../tests/test_shirudo_deployment_guard.py"
+        ],
+        "status_truncated": false
+      }
+    }
+  ]
+}

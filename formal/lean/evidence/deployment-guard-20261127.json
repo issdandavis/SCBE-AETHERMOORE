@@ -1,0 +1,41 @@
+{
+  "schema": "scbe.deployment-guard-evidence.v1",
+  "generated_at": "2026-11-28T06:00:52.5386186Z",
+  "branch": "feat/shirudo-scbe-deployment-guard-20261127",
+  "base_head": "88304ecae3de92eab23ed95060e610e972f9e92d",
+  "runtime_tests": {
+    "status": "PASS",
+    "passed": 96,
+    "command": "python -m pytest tests\\test_shirudo_deployment_guard.py tests\\test_sacred_eggs.py tests\\test_decision_envelope_v1.py -q"
+  },
+  "focused_guard_tests": {
+    "status": "PASS",
+    "passed": 23
+  },
+  "lint_and_format": {
+    "status": "PASS",
+    "commands": [
+      "python -m ruff check src\\governance\\shirudo_deployment_guard.py tests\\test_shirudo_deployment_guard.py",
+      "python -m ruff format --check src\\governance\\shirudo_deployment_guard.py tests\\test_shirudo_deployment_guard.py",
+      "git diff --check"
+    ]
+  },
+  "lean": {
+    "status": "PASS_STANDALONE",
+    "version": "Lean 4.19.0 x86_64-w64-windows-gnu commit 6caaee842e94",
+    "named_theorems": 13,
+    "command": "C:\\dev\\tools\\lean-4.19.0-windows\\bin\\lean.exe SCBE\\DeploymentGuard.lean",
+    "aggregate_lake_status": "CONTAINED_BLOCKED",
+    "aggregate_lake_blocker": "formal/lean/.lake/packages/mathlib has HEAD refs/heads/.invalid and an empty working tree; pinned commit object c44e0c8ee63ca166450922a373c7409c5d26b00b exists; no checkout was attempted while C: remained under emergency storage pressure"
+  },
+  "sha256": {
+    "src/governance/shirudo_deployment_guard.py": "99b28cb765e37d90f5fdff83675464eddf3cae7b5d359995de9e2c0e432779f0",
+    "tests/test_shirudo_deployment_guard.py": "398ea04ae7b25ed15b8d38d91966ea2ef2f48f76bf77a402c8088f5044b17042",
+    "formal/lean/SCBE/DeploymentGuard.lean": "0956acdab7767cab015205db9a8b52d207cec96ff4ea9ccb44681e7fefded13e",
+    "research/shirudo-scbe-guard/SYSTEM_MAP.md": "8bfa89e7f55abe09984c2b3d9ad9556c362716553a18d20ebd90c82a890d81a5"
+  },
+  "primary_sources": [
+    "https://docs.shirudo.dev/reference/cli/upatch-load.html",
+    "https://docs.shirudo.dev/operate/run/attest.html#verify-evidence"
+  ]
+}
