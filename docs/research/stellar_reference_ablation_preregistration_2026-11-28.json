@@ -1,0 +1,37 @@
+{
+  "schema": "scbe.stellar-reference-ablation.preregistration.v1",
+  "registered_before_full_run": true,
+  "hypothesis": "A stellar-derived octave carrier improves target-mode energy fraction beyond exact ordinary tuning on independently fixed modal banks.",
+  "primary_metric": "target_mode_energy_fraction",
+  "plant_invariant": "Fixture frequencies, target index, damping, coupling, initial state, integration grid, duration, and command-effort budget are identical across arms for each fixture and seed.",
+  "fixtures": [
+    "independent_bank_181",
+    "independent_bank_199",
+    "independent_bank_223",
+    "independent_bank_257"
+  ],
+  "seeds": [3, 11, 29, 47, 71],
+  "arms": [
+    "stellar_derived",
+    "ordinary_tuned",
+    "random_reference",
+    "adaptive_reference",
+    "no_drive"
+  ],
+  "effort_match": "Every driven arm receives the same integral of u(t)^2. No-drive receives zero.",
+  "primary_gate": "STELLAR_ADVANTAGE only if the stellar mean target-mode energy fraction exceeds exact ordinary tuning by more than 2x pooled sample SD, using at least 3 seeds and 2 fixed fixtures.",
+  "reverse_gate": "ORDINARY_TUNING_ADVANTAGE if exact ordinary tuning exceeds stellar-derived by more than the same threshold.",
+  "inconclusive_gate": "NO_CLEAR_ADVANTAGE when neither directional threshold is crossed; absence of a pass is not evidence of equivalence.",
+  "secondary_controls": {
+    "random_reference": "Seeded log-uniform frequency inside each fixed bank's frequency span.",
+    "adaptive_reference": "Equal-effort online candidate probes followed by locking to the candidate with greatest measured target-mode actuator work.",
+    "no_drive": "Same plant and initial state with zero actuator command."
+  },
+  "stop_conditions": [
+    "Any non-finite state or measurement fails the run.",
+    "Any driven effort mismatch above 1e-12 relative fails verification.",
+    "Any relative numerical energy-balance residual at or above 0.01 fails verification.",
+    "The full registered run executes once before parameter changes."
+  ],
+  "claim_boundary": "This is a local linear modal simulation. It does not establish thermodynamic entropy reduction, spacecraft performance, stellar energy transfer, or hardware efficacy."
+}

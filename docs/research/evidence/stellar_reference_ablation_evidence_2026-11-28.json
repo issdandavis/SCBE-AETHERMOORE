@@ -1,0 +1,210 @@
+{
+  "schema": "real-stuff-no-prose.evidence.v1",
+  "objective": "Determine whether a stellar-derived octave carrier adds target-mode control performance beyond ordinary exact tuning on independently fixed modal banks, and correct histogram entropy to use per-slot bin probability mass.",
+  "execution_history": [
+    {
+      "attempt": 1,
+      "terminal_status": "FAIL",
+      "exit_code": 1,
+      "reason": "Direct script execution did not place the repository root on sys.path, causing ModuleNotFoundError for src before the experiment began."
+    },
+    {
+      "attempt": 2,
+      "terminal_status": "PASS",
+      "exit_code": 0,
+      "reason": "The unchanged preregistered experiment completed after the launcher added the repository root."
+    },
+    {
+      "attempt": 3,
+      "terminal_status": "PASS",
+      "exit_code": 0,
+      "reason": "An identical rerun after adding configuration metadata reproduced the registered gate and every reported gate metric exactly."
+    }
+  ],
+  "claims": [
+    {
+      "id": "stellar-reference-ablation",
+      "statement": "On the four registered fixed modal fixtures and five registered seeds, exact ordinary tuning outperformed the stellar-derived carrier on target-mode energy fraction under equal command effort; this result is limited to the local linear simulation.",
+      "state": "MEASURED",
+      "evidence_ids": [
+        "ablation-result",
+        "ablation-preregistration",
+        "ablation-implementation",
+        "ablation-tests",
+        "ablation-runner"
+      ],
+      "metrics": [
+        {
+          "name": "stellar_mean_target_mode_energy_fraction",
+          "value": 0.3398585502984249
+        },
+        {
+          "name": "ordinary_tuned_mean_target_mode_energy_fraction",
+          "value": 0.9248287868328946
+        },
+        {
+          "name": "stellar_minus_ordinary",
+          "value": -0.5849702365344698
+        },
+        {
+          "name": "two_pooled_sd_threshold",
+          "value": 0.5213450317914625
+        },
+        {
+          "name": "ordinary_pair_wins",
+          "value": 20
+        },
+        {
+          "name": "paired_runs",
+          "value": 20
+        },
+        {
+          "name": "mean_stellar_to_tuned_target_energy_efficiency_ratio",
+          "value": 0.23822753635116492
+        },
+        {
+          "name": "driven_command_effort_per_run",
+          "value": 0.35
+        },
+        {
+          "name": "maximum_relative_energy_balance_residual",
+          "value": 0.0013812963299570022
+        }
+      ],
+      "controls": [
+        "ordinary_tuned",
+        "random_reference",
+        "adaptive_reference",
+        "no_drive"
+      ],
+      "result_status": "ORDINARY_TUNING_ADVANTAGE"
+    },
+    {
+      "id": "bin-width-probability-mass",
+      "statement": "Histogram entropy now converts density to per-bin probability mass using each slot's own width before Shannon entropy, including unequal-width bins, across the five legacy 9D entropy call sites.",
+      "state": "MEASURED",
+      "evidence_ids": [
+        "entropy-implementation",
+        "entropy-tests",
+        "entropy-production-callsite",
+        "entropy-kyber-callsite",
+        "entropy-unified-callsite",
+        "entropy-governance-callsite",
+        "entropy-mass-callsite"
+      ],
+      "metrics": [
+        {
+          "name": "unequal_bin_edges",
+          "value": [0.0, 1.0, 3.0, 10.0]
+        },
+        {
+          "name": "observed_probability_masses",
+          "value": [0.5, 0.25, 0.25]
+        },
+        {
+          "name": "observed_entropy_bits",
+          "value": 1.5
+        },
+        {
+          "name": "migrated_density_call_sites",
+          "value": 5
+        }
+      ],
+      "controls": [
+        "sample-and-edge rescaling invariance",
+        "empty histogram",
+        "invalid and non-increasing edges",
+        "direct integration checks for packaged and legacy 9D call sites"
+      ],
+      "result_status": "PASS"
+    },
+    {
+      "id": "focused-verification",
+      "statement": "The focused ablation, modal-regulator, and bin-width entropy suites completed successfully on the local CPU target.",
+      "state": "EXECUTED",
+      "evidence_ids": [
+        "ablation-tests",
+        "entropy-tests"
+      ],
+      "run": {
+        "target": "local-cpu Windows Python 3.12.10",
+        "terminal_status": "40 passed",
+        "exit_code": 0
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ablation-result",
+      "path": "stellar_reference_ablation_result_2026-11-28.json",
+      "bytes": 181155,
+      "sha256": "b6e04392154af493aacf8b6bc66b28c6ccd83c3e33bf1ef889a5106194003171"
+    },
+    {
+      "id": "ablation-preregistration",
+      "path": "../stellar_reference_ablation_preregistration_2026-11-28.json",
+      "bytes": 2243,
+      "sha256": "3bc45a315e7f65d18435104605262f8394f32741b1a45d8373896d8964a516e3"
+    },
+    {
+      "id": "ablation-implementation",
+      "path": "../../../src/symphonic_cipher/audio/stellar_reference_ablation.py",
+      "bytes": 26885,
+      "sha256": "3e4b3148900692ce2f85340dc49b578b4e874ba327226a9c726fd56300e30ef1"
+    },
+    {
+      "id": "ablation-tests",
+      "path": "../../../tests/audio/test_stellar_reference_ablation.py",
+      "bytes": 4716,
+      "sha256": "74dcd367008718580b8089c95cfefd36083107f2d97af11ff6562b802ee0138b"
+    },
+    {
+      "id": "ablation-runner",
+      "path": "../../../scripts/run_stellar_reference_ablation.py",
+      "bytes": 1990,
+      "sha256": "d1dccd3ece06b083ae8aa19e3c5d276081450ced3ca1286fa0d5e0ce0c79457f"
+    },
+    {
+      "id": "entropy-implementation",
+      "path": "../../../src/symphonic_cipher/entropy_utils.py",
+      "bytes": 4142,
+      "sha256": "e277bcf29e6d9ac213797e6f95874eeda1c491f70bbfeda6af4fa9be9414b47c"
+    },
+    {
+      "id": "entropy-tests",
+      "path": "../../../tests/test_entropy_utils.py",
+      "bytes": 4043,
+      "sha256": "7bd4458b30d39f3b2db68c2277d7151e0b7d22dd87c9b84f19d6040a1381c8ea"
+    },
+    {
+      "id": "entropy-production-callsite",
+      "path": "../../../src/symphonic_cipher/scbe_aethermoore_v2.1_production.py",
+      "bytes": 24997,
+      "sha256": "b374b4c6a2d16280df64a7d0e0a0f961685e5c3faeec4f6a2dee8727d40173a3"
+    },
+    {
+      "id": "entropy-kyber-callsite",
+      "path": "../../../src/symphonic_cipher/scbe_aethermoore_kyber_v2.1.py",
+      "bytes": 22414,
+      "sha256": "80253c318b4c6b8b44b4e4aeda569c540fe6b585e4bbfdb55da35c1bede478e9"
+    },
+    {
+      "id": "entropy-unified-callsite",
+      "path": "../../../src/symphonic_cipher/scbe_aethermoore/unified.py",
+      "bytes": 36148,
+      "sha256": "1556cd455aa7b1d7a116781a11c2a8de11c1e52793e0d6a5c31d2a1e7174524f"
+    },
+    {
+      "id": "entropy-governance-callsite",
+      "path": "../../../src/symphonic_cipher/scbe_aethermoore/governance/grand_unified.py",
+      "bytes": 12463,
+      "sha256": "2f78ddf047ce2858906c12ef60c4960172d999b14e02f468fa32163afcc764d3"
+    },
+    {
+      "id": "entropy-mass-callsite",
+      "path": "../../../src/symphonic_cipher/scbe_aethermoore/mass_system_grok.py",
+      "bytes": 19451,
+      "sha256": "af76f8b361ff04fe381cd56a1a10dc363618b19dff3a741d4588ba49882d9e87"
+    }
+  ]
+}

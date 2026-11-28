@@ -99,6 +99,47 @@ Focused verification:
 python -m pytest tests/audio/test_stellar_modal_regulator.py -q -p no:cacheprovider
 ```
 
+## Reference-Origin Ablation (2026-11-28)
+
+The follow-up experiment freezes four oscillator banks without using the
+stellar carrier to select their modes. Five seeds then compare stellar-derived,
+exact ordinary tuning, seeded random, online adaptive probe-and-lock, and
+no-drive arms. Every driven arm receives `0.35` command-effort units.
+
+The preregistered primary result was `ORDINARY_TUNING_ADVANTAGE`:
+
+- exact ordinary tuning: mean target-mode energy fraction `0.924829`;
+- stellar-derived carrier: `0.339859`;
+- adaptive reference: `0.510001`;
+- random reference: `0.271968`; and
+- no drive: `0.033360`.
+
+Ordinary tuning won all 20 paired fixture/seed comparisons. The ordinary-minus-
+stellar difference was `0.584970`, exceeding the registered `2 * pooled SD`
+threshold of `0.521345`. At equal command effort, the stellar arm produced
+`0.238228` times the tuned target energy. This supports use of the stellar map
+as a reproducible reference convention, but it does not show an intrinsic
+control advantage from the reference's stellar origin.
+
+The immutable registration and result are in
+`stellar_reference_ablation_preregistration_2026-11-28.json` and
+`evidence/stellar_reference_ablation_result_2026-11-28.json`.
+
+## Histogram Bin-Width Rule
+
+Histogram density is not probability mass. For every bin slot `i`, SCBE now
+computes
+
+```text
+p_i = density_i * (edge_(i+1) - edge_i)
+p_i = p_i / sum(p)
+H = -sum(p_i * log2(p_i))
+```
+
+before Shannon entropy. `src/symphonic_cipher/entropy_utils.py` implements this
+for equal or unequal bin widths. The modal regulator does not bin its energy;
+it already normalizes the discrete per-mode energies directly.
+
 ## Safe Interpretation
 
 - Generic audio: acoustic observation only.
