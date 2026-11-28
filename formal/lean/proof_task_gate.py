@@ -3,7 +3,8 @@
 This is a trusted-offline gate, not an operating-system sandbox.  Tasks cannot
 select imports or add declarations, and obvious metaprogramming and proof
 shortcuts are refused before Lean starts.  Public or otherwise untrusted tasks
-still require a separate process/container sandbox.
+still require a separate process/container sandbox.  Pre-Lean analysis is
+advisory only: it cannot rewrite a candidate or produce ``PROVED``.
 """
 
 from __future__ import annotations
@@ -29,9 +30,9 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_REPO_ROOT = ROOT.parents[1]
-TASK_SCHEMA = "scbe.lean-proof-task.v1"
-RECEIPT_SCHEMA = "scbe.lean-proof-gate-receipt.v1"
-EXECUTION_PROFILE = "trusted-offline-core-v1"
+TASK_SCHEMA = "scbe.lean-proof-task.v2"
+RECEIPT_SCHEMA = "scbe.lean-proof-gate-receipt.v2"
+EXECUTION_PROFILE = "trusted-offline-core-v2"
 TONGUE_ORDER = ("ko", "av", "ru", "ca", "um", "dr")
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
@@ -42,15 +43,42 @@ MAX_PROOF_LINES = 256
 MAX_SOURCE_BINDINGS = 16
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
 MAX_SOURCE_PATH_CHARS = 512
+MAX_CONTEXT_CHARS = 1_024
+MAX_KNOWN_ISSUES = 16
+MAX_ISSUE_CHARS = 512
 MAX_DIAGNOSTIC_CHARS = 4_096
 MIN_TIMEOUT_SECONDS = 1.0
 MAX_TIMEOUT_SECONDS = 30.0
 
 TASK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
+ISSUE_CODE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 EXPECTED_TASK_FIELDS = frozenset(
-    {"schema", "task_id", "claim", "proof", "source_paths"}
+    {
+        "schema",
+        "task_id",
+        "claim",
+        "proof",
+        "purpose",
+        "proof_rationale",
+        "failure_hypothesis",
+        "operational_effect",
+        "known_issues",
+        "source_paths",
+    }
 )
-REQUIRED_TASK_FIELDS = frozenset({"schema", "task_id", "claim", "proof"})
+REQUIRED_TASK_FIELDS = frozenset(
+    {
+        "schema",
+        "task_id",
+        "claim",
+        "proof",
+        "purpose",
+        "proof_rationale",
+        "failure_hypothesis",
+        "operational_effect",
+        "known_issues",
+    }
+)
 
 # These checks reduce the attack surface of the fixed wrapper.  They are not a
 # substitute for an OS sandbox and are intentionally more restrictive than Lean.
@@ -104,10 +132,21 @@ class PolicyViolation(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class KnownIssue:
+    code: str
+    description: str
+
+
+@dataclass(frozen=True, slots=True)
 class ProofTask:
     task_id: str
     claim: str
     proof: str
+    purpose: str
+    proof_rationale: str
+    failure_hypothesis: str
+    operational_effect: str
+    known_issues: tuple[KnownIssue, ...]
     source_paths: tuple[str, ...]
 
 
@@ -156,8 +195,84 @@ def _validate_fragment(value: str, field: str) -> None:
             )
 
 
+def _validate_context(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise PolicyViolation(f"invalid_{field}", f"{field} must be a non-empty string")
+    if value != value.strip() or len(value.splitlines()) != 1:
+        raise PolicyViolation(
+            f"invalid_{field}_layout", f"{field} must be one trimmed line"
+        )
+    if len(value) > MAX_CONTEXT_CHARS:
+        raise PolicyViolation(
+            f"{field}_too_large", f"{field} exceeds {MAX_CONTEXT_CHARS} characters"
+        )
+    _validate_text_controls(value, field, allow_newline=False)
+    if field == "failure_hypothesis" and value.casefold() in {
+        "n/a",
+        "na",
+        "none",
+        "nothing",
+        "no failure",
+    }:
+        raise PolicyViolation(
+            "missing_failure_hypothesis",
+            "failure_hypothesis must state a plausible way the claim or proof could fail",
+        )
+    return value
+
+
+def _validate_known_issues(value: object) -> tuple[KnownIssue, ...]:
+    if not isinstance(value, list):
+        raise PolicyViolation(
+            "invalid_known_issues",
+            "known_issues must be a list of {code, description} objects",
+        )
+    if len(value) > MAX_KNOWN_ISSUES:
+        raise PolicyViolation(
+            "too_many_known_issues", f"known_issues exceeds {MAX_KNOWN_ISSUES} entries"
+        )
+    issues: list[KnownIssue] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, dict) or set(item) != {"code", "description"}:
+            raise PolicyViolation(
+                "invalid_known_issue",
+                f"known_issues[{index}] must contain exactly code and description",
+            )
+        code = item["code"]
+        description = item["description"]
+        if not isinstance(code, str) or not ISSUE_CODE_RE.fullmatch(code):
+            raise PolicyViolation(
+                "invalid_known_issue_code",
+                f"known_issues[{index}].code must be 1-64 lowercase ASCII identifier characters",
+            )
+        if not isinstance(description, str) or not description.strip():
+            raise PolicyViolation(
+                "invalid_known_issue_description",
+                f"known_issues[{index}].description must be a non-empty string",
+            )
+        if description != description.strip() or len(description.splitlines()) != 1:
+            raise PolicyViolation(
+                "invalid_known_issue_description",
+                f"known_issues[{index}].description must be one trimmed line",
+            )
+        if len(description) > MAX_ISSUE_CHARS:
+            raise PolicyViolation(
+                "known_issue_too_large",
+                f"known_issues[{index}].description exceeds {MAX_ISSUE_CHARS} characters",
+            )
+        _validate_text_controls(
+            description, f"known_issues[{index}].description", allow_newline=False
+        )
+        issues.append(KnownIssue(code=code, description=description))
+    if len({issue.code for issue in issues}) != len(issues):
+        raise PolicyViolation(
+            "duplicate_known_issue", "known issue codes must be unique"
+        )
+    return tuple(issues)
+
+
 def validate_task(data: Mapping[str, object]) -> ProofTask:
-    """Validate and normalize one v1 proof task without running Lean."""
+    """Validate and normalize one v2 proof task without judging its logic."""
 
     fields = frozenset(data)
     missing = REQUIRED_TASK_FIELDS - fields
@@ -215,6 +330,16 @@ def validate_task(data: Mapping[str, object]) -> ProofTask:
     _validate_fragment(claim, "claim")
     _validate_fragment(proof, "proof")
 
+    purpose = _validate_context(data["purpose"], "purpose")
+    proof_rationale = _validate_context(data["proof_rationale"], "proof_rationale")
+    failure_hypothesis = _validate_context(
+        data["failure_hypothesis"], "failure_hypothesis"
+    )
+    operational_effect = _validate_context(
+        data["operational_effect"], "operational_effect"
+    )
+    known_issues = _validate_known_issues(data["known_issues"])
+
     source_paths_value = data.get("source_paths", [])
     if not isinstance(source_paths_value, list) or not all(
         isinstance(item, str) for item in source_paths_value
@@ -242,8 +367,129 @@ def validate_task(data: Mapping[str, object]) -> ProofTask:
         task_id=task_id,
         claim=claim,
         proof=proof,
+        purpose=purpose,
+        proof_rationale=proof_rationale,
+        failure_hypothesis=failure_hypothesis,
+        operational_effect=operational_effect,
+        known_issues=known_issues,
         source_paths=tuple(source_paths_value),
     )
+
+
+def _delimiter_issue(value: str, field: str) -> dict[str, str] | None:
+    pairs = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "«": "»"}
+    closing = {right: left for left, right in pairs.items()}
+    stack: list[tuple[str, int]] = []
+    in_string = False
+    escaped = False
+    for index, character in enumerate(value):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+        if character == '"':
+            in_string = True
+        elif character in pairs:
+            stack.append((character, index))
+        elif character in closing:
+            if not stack or stack[-1][0] != closing[character]:
+                return {
+                    "code": f"unbalanced_{field}_delimiters",
+                    "severity": "WARNING",
+                    "origin": "preflight",
+                    "description": f"{field} has an unmatched {character!r} at character {index}",
+                }
+            stack.pop()
+    if in_string:
+        return {
+            "code": f"unterminated_{field}_string",
+            "severity": "WARNING",
+            "origin": "preflight",
+            "description": f"{field} contains an unterminated string literal",
+        }
+    if stack:
+        character, index = stack[-1]
+        return {
+            "code": f"unbalanced_{field}_delimiters",
+            "severity": "WARNING",
+            "origin": "preflight",
+            "description": f"{field} has an unmatched {character!r} at character {index}",
+        }
+    return None
+
+
+def analyze_pre_lean(task: ProofTask) -> dict[str, object]:
+    """Record advisory observations without changing or judging the candidate."""
+
+    issues: list[dict[str, str]] = [
+        {
+            "code": issue.code,
+            "severity": "KNOWN",
+            "origin": "task",
+            "description": issue.description,
+        }
+        for issue in task.known_issues
+    ]
+    delimiter_issues = [
+        issue
+        for issue in (
+            _delimiter_issue(task.claim, "claim"),
+            _delimiter_issue(task.proof, "proof"),
+        )
+        if issue is not None
+    ]
+    issues.extend(delimiter_issues)
+    if task.source_paths:
+        issues.append(
+            {
+                "code": "runtime_correspondence_unproved",
+                "severity": "BOUNDARY",
+                "origin": "gate",
+                "description": "Source hashes bind files to the receipt but do not prove implementation correspondence.",
+            }
+        )
+    issues.append(
+        {
+            "code": "trusted_offline_not_os_sandboxed",
+            "severity": "BOUNDARY",
+            "origin": "gate",
+            "description": "The current execution profile is restricted but not an operating-system sandbox.",
+        }
+    )
+    return {
+        "authority": "ADVISORY_ONLY",
+        "can_prove": False,
+        "can_reject_as_false": False,
+        "candidate_rewritten": False,
+        "logic_verdict": None,
+        "checks": [
+            {
+                "code": "candidate_preservation",
+                "status": "PASS",
+                "detail": "Claim and proof enter the fixed Lean wrapper verbatim; only proof-line indentation is added.",
+            },
+            {
+                "code": "delimiter_scan",
+                "status": "WARN" if delimiter_issues else "PASS",
+                "detail": f"{len(delimiter_issues)} structural warning(s); Lean remains authoritative.",
+            },
+            {
+                "code": "counterargument_recorded",
+                "status": "PASS",
+                "detail": "A pre-registered failure hypothesis is bound into the task hash.",
+            },
+            {
+                "code": "known_issues_recorded",
+                "status": "PASS",
+                "detail": f"{len(task.known_issues)} task-declared issue(s) are bound into the receipt.",
+            },
+        ],
+        "issues": issues,
+    }
 
 
 def _resolve_source_bindings(
@@ -450,6 +696,12 @@ def _new_receipt(
     claim = data.get("claim")
     proof = data.get("proof")
     task_id = data.get("task_id")
+    known_issues = data.get("known_issues")
+
+    def context_value(field: str) -> str | None:
+        value = data.get(field)
+        return value if isinstance(value, str) else None
+
     return {
         "schema": RECEIPT_SCHEMA,
         "checked_at": datetime.now(timezone.utc).isoformat(),
@@ -471,8 +723,27 @@ def _new_receipt(
             ),
             "source_bindings": {},
         },
+        "explanation": {
+            "provenance": "Task-authored context is hash-bound but is not itself a Lean proof.",
+            "purpose": context_value("purpose"),
+            "why_expected_to_prove": context_value("proof_rationale"),
+            "how_it_might_fail": context_value("failure_hypothesis"),
+            "claimed_operational_effect": context_value("operational_effect"),
+            "operational_effect_verified_by_lean": False,
+            "known_issues": known_issues if isinstance(known_issues, list) else None,
+            "outcome_basis": {
+                "authority": "NOT_REACHED",
+                "reason_code": "not_evaluated",
+                "why": "The gate has not evaluated the task.",
+            },
+        },
         "policy": {
             "execution_profile": EXECUTION_PROFILE,
+            "proof_authority": "Lean kernel plus the recorded axiom allowlist",
+            "preflight_authority": "ADVISORY_ONLY",
+            "preflight_can_prove": False,
+            "preflight_can_reject_as_false": False,
+            "candidate_rewriting_allowed": False,
             "sandboxed": False,
             "public_untrusted_input_allowed": False,
             "task_selected_imports": False,
@@ -482,11 +753,14 @@ def _new_receipt(
                 "claim_chars": MAX_CLAIM_CHARS,
                 "proof_chars": MAX_PROOF_CHARS,
                 "proof_lines": MAX_PROOF_LINES,
+                "context_chars_per_field": MAX_CONTEXT_CHARS,
+                "known_issues": MAX_KNOWN_ISSUES,
                 "source_bindings": MAX_SOURCE_BINDINGS,
                 "timeout_seconds": MAX_TIMEOUT_SECONDS,
             },
             "evidence_boundary": (
-                "PROVED means Lean accepted this exact declaration under the recorded tool and axiom policy. "
+                "Only Lean can produce PROVED. PROVED means Lean accepted this exact declaration under the "
+                "recorded tool and axiom policy. Preflight observations never change the candidate or verdict. "
                 "REJECTED means only that Lean did not accept the supplied proof; it does not prove the claim false. "
                 "BLOCKED means the policy or execution boundary prevented a proof decision."
             ),
@@ -501,6 +775,18 @@ def _set_outcome(
     receipt["status"] = status.value
     receipt["reason_code"] = reason_code
     receipt["meaning"] = meaning
+    explanation = receipt.get("explanation")
+    if isinstance(explanation, dict):
+        authority = {
+            GateStatus.PROVED: "LEAN_KERNEL",
+            GateStatus.REJECTED: "LEAN_CHECK",
+            GateStatus.BLOCKED: "ADMISSION_POLICY_OR_EXECUTION",
+        }[status]
+        explanation["outcome_basis"] = {
+            "authority": authority,
+            "reason_code": reason_code,
+            "why": meaning,
+        }
 
 
 def run_proof_task(
@@ -524,10 +810,16 @@ def run_proof_task(
         resolved_repo = repo_root.resolve(strict=True)
         if not resolved_repo.is_dir():
             raise PolicyViolation("repo_root_invalid", "repo_root must be a directory")
-        source_bindings = _resolve_source_bindings(resolved_repo, task.source_paths)
     except (PolicyViolation, FileNotFoundError) as error:
         code = error.code if isinstance(error, PolicyViolation) else "repo_root_missing"
         _set_outcome(receipt, GateStatus.BLOCKED, code, str(error))
+        return receipt
+
+    receipt["preflight"] = analyze_pre_lean(task)
+    try:
+        source_bindings = _resolve_source_bindings(resolved_repo, task.source_paths)
+    except PolicyViolation as error:
+        _set_outcome(receipt, GateStatus.BLOCKED, error.code, str(error))
         return receipt
 
     task_receipt = receipt["task"]
@@ -658,11 +950,14 @@ def run_proof_task(
         lean_receipt["duration_ms"] = elapsed_ms
         if result.returncode != 0:
             if "error:" in diagnostic.lower():
+                diagnostic_receipt = receipt["diagnostics"]
+                assert isinstance(diagnostic_receipt, dict)
                 _set_outcome(
                     receipt,
                     GateStatus.REJECTED,
                     "lean_rejected_candidate",
-                    "Lean did not accept the supplied proof. This does not establish that the claim is false.",
+                    f"Lean returned {result.returncode} with diagnostic "
+                    f"{diagnostic_receipt['sha256']}. This does not establish that the claim is false.",
                 )
             else:
                 _set_outcome(
@@ -697,7 +992,8 @@ def run_proof_task(
             receipt,
             GateStatus.PROVED,
             "lean_accepted",
-            "Lean accepted this exact declaration under the recorded tool, source, tokenizer, and axiom bindings.",
+            f"Lean accepted generated source {receipt['generated_source']['sha256']} and reported allowed axiom "
+            f"dependencies {axioms}. Preflight supplied no part of the proof verdict.",
         )
         return receipt
 

@@ -52,16 +52,28 @@ evidence into check results before that theorem can apply.
 
 `proof_task_gate.py` is the first executable boundary between a neural or
 tokenizer-produced candidate and Lean. It accepts one core-Lean claim and proof,
-wraps them in a fixed declaration, asks Lean 4.19 to check it, audits the named
-theorem's axiom dependencies, verifies that the generated source round-trips
-through all six Sacred Tongues, and writes an immutable hash-bound receipt.
+records the candidate's reasoning and counterargument, performs a non-authoritative
+structural preflight, wraps the unchanged candidate in a fixed declaration, asks
+Lean 4.19 to check it, audits the named theorem's axiom dependencies, verifies
+that the generated source round-trips through all six Sacred Tongues, and writes
+an immutable hash-bound receipt.
 
 ```json
 {
-  "schema": "scbe.lean-proof-task.v1",
+  "schema": "scbe.lean-proof-task.v2",
   "task_id": "hardware-no-wrap-001",
   "claim": "∀ total modulus : Nat, total < modulus → total % modulus = total",
   "proof": "intro total modulus h\nexact Nat.mod_eq_of_lt h",
+  "purpose": "Establish the exact no-overflow boundary for a modulo accumulator.",
+  "proof_rationale": "Nat.mod_eq_of_lt closes the goal under the strict bound.",
+  "failure_hypothesis": "The equality can fail when total is not below modulus.",
+  "operational_effect": "Treat fixed-width accumulation as exact only below modulus.",
+  "known_issues": [
+    {
+      "code": "runtime-correspondence",
+      "description": "The theorem does not prove a particular hardware implementation."
+    }
+  ],
   "source_paths": ["formal/lean/SCBE/TokenArrays.lean"]
 }
 ```
@@ -87,7 +99,19 @@ The result is deliberately three-valued:
 - `BLOCKED`: schema, policy, tokenizer, timeout or tool execution prevented a
   proof decision.
 
-The v1 profile is core-only and trusted-offline. Tasks cannot select imports,
+Lean is the hard wall. The preflight has no proof or falsehood verdict, cannot
+rewrite the claim or proof, and cannot produce `PROVED`. It currently catches
+bounded structural issues such as unmatched delimiters and records them as
+warnings before the unchanged candidate reaches Lean. Admission policy may still
+block unsafe execution surfaces; that is a security decision, not a logical one.
+
+Every v2 task binds four distinct statements into its hash: what is being tested,
+why the candidate was expected to prove, how it might fail, and what runtime
+effect it claims. Known issues and generated preflight warnings remain in the
+receipt. The claimed operational effect is explicitly not Lean-verified; source
+hashes establish identity, not implementation correspondence.
+
+The v2 profile is core-only and trusted-offline. Tasks cannot select imports,
 introduce declarations, use unfinished/native proof shortcuts or enter obvious
 metaprogramming surfaces. Those restrictions reduce exposure but are not an OS
 sandbox. Do not expose this runner to arbitrary public tasks until it is placed

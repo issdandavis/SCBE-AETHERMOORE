@@ -93,13 +93,18 @@ The controlled three-arm experiment is specified in
 
 `proof_task_gate.py` turns one bounded neural/tokenizer candidate into a fixed
 core-Lean declaration and an immutable receipt. It records the exact claim and
-proof hashes, any named implementation-source hashes, the generated declaration,
-the Lean executable and version, the theorem's axiom dependencies, bounded
-diagnostics, and successful round trips through all six Tongues.
+proof hashes, why the proposer expected it to work, how it might fail, the
+claimed operational effect, known issues, advisory structural warnings, named
+implementation-source hashes, the generated declaration, the Lean executable
+and version, the theorem's axiom dependencies, bounded diagnostics, and
+successful round trips through all six Tongues.
 
 This closes an executable handoff; it does not turn every model token into a
 theorem and it does not prove Python, floating-point or hardware correspondence.
-`PROVED` applies only to the exact declaration. `REJECTED` means the submitted
-proof failed, not that the claim is false. `BLOCKED` means no proof decision was
-made. The current profile accepts trusted offline inputs only; an independent OS
-sandbox is required before arbitrary tasks can reach Lean.
+Lean is the only proof authority. Preflight cannot rewrite the candidate or
+produce a verdict. `PROVED` applies only to the exact declaration. `REJECTED`
+means the submitted proof failed, not that the claim is false. `BLOCKED` means no
+proof decision was made. The stated operational effect remains an asserted
+correspondence boundary even after `PROVED`. The current profile accepts trusted
+offline inputs only; an independent OS sandbox is required before arbitrary
+tasks can reach Lean.
