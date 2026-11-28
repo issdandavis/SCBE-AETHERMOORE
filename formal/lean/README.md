@@ -48,6 +48,53 @@ error bounds. Likewise, the fourteen-result theorem is a composition law: the
 actual fourteen layers do not each emit a `Decision`. Adapters must turn required
 evidence into check results before that theorem can apply.
 
+## Bounded runtime proof-task gate
+
+`proof_task_gate.py` is the first executable boundary between a neural or
+tokenizer-produced candidate and Lean. It accepts one core-Lean claim and proof,
+wraps them in a fixed declaration, asks Lean 4.19 to check it, audits the named
+theorem's axiom dependencies, verifies that the generated source round-trips
+through all six Sacred Tongues, and writes an immutable hash-bound receipt.
+
+```json
+{
+  "schema": "scbe.lean-proof-task.v1",
+  "task_id": "hardware-no-wrap-001",
+  "claim": "∀ total modulus : Nat, total < modulus → total % modulus = total",
+  "proof": "intro total modulus h\nexact Nat.mod_eq_of_lt h",
+  "source_paths": ["formal/lean/SCBE/TokenArrays.lean"]
+}
+```
+
+```powershell
+python -X utf8 proof_task_gate.py `
+  --input task.json `
+  --output receipt.json `
+  --lean C:\dev\tools\lean-4.19.0-windows\bin\lean.exe
+```
+
+On Lean 4.19 this no-wrap example is accepted with the recorded standard axiom
+dependency `[propext]`, which is inside the same explicit allowlist used by the
+project verifier. The receipt preserves that dependency rather than presenting
+the proof as axiom-free.
+
+The result is deliberately three-valued:
+
+- `PROVED`: Lean accepted that exact declaration under the recorded executable,
+  axiom policy, source hashes and tokenizer hashes.
+- `REJECTED`: Lean did not accept the supplied proof. This does **not** prove the
+  proposition false; another proof may work.
+- `BLOCKED`: schema, policy, tokenizer, timeout or tool execution prevented a
+  proof decision.
+
+The v1 profile is core-only and trusted-offline. Tasks cannot select imports,
+introduce declarations, use unfinished/native proof shortcuts or enter obvious
+metaprogramming surfaces. Those restrictions reduce exposure but are not an OS
+sandbox. Do not expose this runner to arbitrary public tasks until it is placed
+inside a separately constrained process or container. The six Tongue encodings
+are reversible views of the same declaration bytes; they add provenance and
+interoperability evidence, not entropy or proof strength.
+
 ## Reproduce
 
 Install the pinned Lean toolchain using the [official Lean installation guide](https://lean-lang.org/install/manual/).

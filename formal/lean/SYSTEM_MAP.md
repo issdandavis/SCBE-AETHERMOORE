@@ -9,6 +9,10 @@ surface remain separate profiles. Their Layer 11 formulas are not equivalent.
 flowchart TD
     B[Finite bytes] --> T[Six tongue vocabularies]
     T --> C[Context encoder: provenance and dimensions]
+    MODEL[Neural proof candidate] --> PT[Bounded core Lean proof task]
+    T --> PT
+    PT --> PR[PROVED / REJECTED / BLOCKED receipt]
+    PR -. proved checkpoint only .-> C
     C --> W[L3 positive phi weighting]
     W --> E[L4 open-ball embedding]
     E --> G[L5 Poincare distance argument]
@@ -59,6 +63,7 @@ the deployed product. The executable audit traces the named Python sources.
 | Boundary | Source and connection | Status |
 |---|---|---|
 | Reversible tongue data | `src/crypto/sacred_tongues.py`; byte ↔ vocabulary tables | General sequence laws proved under equivalences; exported table dimensions proved; concrete table uniqueness and round trips tested. Semantic understanding and constant-time execution are separate. |
+| Runtime Lean candidate gate | `formal/lean/proof_task_gate.py`; bounded claim/proof → checked declaration + receipt | Core-only trusted-offline profile executes. `PROVED` binds the exact source, tool, axiom report and six reversible views. `REJECTED` is not a proof of falsehood. Arbitrary public input remains blocked pending an OS sandbox. |
 | Directed program routes | `src/symphonic_cipher/topological_cfi.py`; CFG → initialized transition checker | Abstract legal-path and fuel theorems proved. The repaired directed checker is included here and matches bounded enumeration; initial main-branch defects are historical evidence. |
 | Decision wrapper | `src/symphonic_cipher/scbe_aethermoore/full_system.py`; L13 + other checks → final decision | Restriction composition proved abstractly; wrapper tested across four modes, cold/warm starts and four input decisions. |
 | Reference admission | Same wrapper; final decision + candidate → stored reference | Abstract refusal preservation proved; no whole Python state-machine proof. |
@@ -74,6 +79,8 @@ the deployed product. The executable audit traces the named Python sources.
 The Lean definitions are the proof authority; immutable source hashes identify
 the implementation being compared. A Git commit alone is insufficient for a
 dirty tree. A Python pass is finite evidence, not a proof of all inputs.
+The bounded candidate runner is an executed bridge into that authority, not a
+new trust root and not a sandbox for untrusted Lean metaprograms.
 
 Work uses an isolated worktree based on GitHub main. Selected runtime repairs
 now accompany the `formal/lean` proof project; unrelated local repairs, patent

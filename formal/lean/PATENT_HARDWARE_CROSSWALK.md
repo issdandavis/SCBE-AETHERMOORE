@@ -88,3 +88,18 @@ The formal and experimental claims stay separate:
 
 The controlled three-arm experiment is specified in
 `../../docs/specs/SIX_VIEW_MASKED_BYTE_ROUTING_BENCHMARK.md`.
+
+## Deterministic candidate checkpoint
+
+`proof_task_gate.py` turns one bounded neural/tokenizer candidate into a fixed
+core-Lean declaration and an immutable receipt. It records the exact claim and
+proof hashes, any named implementation-source hashes, the generated declaration,
+the Lean executable and version, the theorem's axiom dependencies, bounded
+diagnostics, and successful round trips through all six Tongues.
+
+This closes an executable handoff; it does not turn every model token into a
+theorem and it does not prove Python, floating-point or hardware correspondence.
+`PROVED` applies only to the exact declaration. `REJECTED` means the submitted
+proof failed, not that the claim is false. `BLOCKED` means no proof decision was
+made. The current profile accepts trusted offline inputs only; an independent OS
+sandbox is required before arbitrary tasks can reach Lean.
