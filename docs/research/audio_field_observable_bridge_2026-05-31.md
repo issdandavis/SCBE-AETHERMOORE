@@ -48,6 +48,57 @@ audio frame
 -> reaction packet receipt
 ```
 
+## Stellar Modal Regulator
+
+The octave mapping is now connected to a bounded, executable controller in
+`src/symphonic_cipher/audio/stellar_modal_regulator.py`:
+
+```text
+stellar frequency in Hz
+-> nearest octave-derived carrier
+-> separately powered actuator command u(t)
+-> fixed damped oscillator bank
+-> modal energy, selectivity, and energy-ledger measurements
+-> registered multi-seed control gate
+```
+
+The bank uses the explicit equation
+
+```text
+x_i'' + 2*zeta*omega_i*x_i' + omega_i^2*x_i = coupling_i*u(t)
+```
+
+and runs four otherwise identical arms:
+
+- resonant drive at the target mode;
+- detuned sinusoidal drive with the same command effort;
+- seeded broadband drive with the same command effort; and
+- no drive.
+
+The driven arms match `integral(u(t)^2 dt)`. Delivered actuator work is not
+assumed equal; it is measured along with damping dissipation, initial/final
+energy, and the numerical balance residual. A registered PASS requires the
+resonant target-mode energy fraction to beat every control by more than twice
+the pooled sample standard deviation over at least three distinct seeds.
+
+The reported entropy is exactly
+`normalized_modal_energy_shannon_entropy`: Shannon entropy of the normalized,
+time-averaged modal energies divided by `log2(mode_count)`. It measures whether
+simulated energy is spread across modes or concentrated in a few. It is **not**
+thermodynamic entropy, does not claim spacecraft cooling, and is not used alone
+as proof of useful control. Target-mode selectivity is the primary endpoint.
+
+The stellar observation supplies only the reference ratio. The simulated
+actuator supplies all drive energy. This implementation therefore tests a
+stellar-derived control schedule; it does not claim that sound propagates from
+the Sun through vacuum or that the star powers the controlled system.
+
+Focused verification:
+
+```powershell
+python -m pytest tests/audio/test_stellar_modal_regulator.py -q -p no:cacheprovider
+```
+
 ## Safe Interpretation
 
 - Generic audio: acoustic observation only.

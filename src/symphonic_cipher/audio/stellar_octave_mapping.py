@@ -6,8 +6,10 @@ Author: Isaac Davis (@issdandavis)
 Date: January 19, 2026
 Patent: USPTO #63/961,403
 
-Application: Stellar Pulse Protocol for spacecraft entropy regulation
-Transposes stellar frequencies to audible range via octave doubling
+Application: Stellar Pulse Protocol reference-waveform generation.
+Transposes stellar frequencies to audible range via octave doubling. The
+measured modal controller and its explicit energy ledger live in
+``stellar_modal_regulator.py``.
 """
 
 import numpy as np
@@ -41,12 +43,12 @@ class StellarOctaveMapping:
     - Octave doubling: Each octave doubles frequency (2^n)
     - Stellar alignment: Matches stellar p-mode oscillations
     - Audible range: Transposes to 20 Hz - 20 kHz
-    - Entropy regulation: Enables resonant pulsing for spacecraft
+    - Control reference: Supplies a carrier to a separately powered actuator
 
     Applications:
-    - Spacecraft harmonics for stellar wind interaction
-    - Entropy regulation via resonant pulsing
-    - Stellar camouflage (matching p-mode frequencies)
+    - Reproducible octave-derived reference waveforms
+    - Controlled modal-response experiments
+    - Harmonic-series generation for signal experiments
     - Bio-acoustics and exoplanet detection
 
     Example:
@@ -56,7 +58,7 @@ class StellarOctaveMapping:
         Sun (3 mHz) → 16 octaves → 196.61 Hz
     """
 
-    # Stellar oscillation frequencies (mHz)
+    # Stellar oscillation frequencies (Hz). Sub-hertz entries are annotated in mHz.
     STELLAR_FREQUENCIES = {
         "sun_p_mode": 0.003,  # 3 mHz (5-minute oscillation)
         "sun_g_mode": 0.0001,  # 0.1 mHz (low-frequency)
@@ -80,12 +82,14 @@ class StellarOctaveMapping:
     def __init__(self):
         """Initialize Stellar Octave Mapping"""
 
-    def transpose(self, f_stellar: float, target_freq: Optional[float] = None) -> OctaveTranspositionResult:
+    def transpose(
+        self, f_stellar: float, target_freq: Optional[float] = None
+    ) -> OctaveTranspositionResult:
         """
         Transpose stellar frequency to human audible range
 
         Args:
-            f_stellar: Stellar frequency (Hz or mHz)
+            f_stellar: Stellar frequency (Hz)
             target_freq: Target frequency (Hz), if None uses audible range center
 
         Returns:
@@ -120,19 +124,23 @@ class StellarOctaveMapping:
             period_ratio=period_ratio,
         )
 
-    def transpose_to_note(self, f_stellar: float, note: str = "C4") -> OctaveTranspositionResult:
+    def transpose_to_note(
+        self, f_stellar: float, note: str = "C4"
+    ) -> OctaveTranspositionResult:
         """
         Transpose stellar frequency to specific musical note
 
         Args:
-            f_stellar: Stellar frequency (Hz or mHz)
+            f_stellar: Stellar frequency (Hz)
             note: Musical note (e.g., 'C4', 'A4')
 
         Returns:
             OctaveTranspositionResult
         """
         if note not in self.MUSICAL_NOTES:
-            raise ValueError(f"Unknown note: {note}. Valid: {list(self.MUSICAL_NOTES.keys())}")
+            raise ValueError(
+                f"Unknown note: {note}. Valid: {list(self.MUSICAL_NOTES.keys())}"
+            )
 
         target_freq = self.MUSICAL_NOTES[note]
         return self.transpose(f_stellar, target_freq)
@@ -161,7 +169,8 @@ class StellarOctaveMapping:
         """
         if stellar_body not in self.STELLAR_FREQUENCIES:
             raise ValueError(
-                f"Unknown stellar body: {stellar_body}. " f"Valid: {list(self.STELLAR_FREQUENCIES.keys())}"
+                f"Unknown stellar body: {stellar_body}. "
+                f"Valid: {list(self.STELLAR_FREQUENCIES.keys())}"
             )
 
         f_stellar = self.STELLAR_FREQUENCIES[stellar_body]
@@ -172,10 +181,14 @@ class StellarOctaveMapping:
             # Adjust octaves to bring into audible range
             if result.human_freq < self.AUDIBLE_MIN:
                 while result.human_freq < self.AUDIBLE_MIN:
-                    result = self.transpose(f_stellar, target_freq=result.human_freq * 2)
+                    result = self.transpose(
+                        f_stellar, target_freq=result.human_freq * 2
+                    )
             else:
                 while result.human_freq > self.AUDIBLE_MAX:
-                    result = self.transpose(f_stellar, target_freq=result.human_freq / 2)
+                    result = self.transpose(
+                        f_stellar, target_freq=result.human_freq / 2
+                    )
 
         return {
             "stellar_body": stellar_body,
@@ -186,11 +199,20 @@ class StellarOctaveMapping:
             "pulse_period_ms": result.period_human * 1000,  # Convert to ms
             "is_audible": self.is_audible(result.human_freq),
             "entropy_regulation_mode": "resonant_pulsing",
+            "measurement_scope": "pulse_schedule_only",
+            "thermodynamic_entropy_claim": False,
+            "stellar_source_supplies_energy": False,
         }
 
-    def entropy_regulation_sequence(self, stellar_body: str = "sun_p_mode", duration_s: float = 60.0) -> dict:
+    def entropy_regulation_sequence(
+        self, stellar_body: str = "sun_p_mode", duration_s: float = 60.0
+    ) -> dict:
         """
-        Generate entropy regulation pulse sequence
+        Generate the legacy-named pulse schedule.
+
+        This method schedules a waveform only. It does not measure entropy or
+        establish regulation. Use ``StellarModalRegulator`` for the controlled
+        modal-energy experiment and explicit energy ledger.
 
         Args:
             stellar_body: Stellar body type
@@ -217,9 +239,11 @@ class StellarOctaveMapping:
             "amplitude_modulation": "sine",  # Smooth envelope
         }
 
-    def stellar_camouflage_frequencies(self, stellar_body: str = "sun_p_mode", num_harmonics: int = 5) -> List[float]:
+    def stellar_camouflage_frequencies(
+        self, stellar_body: str = "sun_p_mode", num_harmonics: int = 5
+    ) -> List[float]:
         """
-        Generate harmonic series for stellar camouflage
+        Generate a harmonic series (legacy method name retained for API compatibility).
 
         Args:
             stellar_body: Stellar body type
