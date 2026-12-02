@@ -39,10 +39,10 @@
     "wait-on": "^9.5.1"
   },
   "overrides": {
-    "tar": ">=7.0.0",
+    "tar": "^7.5.24",
     "esbuild": ">=0.25.0",
     "yauzl": "^3.2.1",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "js-yaml": "^4.3.2",
     "fast-uri": "^3.1.8",
     "protobufjs": "^7.6.5",
@@ -50,7 +50,8 @@
     "brace-expansion": "5.0.12",
     "@xmldom/xmldom": "0.8.15",
     "joi": ">=18.3.1",
-    "minimatch@>=7.0.0 <11.0.1": "11.0.9"
+    "minimatch@>=7.0.0 <11.0.1": "11.0.9",
+    "cross-spawn": "^7.1.2"
   },
   "build": {
     "appId": "com.aethermoorgames.scbe",
