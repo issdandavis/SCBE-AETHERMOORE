@@ -1,0 +1,34 @@
+{
+  "schema": "scbe.npm-audit-waivers.v1",
+  "policy": "Each waiver accepts named advisories for one package in one project until a fixed date (max 90 days). Expired or incomplete waivers stop applying, so the finding fails the gate again. Critical advisories cannot be waived.",
+  "waivers": [
+    {
+      "project": "scbe-visual-system",
+      "package": "tar",
+      "advisories": [
+        "GHSA-25mm-r35j-6hgm",
+        "GHSA-3wwj-8j6r-q339",
+        "GHSA-4pf9-5fpx-xmr6",
+        "GHSA-6wwr-g865-f46r",
+        "GHSA-72fp-85cc-g945",
+        "GHSA-7c32-79xj-j3jp",
+        "GHSA-98v3-7xjr-fg83",
+        "GHSA-ffhw-4r4q-5cwv",
+        "GHSA-gvrf-jx37-rjv5",
+        "GHSA-hqgx-p3r3-2cfg",
+        "GHSA-jmj2-9c5q-vw73",
+        "GHSA-mhqm-9wj8-w7r4",
+        "GHSA-mpg7-vg3p-wc3m",
+        "GHSA-p96f-8xj2-g85p",
+        "GHSA-qv2w-fc3h-pm27",
+        "GHSA-rgjp-p5j7-w36x",
+        "GHSA-wpwg-r92p-fjjh"
+      ],
+      "max_severity": "high",
+      "expires": "2027-01-15",
+      "owner": "issdandavis",
+      "reason": "Fixed only in tar 8.x, a breaking API rewrite (promise-only, no streams/sync option). electron-builder 26.18.0 (app-builder-lib) and node-gyp 13.x still require tar ^7.5.7, so an override to 8.x breaks desktop packaging. tar is a build-time devDependency used only by electron-builder/node-gyp on trusted archives (Electron and Node header downloads) and is never exposed to user-supplied archives at runtime. Pinned to the newest 7.x (7.5.24), which clears GHSA-ph3c-p786-j4rp. Remove this waiver as soon as electron-builder ships tar 8 support.",
+      "tracking": "electron-builder / node-gyp tar 8 migration"
+    }
+  ]
+}

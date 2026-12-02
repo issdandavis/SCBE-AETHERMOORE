@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -21,6 +21,9 @@ import sys
 from typing import Any, Iterable
 
 SEVERITIES = ("info", "low", "moderate", "high", "critical")
+WAIVER_SCHEMA = "scbe.npm-audit-waivers.v1"
+MAX_WAIVER_DAYS = 90
+DEFAULT_WAIVERS_PATH = Path("config/security/npm_audit_waivers.json")
 DEFAULT_EXCLUDED_DIRECTORIES = frozenset(
     {
         ".git",
@@ -128,6 +131,155 @@ def finding_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
     return findings
 
 
+class WaiverError(ValueError):
+    """Raised when the waiver file is malformed or violates policy."""
+
+
+def _advisory_id(via: dict[str, Any]) -> str:
+    url = str(via.get("url", "") or "")
+    if "/advisories/" in url:
+        return url.rstrip("/").rsplit("/", 1)[-1]
+    source = via.get("source")
+    return f"npm-{source}" if source is not None else ""
+
+
+def load_waivers(path: Path | None, today: date) -> list[dict[str, Any]]:
+    """Load and validate time-boxed npm audit waivers.
+
+    A waiver names one package in one project and the exact advisory IDs it
+    accepts. Expired waivers are ignored (so the finding fails the gate again),
+    and a waiver may not run longer than MAX_WAIVER_DAYS from today.
+    """
+
+    if path is None or not path.is_file():
+        return []
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise WaiverError(f"cannot read waiver file {path}: {exc}") from exc
+    if not isinstance(document, dict) or document.get("schema") != WAIVER_SCHEMA:
+        raise WaiverError(f"waiver file {path} must declare schema {WAIVER_SCHEMA!r}")
+
+    waivers: list[dict[str, Any]] = []
+    for index, raw in enumerate(document.get("waivers", [])):
+        label = f"waiver[{index}]"
+        if not isinstance(raw, dict):
+            raise WaiverError(f"{label} must be an object")
+        missing = [
+            key for key in ("project", "package", "advisories", "max_severity", "expires", "reason") if not raw.get(key)
+        ]
+        if missing:
+            raise WaiverError(f"{label} is missing required fields: {', '.join(missing)}")
+        if raw["max_severity"] not in SEVERITIES:
+            raise WaiverError(f"{label} has unknown max_severity {raw['max_severity']!r}")
+        if raw["max_severity"] == "critical":
+            raise WaiverError(f"{label}: critical advisories cannot be waived")
+        try:
+            expires = date.fromisoformat(str(raw["expires"]))
+        except ValueError as exc:
+            raise WaiverError(f"{label} has invalid expires date {raw['expires']!r}") from exc
+        if (expires - today).days > MAX_WAIVER_DAYS:
+            raise WaiverError(f"{label} expires {expires.isoformat()}, more than {MAX_WAIVER_DAYS} days out")
+        advisories = raw["advisories"]
+        if not isinstance(advisories, list) or not all(isinstance(item, str) and item for item in advisories):
+            raise WaiverError(f"{label} advisories must be a non-empty list of advisory IDs")
+        waivers.append(
+            {
+                "project": str(raw["project"]),
+                "package": str(raw["package"]),
+                "advisories": sorted(set(advisories)),
+                "max_severity": raw["max_severity"],
+                "expires": expires.isoformat(),
+                "expired": expires < today,
+                "reason": str(raw["reason"]),
+                "tracking": str(raw.get("tracking", "")),
+            }
+        )
+    return waivers
+
+
+def apply_waivers(
+    project_path: str, payload: dict[str, Any], waivers: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[int]]:
+    """Return (waived findings, indexes of waivers that matched) for one project.
+
+    An entry that carries advisories is waived only when an active waiver for that
+    exact project and package lists every one of them. An entry that only
+    inherits risk from other packages (npm's ``via`` strings, e.g. a parent of a
+    vulnerable package) is waived only when everything it inherits from is
+    waived. Anything else - including any new advisory - still fails the gate.
+    """
+
+    vulnerabilities = payload.get("vulnerabilities", {})
+    if not isinstance(vulnerabilities, dict):
+        return [], []
+    rank = {severity: position for position, severity in enumerate(SEVERITIES)}
+    entries = {name: value for name, value in vulnerabilities.items() if isinstance(value, dict)}
+
+    direct: dict[str, int] = {}
+    eligible: set[str] = set()
+    for name, value in entries.items():
+        vias = value.get("via", [])
+        advisories = {_advisory_id(via) for via in vias if isinstance(via, dict)}
+        references = [via for via in vias if isinstance(via, str)]
+        if not advisories:
+            if references:
+                eligible.add(name)
+            continue
+        for index, waiver in enumerate(waivers):
+            if waiver["expired"] or waiver["project"] != project_path or waiver["package"] != name:
+                continue
+            if rank.get(value.get("severity", "critical"), len(SEVERITIES)) > rank[waiver["max_severity"]]:
+                continue
+            if "" in advisories or not advisories.issubset(waiver["advisories"]):
+                continue
+            direct[name] = index
+            eligible.add(name)
+            break
+
+    # Greatest fixpoint: drop anything that inherits from a non-waived package.
+    changed = True
+    while changed:
+        changed = False
+        for name in sorted(eligible):
+            references = [via for via in entries[name].get("via", []) if isinstance(via, str)]
+            if any(reference not in eligible for reference in references):
+                eligible.discard(name)
+                changed = True
+
+    def source_waiver(name: str) -> int | None:
+        seen: set[str] = set()
+        queue = [name]
+        while queue:
+            current = queue.pop(0)
+            if current in seen:
+                continue
+            seen.add(current)
+            if current in direct:
+                return direct[current]
+            queue.extend(via for via in entries[current].get("via", []) if isinstance(via, str))
+        return None
+
+    findings = []
+    used: set[int] = set()
+    for name in sorted(eligible):
+        index = source_waiver(name)
+        if index is None:
+            continue
+        used.add(index)
+        findings.append(
+            {
+                "name": name,
+                "severity": entries[name].get("severity", "unknown"),
+                "inherited": name not in direct,
+                "waiver_package": waivers[index]["package"],
+                "waiver_expires": waivers[index]["expires"],
+                "tracking": waivers[index]["tracking"],
+            }
+        )
+    return findings, sorted(used)
+
+
 def resolve_npm_command(explicit: str | None = None) -> str:
     if explicit:
         return explicit
@@ -139,12 +291,19 @@ def resolve_npm_command(explicit: str | None = None) -> str:
     raise FileNotFoundError("npm was not found on PATH")
 
 
-def audit_project(project: Project, npm_command: str, timeout_seconds: int) -> dict[str, Any]:
+def audit_project(
+    project: Project,
+    npm_command: str,
+    timeout_seconds: int,
+    waivers: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     base: dict[str, Any] = {
         "path": project.relative_directory,
         "lockfile": project.lockfile,
         "vulnerabilities": {**{severity: 0 for severity in SEVERITIES}, "total": 0},
         "findings": [],
+        "waived": [],
+        "waivers_used": [],
         "error": None,
     }
     if not project.manifest_exists:
@@ -191,8 +350,18 @@ def audit_project(project: Project, npm_command: str, timeout_seconds: int) -> d
         base["error"] = error.get("summary", str(error)) if isinstance(error, dict) else str(error)
         return base
 
-    base["vulnerabilities"] = vulnerability_counts(payload)
-    base["findings"] = finding_rows(payload)
+    counts = vulnerability_counts(payload)
+    waived, used = apply_waivers(project.relative_directory, payload, waivers or [])
+    waived_names = {finding["name"] for finding in waived}
+    for finding in waived:
+        severity = finding["severity"]
+        if severity in counts and counts[severity] > 0:
+            counts[severity] -= 1
+            counts["total"] = max(0, counts["total"] - 1)
+    base["vulnerabilities"] = counts
+    base["findings"] = [row for row in finding_rows(payload) if row["name"] not in waived_names]
+    base["waived"] = waived
+    base["waivers_used"] = used
     return base
 
 
@@ -223,6 +392,8 @@ def markdown_summary(report: dict[str, Any]) -> str:
     for result in report["projects"]:
         counts = result["vulnerabilities"]
         status = f"ERROR: {result['error']}" if result["error"] else ("clean" if counts["total"] == 0 else "review")
+        if result.get("waived") and not result["error"]:
+            status += f" ({len(result['waived'])} waived)"
         lines.append(
             f"| `{result['path']}` | {counts['critical']} | {counts['high']} | "
             f"{counts['moderate']} | {counts['low']} | {counts['total']} | {status} |"
@@ -233,6 +404,21 @@ def markdown_summary(report: dict[str, Any]) -> str:
         f"**{totals['moderate']}** | **{totals['low']}** | **{totals['total']}** | "
         f"**{report['status']}** |"
     )
+    waived = [(result["path"], finding) for result in report["projects"] for finding in result.get("waived", [])]
+    if waived:
+        lines += ["", "### Time-boxed waivers in effect", ""]
+        for path, finding in waived:
+            via = f" via `{finding['waiver_package']}`" if finding.get("inherited") else ""
+            lines.append(
+                f"- `{path}` `{finding['name']}` ({finding['severity']}){via} until {finding['waiver_expires']}"
+                + (f" - {finding['tracking']}" if finding.get("tracking") else "")
+            )
+    for waiver in report.get("expired_waivers", []):
+        lines.append(
+            f"- EXPIRED waiver ignored: `{waiver['project']}` `{waiver['package']}` (expired {waiver['expires']})"
+        )
+    for waiver in report.get("unused_waivers", []):
+        lines.append(f"- Unused waiver (remove it): `{waiver['project']}` `{waiver['package']}`")
     return "\n".join(lines) + "\n"
 
 
@@ -251,6 +437,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--npm", help="Explicit npm executable")
     parser.add_argument("--timeout", type=int, default=120, help="Per-project timeout in seconds")
     parser.add_argument("--list", action="store_true", help="List discovered projects without auditing")
+    parser.add_argument(
+        "--waivers",
+        type=Path,
+        default=None,
+        help=f"Time-boxed waiver file (default: {DEFAULT_WAIVERS_PATH.as_posix()} under --root when present)",
+    )
     return parser
 
 
@@ -270,7 +462,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    results = [audit_project(project, npm_command, args.timeout) for project in projects]
+    waiver_path = args.waivers if args.waivers is not None else root / DEFAULT_WAIVERS_PATH
+    if not waiver_path.is_absolute():
+        waiver_path = root / waiver_path
+    try:
+        waivers = load_waivers(waiver_path, datetime.now(timezone.utc).date())
+    except WaiverError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    results = [audit_project(project, npm_command, args.timeout, waivers) for project in projects]
+    used = {index for result in results for index in result.get("waivers_used", [])}
     totals = aggregate_counts(results)
     errors = [result["path"] for result in results if result["error"]]
     threshold_failed = exceeds_threshold(totals, args.audit_level)
@@ -285,6 +487,11 @@ def main(argv: list[str] | None = None) -> int:
         "projects": results,
         "errors": errors,
         "threshold_failed": threshold_failed,
+        "waived_total": sum(len(result.get("waived", [])) for result in results),
+        "expired_waivers": [waiver for waiver in waivers if waiver["expired"]],
+        "unused_waivers": [
+            waiver for index, waiver in enumerate(waivers) if index not in used and not waiver["expired"]
+        ],
     }
 
     summary = markdown_summary(report)
