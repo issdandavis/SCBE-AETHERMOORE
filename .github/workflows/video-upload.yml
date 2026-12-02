@@ -55,7 +55,7 @@ jobs:
   verify-and-upload:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install ffmpeg/ffprobe
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
