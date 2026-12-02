@@ -45,7 +45,7 @@ jobs:
 
       - name: Download nightly pytest log
         if: github.event.workflow_run.name == 'Nightly Full Python Suite'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: nightly-pytest-log
@@ -54,7 +54,7 @@ jobs:
 
       - name: Download npm audit report
         if: github.event.workflow_run.name == 'npm Dependency Security Gate'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: npm-audit-report
