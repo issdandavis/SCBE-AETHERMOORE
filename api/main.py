@@ -118,10 +118,33 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+# CORS: explicit allowlist (same contract as src/api/main.py). A wildcard origin
+# combined with allow_credentials=True makes Starlette reflect any Origin with
+# credentials allowed, so any website could drive authenticated browser calls.
+# Override with SCBE_CORS_ORIGINS (comma-separated). API keys travel in headers,
+# so credentials (cookies) are not needed cross-origin.
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:8000",
+    "https://aethermore-works.myshopify.com",
+    "https://api.aethermoore.com",
+    "https://aethermoore.com",
+    "https://www.aethermoore.com",
+    "https://issdandavis.github.io",
+)
+
+
+def _cors_allowed_origins() -> list[str]:
+    configured = [origin.strip() for origin in os.getenv("SCBE_CORS_ORIGINS", "").split(",") if origin.strip()]
+    return [origin for origin in configured if origin != "*"] or list(DEFAULT_CORS_ORIGINS)
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure for production
-    allow_credentials=True,
+    allow_origins=_cors_allowed_origins(),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
