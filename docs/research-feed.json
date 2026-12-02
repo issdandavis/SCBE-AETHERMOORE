@@ -1,8 +1,9 @@
 {
-  "generated": "2026-11-27T07:02:35.102364+00:00",
+  "generated": "2026-12-02T08:25:40.050163+00:00",
   "count": 55,
   "regions": {
-    "us": 15,
+    "us": 7,
+    "global": 8,
     "eu": 12,
     "asia": 16,
     "me": 8,
@@ -10,46 +11,76 @@
   },
   "items": [
     {
-      "title": "AI made self-hosting fun again",
-      "url": "https://janlukas.blog/posts/ai-self-hosting",
+      "title": "Amazon Ergo: A fast, cost-effective open-weights model",
+      "url": "https://www.aboutamazon.com/amazon-ergo",
       "source": "hn",
       "region": "us"
     },
     {
-      "title": "The group chat where your AI talks behind your back",
-      "url": "https://construct22.com/",
+      "title": "Code-driven AI illustrations are more useful than images from image models",
+      "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
       "source": "hn",
       "region": "us"
     },
     {
-      "title": "\"What's Claude's Fursona?\" and Other Questions",
-      "url": "https://herecomesthemoon.net/2026/11/whats-claudes-fursona/",
+      "title": "Claude 5-minute prompt cache vs GPT 30-minute cache: the cost of pauses",
+      "url": "https://www.requesty.ai/blog/claude-5-minute-prompt-cache",
       "source": "hn",
       "region": "us"
     },
     {
-      "title": "Google Will Make AI Agents Use Its MCP Servers. The Gmail One Can't Send Email",
-      "url": "https://techstackups.com/articles/google-workspace-ai-agents-mcp/",
-      "source": "hn",
-      "region": "us"
+      "title": "Slate-ANN: A Scalable Locality-Aware Traversal Engine for Disk-Backed Approximate Nearest Neighbor Search",
+      "url": "https://arxiv.org/abs/2612.00002",
+      "source": "arxiv",
+      "region": "global"
     },
     {
-      "title": "The New York Times warns photographers not to update Photoshop over AI features",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1041227/the-new-york-times-warns-photographers-not-to-update-photoshop-over-ai-features",
-      "source": "hn",
-      "region": "us"
+      "title": "Sparse Autoencoders Find Causal, Lineage-Specific Context Features in Chromatin Foundation Models",
+      "url": "https://arxiv.org/abs/2612.00003",
+      "source": "arxiv",
+      "region": "global"
     },
     {
-      "title": "OpenAI may be in cost control mode",
-      "url": "https://micjm.com/blog/openai-is-in-cost-control-mode/",
-      "source": "hn",
-      "region": "us"
+      "title": "Awareness-Enabled Physics for Missing-Mechanism Discovery in Battery Ageing Dynamics",
+      "url": "https://arxiv.org/abs/2612.00004",
+      "source": "arxiv",
+      "region": "global"
     },
     {
-      "title": "AI agents now control part of DeepMind's compute for Gemini experiments",
-      "url": "https://the-decoder.com/ai-agents-now-control-part-of-deepminds-compute-for-gemini-experiments-but-recursive-self-improvement-remains-distant/",
-      "source": "hn",
-      "region": "us"
+      "title": "SURMA-Flow: A Deep Learning Rectified-Flow Rainfall Prior with Gauge and Satellite Guidance for 5-km Daily Analysis over",
+      "url": "https://arxiv.org/abs/2612.00005",
+      "source": "arxiv",
+      "region": "global"
+    },
+    {
+      "title": "Evaluating Mars 2.0 Across Past and Present Climates: Interpolation, Extrapolation, and Reanalysis",
+      "url": "https://arxiv.org/abs/2612.00007",
+      "source": "arxiv",
+      "region": "global"
+    },
+    {
+      "title": "Safe Multi-Agent Spacecraft Docking with Control Barrier Functions and Reinforcement Learning",
+      "url": "https://arxiv.org/abs/2612.00011",
+      "source": "arxiv",
+      "region": "global"
+    },
+    {
+      "title": "When Road IDs Do Not Transfer: Road-Set-Adaptive Trajectory Recovery Across Cities",
+      "url": "https://arxiv.org/abs/2612.00012",
+      "source": "arxiv",
+      "region": "global"
+    },
+    {
+      "title": "From Internal Evidence to Behavioral Commitment in Embodied Skill Selection",
+      "url": "https://arxiv.org/abs/2612.00018",
+      "source": "arxiv",
+      "region": "global"
+    },
+    {
+      "title": "AI Act - Shaping Europe’s digital future",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFB3Um0wTW9MYVN3ZnEwZU1sMWxDTnNHYjM4cjg0OGhWa2k5N3Ywb3VfU2pVdEhlR0NqUVdwYUw5Zm82WFNUaGhGZ0o2anZxN2p5MFBiRURiQlJEMkNpLXZ3UEtUbjMzTDJoYzVtRjF1UWNpcVZnQnVUVnhCb1Jwdw?oc=5",
+      "source": "gnews-eu",
+      "region": "eu"
     },
     {
       "title": "The world can’t agree on AI safety. So why does the EU keep trying? - The Parliament Magazine",
@@ -70,64 +101,52 @@
       "region": "eu"
     },
     {
-      "title": "The UK government is safety testing AI toys - POLITICO.eu",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPbzZUcU1kdGJ6dDZONF9vb3RoSGJlWUJQV183MDNpbm5HWk5sNzhiM0tmc1FtZHVKdUhDUGRSVDhCUE1RSkNnQzRWRWs3cjBITC15Y2dtTE9yRWk4Z05aY094WTZKTGNpOVlfYWdWLUdqbEl1Rzd2Qk1COWlOX2ZXVDU1MXNUR2t0MVJSODhPWS1XU0FD?oc=5",
-      "source": "gnews-eu",
-      "region": "eu"
-    },
-    {
-      "title": "Nvidia CEO Jensen Huang's Return Creates Ripples in AI Landscape - India News Network",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPVmlKVm9fSHprczl2SXBqc2ZEb1NhdzFsa3JNUWEzWTY3WENyZ01vYjJ1LVdSS1Z6cnJqLUo3eTdvUzJWZ3NfR2VMbjRmLUxad3BOLWU3R3pSYVB2clVCUnh2R2w5c0xnNFBNVFRFNVRpTE44emY5VjRrZFNRb1BGbVdjWG9fS0JxWjllcDlRT3JtdElxVlg5RU9hYzJqMzh2YXRHTzFiQQ?oc=5",
-      "source": "gnews-asia",
-      "region": "asia"
-    },
-    {
-      "title": "Macroscope | Jensen Huang’s return adds more uncertainty to Asia’s AI trade - South China Morning Post",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOV3BKZlliczdjMHR5WDZZYndFS0Z5d1B2cWs0dTNlc2lHa0lRMWRnVTJNbjRreEJjZWVNejV4UURlejhJNWM1ZFptX3k2ZTBFVmtCQzY0RTBURDdpTlpCdndJZGd5bnc0ZV81bmtYTFlmOGdkNUNhQ215T0E5VlhsbmUtdER0OVpKSmdjTFR5RWVFRjlFc055ZVlQR0g4OHMtRXhZNWt2dDlZYnhGS3RvaTJYaGhJQdIBtgFBVV95cUxPUk1DYnlqWjhBQnhsN3BUeTlNYWtud1hJbm5MNWszNzZIVVM2cG1FV3AzQjl3Z1ZVUy1yd1BpbEE2SGFyYjVheEhPRFRyd3dtWEJWQ1kyVzEwb0JWd2xaS1dIbk91eXI0S1l1akYzb2dNV2VDWnNiaFRWWkZnRm1PamlUc3dBdkcxYkZyRkNXQWlRSVFqeDR2dk5Bd2lhRHRpeTBQZTU3OHM4M2JJcmZCeWVKdGt1Zw?oc=5",
-      "source": "gnews-asia",
-      "region": "asia"
-    },
-    {
-      "title": "India's IT lobby chief warns grads could struggle to find jobs due to AI - Nikkei Asia",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPNlZ1bUFyRWItOXhub29yNU8xZXpWUkJmSlhWTTZpWFZGWGhKdkxZRkFYdWlRbmxWRWYyczdTOWJ6SmxlNnJtMThXR191R0VjWVFKT3g0RmRjQW9Ia2FpTUZLTGhONkp4WUJfMXk5XzBMZllVa1Y3MHBjRFJ0dkFZazdaNGlZZWJFc0xDS3NITG45ZEdsaWxXX3A0bnVqTGRtQnUwcUVCakRNLTBwd3djSDNKUGktbkdoWUFQS2xn?oc=5",
-      "source": "gnews-asia",
-      "region": "asia"
-    },
-    {
       "title": "Wired World: How Artificial Intelligence is Reshaping South Asia - Asia Society",
       "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPbXVFNkMtdERoY0E4bElCTEo2TzNIYW9sblBWRFU5THlkTkpuYVBzV1pQZl9LaXRKWlRkQ2M5bTlqb3BTRThQYmhMYzdMQ0pwLVVISHZocWZZY3BBZG9ycXFPcVlpMHZWbDNSYmhKY01FcG96NmRHSFRsbm5NR2VmWmFIeFdzX0gwSGJYa0s1Tzl6ZWZ2NmdEZDJwYkhaUQ?oc=5",
       "source": "gnews-asia",
       "region": "asia"
     },
     {
-      "title": "توسيع الذكاء الاصطناعي في أعمال «أبوظبي للاستثمار» - البيان",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9DWkgxampMVG5sLTFHR0RHNEVmZm1Rb0RiUXJfZ2k1RVRfNHBjZkZOX2ZYMGlrTGVROGd1dkoza0NCMVQ1cndURzdvSU4tZXl2?oc=5",
+      "title": "UNESCO Launches Outlook Study on Artificial Intelligence and Gender in South Asia - UNESCO",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOc01qemItNjlyRWp6ZWJKVjlvY2RtZUZOU3o0Ny1vaEs0S0RxM1AxdWE0SmdYY2Rnc2MwanpEaHNBbXY1OGo4azVlamxlaDBqUTBEQUpKekNpeXNUNGF1ZENuc29FdVd6Y1NtRTFjZ0pwZTk4Y2pqcEQtNFNqYXduRHpzZ3pDdXZKUk81NFF0cFgySHpWYUtYSzBqR052LVdXVTR1RzRzXzV5LWlaa1NR?oc=5",
+      "source": "gnews-asia",
+      "region": "asia"
+    },
+    {
+      "title": "Can AI make dysfunctional governments more effective? - The Economist",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQZ2JqR0tPei14UnpJUVZwUTIwcFpZNnVValhWa2hsa2xBLXhRTTc4UUd3dFYwNjkxOEVDXzNXMUFiWHhTdXg0T3VLajNUd1RKczhxU1FmN2dXN1RxaU5YMHNYc1l3aHM0V1JIbnc5QjVCR2luQXU1RnkxTnY1YzQ0aWlneHlPUGR4WFpLeUYzSFdfQ2drTC1nYUpB?oc=5",
+      "source": "gnews-asia",
+      "region": "asia"
+    },
+    {
+      "title": "The Indian workers filming their work to train AI - BBC",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBYNk95ZEY2aXFiY2RkcU5lM2h0R3RaVDdNS3dkZ1BQdkNWcnJUb2RyYWlZWXgteE0tVDVZVGpyTFB4YTNmYWNzckV3ZTU2UWUzXzlaWnRwSE92V2s?oc=5",
+      "source": "gnews-asia",
+      "region": "asia"
+    },
+    {
+      "title": "الذكاء الاصطناعي يعيد تشكيل خدمات التكنولوجيا المالية وإدارة الاستثمارات - الإمارات اليوم",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBwUVp3OGZEUV9rNklyMV9HdEN0aWRlbDVqcVhiMGlBMzVJRjB1T3k1eWg4UGo1TjlpUHJuOHc2WnQ3c1kwajgxVTFndmlZaVVhNmx5ZUNTLXdQbFFUVFhKN1JwSWlqYkhVV0ZwYjNaRXFJTE0?oc=5",
       "source": "gnews-me",
       "region": "me"
     },
     {
-      "title": "كيف حل الذكاء الاصطناعي لغزًا عمره 200 عام في 22 دقيقة - الإمارات اليوم",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5GMVZJVnNLXzJrY1hOMGpfNmVCSXVlM01EbUE3ZHJlYXkwVXJrNzZUUVV1UzYtcW8zS09vWC1DWllPVkhjQ3MwZVdxV0s0Y2ZpcXotT3ExaDBDU0VPc1B0M0FMUmhZdndXUHkzRDdZNXJrX01QQzRtYjk0UnI?oc=5",
+      "title": "المؤشر نيكاي عند ذروة 3 أسابيع بفضل أسهم الذكاء الاصطناعي - البيان",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1UZ1k0UHJyUVJyc3c5ek9ta2pCU0hMb1pRWHcwNGRUVWJqQTN1aFhkRmtkYWFNMHliQ19lWktzRkJhdnZBT0c0V3R2d0Rkajc2alRRWTR5a1NTNEF6REJROHpyakZ0b2NoeVVKMDZn?oc=5",
       "source": "gnews-me",
       "region": "me"
     },
     {
-      "title": "أسهم الذكاء الاصطناعي تقود \"نيكي\" إلى مكاسب أسبوعية 2.7% - موقع 24",
-      "url": "https://news.google.com/rss/articles/CBMiPEFVX3lxTE96dDZaakl0dkI5NU1EeHduYmNkQUgwLUpfV0pjRkdmWGxsT3hGX0NLeFhkc1hXaTBTRHcwNw?oc=5",
+      "title": "من هرمز إلى الذكاء الاصطناعي.. 5 تحولات طبعت اقتصاد العالم في 2026 - موقع 24",
+      "url": "https://news.google.com/rss/articles/CBMi3gNBVV95cUxQbjEtQUt3c185dUVCWlJ4a2lZY3UzNUFFZjAwRXB3N2E2TXZnTmNqdTVJS3g4NmFGUXlmZVNTOHlDTWM3MTNZOE14TlNSMnZIMUhyQV9IWmt4V1F2Q0c3QzRRcWpXeVVkMGstd2d1TDVlVXgxT2psMkM1VnZXNEdRbnRxb3Y0NkU4SDh4SUhqMEtLQ3NzZWlkcnFKXzJVelNFaXlMY1ZCTWU0ejZFdzd6UkkySDJ5NWlJMUhUZEYzNHZOYlNvWEltLU41LUxmU05BQVZXSkRiM1cwZDVYdlU3V0JmMEd6RXZFTXhWM3FESk1PUi1NdER2anpZcHk1SjJCU0U3NkV3eWNZdEsxRWhCenVFQUdHU3RQb1A3SnVDbWNvOXk1akFsU1NVYXRXTXdIT0NHS2FmQVBhSFI5ZEo3aUV5RmVaN1dHaFgyZmMwbmN4ZTFZeEZzSDJOeFk2TzYwODdGUnZ3aDJhQVNvWXQ5bHpLYmtlUGRPa05XTXFRUHdfQlRNZWF4bzc0Z3ZDQlU4SU1wc3FERDA4WUczTkxCSHp4UVZ6dTFWNFlIX2ZHLUI0Q3dWU2dvU2RwV1dCdjJuUXQtenlQa1ZyNkpEVUhFRnpQdnhqaEdUZllYdGdR?oc=5",
       "source": "gnews-me",
       "region": "me"
     },
     {
-      "title": "«التربية»: منهج الذكاء الاصطناعي إلزامي حتى الصف الـ10 - صحيفة الخليج",
-      "url": "https://news.google.com/rss/articles/CBMitARBVV95cUxNbFowVEtncXVmOWg3UG9rWkJ3SE9NUDFVM3ltb20xQzhhT1MtaUdtMTBaazNNb3FaUjdnWFU5V0g0d1JabzdnYTdGcmRTdnZzNVZnQlhXbGVBVTJNN3dkajVqdzJVYjZHTGQzeFk3V0pKSVJ6Z2xoR2Q0amZlczlWZ2J0WEhycGFBa00wOUlqZklvdlRnZVJ5OXBaTzVxS2wwbmdtSDNycFNTNjF4d1piTXprUWZjaVFKcHRCMVhBb3ZfOUs3UmpmeUY5ZnV0UXg2dXJjclAxbndKanZpSXNVNWd5cXpUUV9RTUcxWmZ6Rm8zN2VMSi16dWtwcVFoV1o2LWtNaWlNN0xtdjF3S21MMC1HSHRfLVVPNlRBS1dCSnRKejlQRnRWN0FyckJEMHgtVy1tY25tTEg2aFp3LUtqa2RoaWJmclB1MlJGRkQ1S1FxWS1zSXZXMG1hSzFMRkt2akFBcldCUGpFWlFhS012Qk9ZM19zc0hldWZwTHZRLTk5X1BYbU5McDFMTGVUdU1JYmxOelMwR1JkVG5pbEd4Yk1YM2dfVlZHQXUwbWVTV1FEQjBySGdvWmJYRHZnZ0xhRmg2N2h6aHp2RFprYWpsZFdjanhRaEI3eHVmbEk3SFNrZm5xUnA1TWtubmRzbDdtUEczUXc2dHNJcGlnbUtZdXBrbGx6UXRhYUxDaUtTdmdEWnRJSVBvSnl1cDVCdmtna1duSDg0aHpBRGduelNWbE1relI?oc=5",
+      "title": "استشراف المستقبل لعصر الذكاء الاصطناعي - صحيفة الخليج",
+      "url": "https://news.google.com/rss/articles/CBMi_gNBVV95cUxNS1dBbTRNcjQzdkRSTHRDTkxmWFhrU0RwMHptLXRwNG1tcUQ1dWNfcVNzRlJfcG1mZDBUT0UySGE0bllmbmdGQWZoaXdDMW94N2tIcjRKM0xrQUVaNzU2T3p1WUNCUlJfX3pweFdCSEVKaVFScnJmblUyMWxnNHZyR3NMZ0pReTRFWW1HUmlYSjdXOWo5dGRScWh4RHVuRHQyQWhFTThIRXVrMHUwSzRqbWlXQUxQTmdYa3NvdlV1TTZEdFhwMjE4cWpMaVY2M1E5N3cyREVwd2VybXlsVXRmbW5FeTFueWs3U0pFWUpCbW9jbmQ2V3oyVUZDWkh1THpHc0luUDJLS21nZ25mcHhkS05mWmxySng1ZkM2SVREbk5JN2tkV3cwLU1CSEpoTEdJbE16TWlCWm9DLWlfaXcyYmg2ZS0yM284WWlMZWdYSlBpV1lRX2Z1R0xSOEdqTUZFeVpVZUktWF93ZjhCR2dGeEJpSnVJa25VVXlfUHJ6N3h6bGlmcE5veHFJcnVySWg1Ynp4c3luTU1yZGw3dDZjLU13S1cydWdLSzVMMG5ZWlVkNTlqYXJiaWNpOTd2SFNWMC1qdzlaYVFDZDFlR0Y0YTJyUlk5WF9uSWc5ZThvcENHZjN3WGFLNDJ2OUp4bkZYS3J0Qlh3UU5HTnRKN1E?oc=5",
       "source": "gnews-me",
       "region": "me"
-    },
-    {
-      "title": "Building the capabilities behind Africa’s digital transformation - iAfrica.com",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQY3o2RUR3bVd2OFlPTXFpOWFFTkRaeDBDc0pvbmFxRHYzVTJnREJRei1ZdXptTnRRaU5tUXgtRkdWU1oyTEZ2bEZ4Um9ZX1FIdFNLNVRrVXF6WDBOcG5ILXJaaDcyRktZV0xfT0FDUjlyT2FmaWkxOWU2RWx4cnJ1bDhjNmNwWGk0QUIzcw?oc=5",
-      "source": "gnews-af",
-      "region": "africa"
     },
     {
       "title": "President explores deeper AI, technology partnerships with Silicon Valley giants - South African Government News Agency",
@@ -136,134 +155,140 @@
       "region": "africa"
     },
     {
-      "title": "Africa urged to turn home-grown AI technology into engine for economic growth - The EastAfrican",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPQ0UzV1ZBU2FTQ0g1Z2REVlVPSF80d3Z1ZVR4NmJVbm9YWFlZLWRobExBY01TTEFIS2x0YjJRWE9KdWRGc09xRzhiWTliR2lvbmRxMnEwNjk0QTB2dG1MVS0yQWNYQmh3QVVzaS1TNG5zVGFPSlZPdmJMbTRDLWlIaTU2Rm95X2RrTGY3QTZaN1l1STFQMVFDT1B6enV1T2NRSTJLRDBUN2tBbnhLZ3R2VWRhTTMxRVF6VDVPNFpNUU1WZUVyVVVjZVUtNVBTdk5M?oc=5",
+      "title": "Building the capabilities behind Africa’s digital transformation - iAfrica.com",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQY3o2RUR3bVd2OFlPTXFpOWFFTkRaeDBDc0pvbmFxRHYzVTJnREJRei1ZdXptTnRRaU5tUXgtRkdWU1oyTEZ2bEZ4Um9ZX1FIdFNLNVRrVXF6WDBOcG5ILXJaaDcyRktZV0xfT0FDUjlyT2FmaWkxOWU2RWx4cnJ1bDhjNmNwWGk0QUIzcw?oc=5",
       "source": "gnews-af",
       "region": "africa"
     },
     {
-      "title": "2026 Africa Tech Festival puts spotlight on continent's digital economy - Bizcommunity",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOdGVVVkFfb3NhaDNPVGtReExmc2ZlZmZQTXBXRTFWQ2pNdWIwQ2FlcFNiQVdRel9hNVZrX0w2b2hOV0l3TVBwaDdnWnVqVmZXcm1yTXpMbDJZV2Vvb3RmUWpSaDFjOXRaM3oyT1pKRjAyRVBXZ1BTa2ZOTXF2d093dUZUanRGajhIaGZXa1ZVRDU4MFVyVG1RUlJCZGstODZuS1l6bVlkQmtBeGVRMG41Uk1CMGg?oc=5",
+      "title": "mLab CEO joins presidential AI, technology mission to Silicon Valley - ITWeb",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNY0NYeDZpVUd6WXdpNDFHRHd3VGlPbHFJVlF6QVNYeEpXQ012OVBBYVNMRmZxdktQWXNSY1NrTURtbl9uZl9RVE1XZFl5SGhaSXRGLUdpM1I1MThTZnlKUy1pZm1OdXplNVBPU3hZMllKSzVnZWJKY0I2VGJ0d0lzdHh1dmJoaTRSeGI0Z2o3Z00xZlVvMDV5aUkwYkJIYlNhZUdNcGRLOUxNdHpLWFRNa0dJMHZicW8?oc=5",
       "source": "gnews-af",
       "region": "africa"
     },
     {
-      "title": "Despreparado para a IA - Estadão",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE12R3o2Nk0xVUJ2bUF6OTFQbWVVcDR3VmhYZ3hJNFhBaXhoRndBaGFvQ1Q1OXI5cGlNbXZBNlNYbUtTTUgyTjUxbkpyZ0tPb3dmZHZZLVVkYndaamh0a25VYVNwQUdNSHZzaVE?oc=5",
+      "title": "Advancing Africa’s AI and Digital Economy - Boston Consulting Group",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQdktqSDVYb0ZxNlplZkRmODdwR1F1SmFsZWl4Y1QtZFB3VFhLaWViQnN6dEpFNk5JN21RQ2I3UVF2VVNFcXpCd1BYdDBlZEtMQkVEUEU5RGJtRVcwRUEzR2pITkVBMk9FVVk2RW5mTmVEYmJ4dmtmSktKX1loQjhzMmFzck4zaXNycjhDcUJDTXpFc3QzRFNRMGxfNE0?oc=5",
+      "source": "gnews-af",
+      "region": "africa"
+    },
+    {
+      "title": "A inteligência artificial pode crescer sem pressionar energia e recursos? | Brasil em Transição - Estadão",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPYWZMX0MyYjNkZEZPT3dsMnhfam52T3J2akxvQmg3LXhaczBrdzV5bm9zNmNUUUNYWHkta1o2QjdkMm03ZWR6S3NZb3RmZF80XzBiNkFzTXJBZFRTUE4xdlhoSXl0Zl95czF0TXVaVlZ5NFhkYU04MnZFbFNVeklVdlRERHpBbWtVa3VqbjJiN21TVTAtdThIUm03WVBBWGtNajEzNGhUdjNYTlUzazRoSVJhVWFCbTFuS0x4eDNpSnZKMW5kaWpjN1Q1V0U?oc=5",
       "source": "gnews-latam",
       "region": "us"
     },
     {
-      "title": "Inteligência Artificial está por toda a parte, mas o ROI ainda não aconteceu - ConvergenciaDigital",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTF9zeGxwaWw4cDZFdVVTOHlpeGpBYXg1NEtmUDlVdWRhYkZxd1A0ZmZrTGFfbklmWUQzZGNxdFZKNjZFSVA4RllHM0xSVVVhcXh5aDJzSGtsbTZQRGR6eGVLaW9sdHVVbXdhdWhYNnA5SS15cXhERkFIcDlJdG1EVi1VVGZmN25VVXR4bHlYeHFvdWRac09qYnBOaTBQRnRQRXg2bEp2cjFaMmMtSFVsS0djUVJnQXZReDVR?oc=5",
+      "title": "O plano do Ceará para colocar o Brasil na corrida da inteligência artificial - Exame",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPU2tmQkZkWWJrZE84UUc5TmFtbTdLZTEtSzZFaml6NUFFSmt3bXlBcFh1U3Vtc0xmM1VGdmpwcHkyTEdkVkpZVlh5VEFtVUdUMXFEdFR5eE1SWkJJdXRLVi1laXRYbVQ2U2cwQVFTVTM2R0JiY19TNUItb1BjanY5Q1k0WFR4WGJrVU9aaw?oc=5",
       "source": "gnews-latam",
       "region": "us"
     },
     {
-      "title": "25ª CNAB: Painel 2 - Especialistas debatem os desafios da regulação da inteligência artificial no Brasil - OAB",
-      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPQWhSRlBpcjBvZEM5N3I2VWNhdEVWTU41TFQ1WUJPMlA0ZEdWeXlMMU9uU0lISmIyRmdiUFRDY01WR0VibXhYV1RLZWVFM0t5alh3SW9pOENaOG8zdlA2NDNSMjAtY1RCMnlrMjRRdnUxc1JWZEtxQ3ZyTFphQllMdmVDVDR1S0xSU2ZtQzdYaDY4NTFLeEVaR3pMbjVHUlFwOTBnZWJWQXhVaFlfRDk5eXFSZ29IVTFCWDBkdHlHUEhlT3ZNQ0J2OXMwR3JobG1PaHN3?oc=5",
+      "title": "Brasil assina pacto global por inteligência artificial sustentável - Jornal de Brasília",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNR29FMUxJQnJjQjNKYVNEbFpDdHlBMEtrQ3VXSnl6N0ZfRVJMLU1CSlZzUmZqTS1fQ1V6U1AxWDB4QVdzOXRtTVJ0bFZfMkt0empGQ2xRdlZaVHEya2Z5NFB2bjlnaGRyamJUN2xzOWh2QUw4T2FhMHk3TnZsUXIxamNmdkhtYnVpRWlQdUozWkQ4ZGx4a0FXeUY3dFRBZXhXTzdSX2x4VXd2RWpMWDQtdEZ6RVNiR0xlVFlPVGxUUDVoYkdfWUhqZHhB?oc=5",
       "source": "gnews-latam",
       "region": "us"
     },
     {
-      "title": "Capacitação em inteligência artificial e ecossistema móvel ganha escala com trilhas formativas gratuitas do Mackenzie - ",
-      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPUGlIa2JYTkhObnlPc1RkQ0JsY1BubWJPcEI3ZmNURjRRLTJkTnExVWQ1aWNxN2Z5UlNldWZyQk5uZHZwa0dWWGgzNnlGa0ljblNGZE5ralVTNGxWVzBZTHA5NzlJRDFYUENma1JjNUJObVNobkpoYlc1VTVnUUp0bTZITi1WX2FVV25SeFh1VHc2TnVTb3haMmpJdUM3elZ1cmlGOVFoMXBjb3NndXdVd1VxSEFTeUN2LTllNzhYRG5KTUJVTlNMUWtJSkhJQ0ZpS2NZTFdrMFlrRVlxQnh6S2V3?oc=5",
+      "title": "Google leva anúncios de Shopping para respostas de IA da busca no Brasil - E-Commerce Brasil",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPSDE1eTk1aS1HV1ppWFlYQmdoY1d5R19yV3A1OFhWNU1HZWJDN19oSVd2clJWS0ZtYXBjUlRuZ0FyM0l3dVNjY01JLWx2WDVSZEpXVVV6Yjg0N0JhQTRDUDlqNFluVzJpc3A4eTg0OHg0aUxGVW40VnVESDA2aDE4MHZkM1pQUjA?oc=5",
       "source": "gnews-latam",
       "region": "us"
     },
     {
-      "title": "「AIは漫画を描けるようになりますか？」→「島耕作」を生んだ弘兼憲史の結論が深すぎた… | ニュースな本 - ダイヤモンド・オンライン",
-      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE0tdW1hSVVxUnMzR3I5TmFVRXRkeTd3d2lMbGpoaHFBVjJYam44S2V0SFBXTFBfRzN3UEtvdVJNUXJnaVhXZUNwemFkeFo?oc=5",
+      "title": "オックスフォード大が選んだ「今年の言葉」は「スロパガンダ」、AI生成の政治的誤情報 - CNN",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9UdFlNWUJtQmZWZVJNRU1Ra0FqSkh3NTVQNVUxeVk4NGlRTVh1eFNiRXc1RmdaQUdTcnB4ay1xbVNMOExwX1VrenNEcWdoTDRkaTZ6Uw?oc=5",
       "source": "gnews-jp",
       "region": "asia"
     },
     {
-      "title": "AI法改正案の概要判明 罰則新設 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBORTRjbTgtOGE0ejRfcGNUZjlGWU10Z2xNNGh0d0VjVkd2TWZPSG1fYmJ4UjBKcl9PeHBaelFHU0lhLTRlMEZleVhjbU9odUJI?oc=5",
+      "title": "参天製薬がCopilot導入1年で4000のAIエージェントを生んだ「現場主導」の仕組み：製造ITニュース（1/2 ページ） - MONOist",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBGSW8xUDFLa2FIN1lxSmREdGJLcUtxMU9tUERKV3ZkcU9fb2FieGJjaVNzcmhYVUFQN2tXRDktcDBLQlNlVm55by1UZ2RRYXR2WWI3M3JXMl9WVkV3TFd1X2ZYeDNJZUoteFBZb2hZUQ?oc=5",
       "source": "gnews-jp",
       "region": "asia"
     },
     {
-      "title": "ＡＩ生成の架空発言掲載 - 福井新聞社",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9hbmxXZUdWcG9yZ3NnalJDRmJsTzhoNVVKZE9GX2xrbFpaSnh3ZE5KdEtzMUVERktxUmJ3OFhscXFWcGptck9pUWZiQ01hTEpUT2NoSjBrRWFoNUJBdnc?oc=5",
+      "title": "製造業社会インフラＡＩ協会 AI活用へ協会設立 神戸製鋼など51者参画（日刊産業新聞） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFA4akM1WEc4UHhoSkRBN1FVdmg4X2JHcExZM0dzamJPWG43S1VUblFkRUY2WTFWNEpyNGlWWm4xeUJYTzN2bW5pUERBWWdUSHM2Qm5PVFgyMW1OZDh1c2RIbWVNczlRVktEYjM1RW1pdzdCRTdtVnZLNVlydWotSnc?oc=5",
       "source": "gnews-jp",
       "region": "asia"
     },
     {
-      "title": "『知能爆発 ＡＩの次に来るＡＧＩとは何か、そして人類に何が起きるのか』ｂｉｏｓｈｏｋ／有路翔太著（講談社） - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9WX0g1SHZEWWNDenBqWVpSWEJZcWxPa1lXOW5oeWJGMzdQWUhSdDBVdm1JYll0MlRYQWZ6SnhVVWw0WURUdUtmbG1zVDhBRENZcnRWTjJvSDVsYVIzZERHa29NMEVLZTM3NGduN3dDZ2steUNQa1E?oc=5",
+      "title": "鳥取のアクシスITが仙台に拠点 地方企業のAI実装支援し収益向上 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5GNHZDUGl3LU1oWFNTUUptQ1oyN1gwRkRKUldjQ1NaQlFOX183NHpOaE83WFVoc3RzMExvYTUyRS1GZDZramdZanlXdjBDakRyc1l6bWE1VVAyRG90MzFQT3JTWjFqNktjc1JBMA?oc=5",
       "source": "gnews-jp",
       "region": "asia"
     },
     {
-      "title": "US too focused on Middle East and not pushing Russia hard enough, Zelensky tells BBC",
-      "url": "https://www.bbc.co.uk/news/articles/c820q9wgrpyyo?at_medium=RSS&at_campaign=rss",
+      "title": "Republicans say Jensen Huang was evasive in hearing and had 'wilful blindness' in Chinese spy scandal",
+      "url": "https://www.bbc.co.uk/news/articles/ckjrej1x8zdno?at_medium=RSS&at_campaign=rss",
       "source": "bbc",
       "region": "eu"
     },
     {
-      "title": "Major Thanksgiving storm brings flooding, flight delays across US",
-      "url": "https://www.bbc.co.uk/news/articles/ckm2mz3prq77o?at_medium=RSS&at_campaign=rss",
+      "title": "Asbestos in the air: Russian strikes spark fears of hidden health crisis in Ukraine",
+      "url": "https://www.bbc.co.uk/news/articles/cmedqgwegjzqo?at_medium=RSS&at_campaign=rss",
       "source": "bbc",
       "region": "eu"
     },
     {
-      "title": "Watch: Roofs torn off and streets under water as severe weather hits US",
-      "url": "https://www.bbc.co.uk/news/videos/cq808d704m22o?at_medium=RSS&at_campaign=rss",
+      "title": "China tested a new space-based weapon, Pentagon says",
+      "url": "https://www.bbc.co.uk/news/articles/cqzjr0mk9g1do?at_medium=RSS&at_campaign=rss",
       "source": "bbc",
       "region": "eu"
     },
     {
-      "title": "New Zealand's ruling coalition falls short of parliamentary majority by one seat",
-      "url": "https://www.bbc.co.uk/news/articles/c670278qk879o?at_medium=RSS&at_campaign=rss",
+      "title": "North Korea and China pledged closer ties in Kim's first state visit",
+      "url": "https://www.bbc.co.uk/news/articles/c6j9myvpx1xvo?at_medium=RSS&at_campaign=rss",
       "source": "bbc",
       "region": "eu"
     },
     {
-      "title": "French, Bulgarian presidents slam Marseille violence, five fans in hospital",
-      "url": "https://www.aljazeera.com/sports/2026/11/27/french-bulgarian-presidents-slam-marseille-violence-five-fans-in-hospital?traffic_source=rss",
+      "title": "US lawmakers hit out at Jensen Huang over alleged spy links",
+      "url": "https://www.aljazeera.com/news/2026/12/2/us-lawmakers-hit-out-at-jensen-huang-over-alleged-spy-links?traffic_source=rss",
       "source": "aje",
       "region": "me"
     },
     {
-      "title": "‘You can’t stop it’: Indians embrace Pakistani dramas, defying bans",
-      "url": "https://www.aljazeera.com/news/2026/11/27/you-cant-stop-it-indians-embrace-pakistani-dramas-defying-bans?traffic_source=rss",
+      "title": "Gaza storm live: Enclave facing worsening humanitarian situation",
+      "url": "https://www.aljazeera.com/news/liveblog/2026/12/2/gaza-storm-live-enclave-facing-worsening-humanitarian-situation?traffic_source=rss",
       "source": "aje",
       "region": "me"
     },
     {
-      "title": "India’s Pant plays for New Zealand side under false name ‘Stan Stan’",
-      "url": "https://www.aljazeera.com/sports/2026/11/27/indias-pant-plays-for-new-zealand-side-under-false-name-stan-stan?traffic_source=rss",
+      "title": "Thailand court acquits Thaksin Shinawatra of royal defamation charge",
+      "url": "https://www.aljazeera.com/news/2026/12/2/thailand-court-acquits-thaksin-shinawatra-of-royal-defamation-charge?traffic_source=rss",
       "source": "aje",
       "region": "me"
     },
     {
-      "title": "Spain’s 2026 election explained in maps and charts",
-      "url": "https://www.aljazeera.com/news/2026/11/27/spains-2026-election-explained-in-maps-and-charts?traffic_source=rss",
+      "title": "From the ruins of Bara and al-Obeid, Sudan’s shifting front lines",
+      "url": "https://www.aljazeera.com/news/2026/12/2/from-the-ruins-of-bara-sudans-shifting-front?traffic_source=rss",
       "source": "aje",
       "region": "me"
     },
     {
-      "title": "Israel's Eisenkot agrees to coalition deal with left-wing Democrats",
-      "url": "https://www.france24.com/en/middle-east/20261127-israel-s-eisenkot-agrees-to-coalition-deal-with-left-wing-democrats",
+      "title": "Massive Ukraine drone attack kills at least three people in Russia, authorities say",
+      "url": "https://www.france24.com/en/europe/20261202-massive-ukraine-drone-attack-kills-at-least-three-people-in-russia-authorities-say",
       "source": "f24",
       "region": "eu"
     },
     {
-      "title": "Lyon held and Marseille pushed in mixed Europa League night for French clubs",
-      "url": "https://www.france24.com/en/tv-shows/sports/20261127-lyon-held-and-marseille-pushed-in-mixed-europa-league-night-for-french-clubs",
+      "title": "Pioneering French cardiac surgeon Alain Carpentier dies at 93",
+      "url": "https://www.france24.com/en/france/20261202-pioneering-french-cardiac-surgeon-alain-carpentier-dies-at-93",
       "source": "f24",
       "region": "eu"
     },
     {
-      "title": "Black Friday hype stems from a desire 'to be part of a collective event', expert says",
-      "url": "https://www.france24.com/en/video/20261126-black-friday-hype-stems-from-a-desire-to-be-part-of-a-collective-event-expert-says",
+      "title": "Live: Saudi Arabia strikes cities across Yemen, Houthi media reports",
+      "url": "https://www.france24.com/en/middle-east/20261202-live-saudi-arabia-strikes-cities-across-yemen-houthi-media-reports",
       "source": "f24",
       "region": "eu"
     },
     {
-      "title": "RN’s antisemitic past ‘coming back to haunt them’: Will Le Pen ‘distance herself’ from Bardella?",
-      "url": "https://www.france24.com/en/rn-s-antisemitic-past-coming-back-to-haunt-them-will-le-pen-distance-herself-from-bardella",
+      "title": "Football: Olise, Upamecano, Pavard... French players shine around Europe",
+      "url": "https://www.france24.com/en/tv-shows/sports/20261202-football-olise-upamecano-pavard-french-players-shine-around-europe",
       "source": "f24",
       "region": "eu"
     },
@@ -292,70 +317,46 @@
       "region": "asia"
     },
     {
-      "title": "'Delimitation BJP's biggest political mistake': Akhilesh; how numbers stack-up in Parl",
-      "url": "https://timesofindia.indiatimes.com/india/bjps-biggest-political-mistake-akhilesh-slams-delimitation-bill-ahead-of-parliaments-special-session/articleshow/136209808.cms",
+      "title": "'Still part of INDIA bloc': Supriya Sule after ugly delimitation showdown with Congress",
+      "url": "https://timesofindia.indiatimes.com/india/still-part-of-india-bloc-supriya-sule-after-ugly-showdown-with-congress-on-delimitation-in-lok-sabha/articleshow/136361792.cms",
       "source": "toi",
       "region": "asia"
     },
     {
-      "title": "DMK 'ready' to back BJP's Delimitation Bill if TN's representation remains unchanged",
-      "url": "https://timesofindia.indiatimes.com/city/chennai/dmk-ready-to-support-bjps-delimitation-bill-if-tamil-nadus-representation-remains-unchanged/articleshow/136212236.cms",
+      "title": "For the 'love of Indian cricket', Gavaskar holds back to avoid further 'turmoil'",
+      "url": "https://timesofindia.indiatimes.com/sports/cricket/news/i-love-indian-cricket-sunil-gavaskar-holds-back-for-now-to-avoid-further-turmoil-after-gautam-gambhirs-veiled-nri-jibe/articleshow/136363989.cms",
       "source": "toi",
       "region": "asia"
     },
     {
-      "title": "'Don't waste court's time': SC declines urgent hearing on plea against Ranbir's Ramayana",
-      "url": "https://timesofindia.indiatimes.com/india/dont-waste-courts-time-sc-declines-urgent-hearing-on-plea-against-ranbirs-ramayana/articleshow/136211733.cms",
+      "title": "Man kills wife over smoking addiction, jumps to death near Mumbai",
+      "url": "https://timesofindia.indiatimes.com/city/thane/man-strangulates-pregnant-wife-for-her-smoking-habit-jumps-to-death-from-28th-floor-near-mumbai/articleshow/136354332.cms",
       "source": "toi",
       "region": "asia"
     },
     {
-      "title": "PM Modi to chair key Cabinet meet at 1 pm; delimitation-women's quota Bill on agenda",
-      "url": "https://timesofindia.indiatimes.com/india/pm-modi-to-hold-key-cabinet-meet-at-1-pm-tweaks-to-delimitation-linked-womens-quota-bill-on-agenda/articleshow/136209372.cms",
+      "title": "AI startup accuses ex-CEO of using $1.2 million stock proceeds to buy $2.7 million home",
+      "url": "https://timesofindia.indiatimes.com/technology/tech-news/ai-startup-accuses-former-ceo-of-using-1-2-million-in-company-stock-proceeds-to-fund-a-2-7-million-waterfront-home/articleshow/136329755.cms",
       "source": "toi",
       "region": "asia"
-    },
-    {
-      "title": "MXO Office-wide Innovative Solutions Opening",
-      "url": "https://sam.gov/opp/c374e165a8df4e8ba832984fe8cc4d20/view",
-      "source": "darpa",
-      "region": "us"
-    },
-    {
-      "title": "Protein Palace",
-      "url": "https://sam.gov/opp/6aacad41dde746d89b153fe765ef3ab1/view",
-      "source": "darpa",
-      "region": "us"
-    },
-    {
-      "title": "DARPA Research Solutions Opening",
-      "url": "https://sam.gov/opp/138bc7e3ca8943819357a27b61d15afc/view",
-      "source": "darpa",
-      "region": "us"
-    },
-    {
-      "title": "DARPA Lift Challenge 2",
-      "url": "https://sam.gov/opp/83b9f9f9891f40229c3a879983bf9d2d/view",
-      "source": "darpa",
-      "region": "us"
     }
   ],
   "markets": {
     "SPY": {
-      "price": 716.7,
-      "chg": -0.29
+      "price": 739.05,
+      "chg": 0.84
     },
     "QQQ": {
-      "price": 633.93,
-      "chg": -0.65
+      "price": 670.01,
+      "chg": 1.8
     },
     "NVDA": {
-      "price": 149.3,
-      "chg": -3.91
+      "price": 156.67,
+      "chg": 2.7
     },
     "BTC": {
-      "price": 61631.26,
-      "chg": 1.88
+      "price": 60186.95,
+      "chg": 0.93
     }
   }
 }
