@@ -39,7 +39,7 @@ def main():
         theorems.extend(namespace + "." + name for name in re.findall(r"^theorem (\w+)", text, re.MULTILINE))
     if not theorems:
         raise RuntimeError("No theorems discovered")
-    run(["lake", "build"])
+    run(["lake", "build"], timeout=1200)
     scratch = ROOT / ".lake" / "contract-audit"
     scratch.mkdir(parents=True, exist_ok=True)
     axiom_file = scratch / "Axioms.lean"

@@ -47,13 +47,13 @@ jobs:
           lint: 'false'
           use-mathlib-cache: 'false'
           use-github-cache: 'false'
+      # Fetch prebuilt Mathlib for exactly the modules the contracts import. A module missing
+      # from this list is compiled from source on 2 threads, which outruns the build timeout.
       - name: Fetch only required mathematical libraries
-        run: >-
-          lake exe cache get Mathlib.Data.Real.Sqrt
-          Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Linarith
-          Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Data.List.Basic
-          Mathlib.Data.Nat.Basic
-          Mathlib.Logic.Equiv.List Mathlib.Analysis.SpecialFunctions.Pow.Real
+        run: |
+          modules=$(grep -h '^import Mathlib' SCBE.lean SCBE/*.lean | awk '{print $2}' | sort -u)
+          echo "$modules"
+          lake exe cache get $modules
       - name: Check vocabulary source binding
         run: python export_vocabulary.py --check
       - name: Build, audit axioms, and reject false fixtures
