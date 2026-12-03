@@ -206,9 +206,10 @@ class HyperpathFinder:
         """
         Bidirectional A* ("Dual-Time") pathfinding.
 
-        Searches from both start and goal simultaneously.
-        Typically 2-5x faster in hyperbolic space due to
-        exponential distance imbalance near boundary.
+        Searches from both start and goal simultaneously and returns the same optimum as a_star.
+        Measured 2026-12-03 on random 55%-occupied 24^3 voxel balls: it expands about 1.7x MORE
+        nodes than a_star (median), so prefer a_star when speed matters. The earlier "2-5x
+        faster" came from a stop rule that ended the search before the optimum was proven.
 
         Args:
             start_coord: Start point in Poincare ball
@@ -306,10 +307,13 @@ class HyperpathFinder:
 
             # Early termination check
             if meeting_node is not None:
-                # Verify we can't do better
+                # Every path not yet found passes through both open sets, so it costs at least
+                # the smaller f in either one. Stop once either frontier's smallest f reaches the
+                # best meeting cost. (Summing the two minima stopped early and returned paths up
+                # to 17% longer than the A* optimum on random voxel balls.)
                 min_front = front_frontier[0][0] if front_frontier else float("inf")
                 min_back = back_frontier[0][0] if back_frontier else float("inf")
-                if min_front + min_back >= best_cost:
+                if max(min_front, min_back) >= best_cost:
                     break
 
         if meeting_node is None:
