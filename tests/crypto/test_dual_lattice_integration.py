@@ -171,6 +171,36 @@ class TestLayers2to4Projection:
         projected, _ = project_to_poincare_with_realm(real_vec)
         assert np.linalg.norm(projected) < 1.0
 
+    def test_project_huge_vector_stays_in_ball(self):
+        """float64 tanh is exactly 1.0 past |v| ~ 19; the output must still be inside the ball."""
+        projected, _ = project_to_poincare_with_realm(np.array([100.0, 200.0, 300.0, 0.5, 0.0, 1.0]))
+        assert np.linalg.norm(projected) < 1.0
+
+    def test_project_is_monotone_in_norm(self):
+        """A longer input never lands closer to the center. The old clamp put 0.99 outside 2.0."""
+        direction = np.array([1.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        norms = [0.5, 0.99, 0.9999, 1.0, 2.0, 10.0, 1000.0]
+        radii = [np.linalg.norm(project_to_poincare_with_realm(n * direction)[0]) for n in norms]
+        assert all(a <= b for a, b in zip(radii, radii[1:]))
+        assert radii[1] < radii[4]
+
+    def test_project_hyperbolic_radius_is_twice_the_norm(self):
+        """Hyperbolic radius ln((1+r)/(1-r)) equals 2|v| (Lean: tanhProject_radius)."""
+        real_vec = np.array([0.3, -0.2, 0.1, 0.4, 0.0, 0.5])
+        projected, _ = project_to_poincare_with_realm(real_vec)
+        r = np.linalg.norm(projected)
+        assert np.log((1 + r) / (1 - r)) == pytest.approx(2 * np.linalg.norm(real_vec), rel=1e-9)
+
+    def test_project_intent_sign_does_not_move_radius(self):
+        """Light and shadow inputs of equal length sit at the same radius; the realm is a label."""
+        light = np.array([0.1, 0.1, 0.1, 0.5, 0.0, 1.0])
+        shadow = light.copy()
+        shadow[3] = -0.5
+        p_light, realm_light = project_to_poincare_with_realm(light)
+        p_shadow, realm_shadow = project_to_poincare_with_realm(shadow)
+        assert (realm_light, realm_shadow) == (RealmType.LIGHT, RealmType.SHADOW)
+        assert np.linalg.norm(p_light) == pytest.approx(np.linalg.norm(p_shadow), rel=1e-12)
+
     def test_layers_2_4_full_process(self):
         """Full processing through layers 2-4."""
         context = GeoContext(

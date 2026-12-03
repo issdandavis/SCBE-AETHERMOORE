@@ -219,22 +219,35 @@ def realify_with_sign(context: GeoContext) -> np.ndarray:
     return real_vec
 
 
+# Largest Euclidean radius the projection returns. float64 tanh reaches 1.0 near |v| = 19, which is
+# the boundary itself; the cap keeps every output inside the ball and keeps the order non-decreasing.
+_MAX_BALL_RADIUS = 1.0 - 1e-9
+
+
 def project_to_poincare_with_realm(
     real_vec: np.ndarray,
 ) -> Tuple[np.ndarray, RealmType]:
     """
     Layer 4: Project realified vector to Poincare ball with realm assignment.
 
-    Negatives push toward boundary (exponential d_H).
+    The vector keeps its direction and lands at Euclidean radius tanh(|v|), which is hyperbolic
+    radius exactly 2|v| (formal/lean/SCBE/Geodesic.lean: tanhProject_radius), so a longer input
+    always lands farther out (tanhProject_strictMono). The realm is a label read from the sign of
+    intent_strength (index 3). The sign moves nothing: negation is an isometry (negation_keeps_radius).
+
+    Earlier versions kept |v| < 1 unchanged and rescaled |v| >= 1 to norm 0.95. That capped every
+    large input at hyperbolic radius ln 39 = 3.66 and put a norm-0.9999 input (radius 9.90) farther
+    out than a norm-1000 input.
+
     Returns both projected vector and realm classification.
     """
-    # Normalize to ball interior
-    norm = np.linalg.norm(real_vec)
+    norm = float(np.linalg.norm(real_vec))
 
-    if norm >= 1.0:
-        projected = real_vec / (norm + 1e-6) * 0.95
+    if norm == 0.0:
+        projected = np.zeros(len(real_vec))
     else:
-        projected = real_vec
+        radius = min(float(np.tanh(norm)), _MAX_BALL_RADIUS)
+        projected = np.asarray(real_vec, dtype=float) * (radius / norm)
 
     # Determine realm from intent_strength (index 3)
     intent = real_vec[3] if len(real_vec) > 3 else 0.0

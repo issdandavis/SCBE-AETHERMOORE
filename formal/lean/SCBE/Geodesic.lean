@@ -12,10 +12,11 @@ Statements behind the "Dual Lattice Cross-Stitch" design note and `src/crypto`:
   The code's direction `(-u ⊕ v)/‖-u ⊕ v‖` is `e` (`geodesic_direction`).
 * Sign: negation is an isometry of the ball, so a negative intent does not move a point toward the
   boundary. `project_to_poincare_with_realm` labels the realm by sign, but the radius is unchanged.
-* Projection: `src/crypto/dual_lattice_integration.py` rescales every vector of norm `≥ 1` to norm
-  `0.95/(‖v‖ + ε)·‖v‖ ≤ 0.95`. That caps its hyperbolic radius at `ln 39 ≈ 3.664`, the note's "light realm
-  boundary", while a vector of norm `0.99` keeps radius `ln 199 ≈ 5.29`. The map is not monotone.
-  `tanhProject v = tanh ‖v‖ • (v/‖v‖)` gives radius `2‖v‖` exactly and is strictly monotone.
+* Projection: `src/crypto/dual_lattice_integration.py` used to rescale every vector of norm `≥ 1` to
+  norm `0.95/(‖v‖ + ε)·‖v‖ ≤ 0.95`. That caps its hyperbolic radius at `ln 39 ≈ 3.664`, the note's "light
+  realm boundary", while a vector of norm `0.99` keeps radius `ln 199 ≈ 5.29`. The map is not monotone
+  (`clampProject_*`). `tanhProject v = tanh ‖v‖ • (v/‖v‖)` gives radius `2‖v‖` exactly and is strictly
+  monotone; since 2026-12-03 the code uses it, with the float64 radius capped at `1 − 10⁻⁹`.
 
 Distances are stated as `ballArgument = cosh (distance)`, which fixes the distance because `cosh` is
 injective on `[0, ∞)`.
@@ -137,7 +138,8 @@ theorem clampProject_not_monotone {ε : ℝ} (hε : 0 ≤ ε) {e : E} (he : ‖e
   norm_num at hcap ⊢
   linarith
 
-/-- The monotone alternative: send `v` to `tanh ‖v‖` along its own direction. -/
+/-- The monotone projection: send `v` to `tanh ‖v‖` along its own direction. This is what
+`project_to_poincare_with_realm` computes since 2026-12-03. -/
 noncomputable def tanhProject (v : E) : E := Real.tanh ‖v‖ • (‖v‖⁻¹ • v)
 
 /-- **`tanhProject` puts `v` at hyperbolic radius exactly `2 ‖v‖`.** -/

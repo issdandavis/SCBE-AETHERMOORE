@@ -360,7 +360,9 @@ def phase_deviation(phase1: Optional[float], phase2: Optional[float]) -> float:
     if phase1 is None or phase2 is None:
         return 1.0  # Maximum deviation for unknown phase
 
-    diff = abs(phase1 - phase2)
+    # Reduce mod 2π first: np.angle phases in (-π, π] against tongue phases up to 5π/3 can differ by
+    # more than 2π, and the single reflection below would then return a negative deviation.
+    diff = abs(phase1 - phase2) % (2 * np.pi)
     # Wrap to [0, π]
     if diff > np.pi:
         diff = 2 * np.pi - diff

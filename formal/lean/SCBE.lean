@@ -11,3 +11,4 @@ import SCBE.Breathing
 import SCBE.PhiLadder
 import SCBE.Geodesic
 import SCBE.Langues
+import SCBE.CoreTheorems

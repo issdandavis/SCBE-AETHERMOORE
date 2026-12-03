@@ -131,7 +131,8 @@ def phase_deviation(phase1: Optional[float], phase2: Optional[float]) -> float:
     if phase1 is None or phase2 is None:
         return 1.0
 
-    diff = abs(phase1 - phase2)
+    # Reduce mod 2π first, or phases more than 2π apart give a negative deviation.
+    diff = abs(phase1 - phase2) % (2 * math.pi)
     if diff > math.pi:
         diff = 2 * math.pi - diff
 
