@@ -2,7 +2,7 @@
 
 Asserts the asymmetric properties HMAC cannot give: verification with the PUBLIC key
 only, a forged signature rejected, a tampered payload rejected, and a wrong key rejected.
-Requires a real PQC backend (liboqs); skips otherwise.
+Public-key round trips require the standardized native or pure-Python provider.
 """
 
 from __future__ import annotations
@@ -16,8 +16,7 @@ try:
 except ImportError:
     pytest.skip("google.protobuf not installed", allow_module_level=True)
 
-pytest.importorskip("oqs", reason="real ML-DSA-65 requires liboqs (oqs)")
-
+from src.crypto import pqc_liboqs as pqc
 from src.crypto.pqc_liboqs import MLDSA65, MLDSAKeyPair
 from src.governance.decision_envelope_v1 import (
     AUTO_ALLOW,
@@ -52,6 +51,8 @@ def _mk_env():
 
 
 def _keypair():
+    if not pqc.is_mldsa65_available():
+        pytest.skip("ML-DSA-65 provider unavailable")
     dsa = MLDSA65()
     return MLDSAKeyPair(public_key=dsa.public_key, secret_key=dsa.secret_key)
 
@@ -88,3 +89,26 @@ def test_mldsa_envelope_rejects_wrong_public_key():
     signed = sign_envelope_mldsa(_mk_env(), kp)
     ok, reason = verify_envelope_mldsa(signed, lambda i, k: other.public_key, now_ms=NOW_MS)
     assert not ok
+
+
+@pytest.mark.parametrize("signature_provider", [(3, "HMAC-SHA512 simulation"), (1, "Dilithium3")])
+def test_requires_standardized_signature_provider(monkeypatch, signature_provider):
+    monkeypatch.setenv("SCBE_ALLOW_INSECURE_PQC", "1")
+    monkeypatch.setattr(pqc, "_sig_provider", lambda: signature_provider)
+    env = _mk_env()
+    with pytest.raises(RuntimeError, match="requires a real ML-DSA-65 provider"):
+        sign_envelope_mldsa(env, MLDSAKeyPair(public_key=b"", secret_key=b""))
+    valid, reason = verify_envelope_mldsa(env, lambda i, k: b"", now_ms=NOW_MS)
+    assert not valid
+    assert "requires a real ML-DSA-65 provider" in reason
+
+
+def test_pure_signature_provider_works_without_kem(monkeypatch):
+    pure = pytest.importorskip("dilithium_py.ml_dsa").ML_DSA_65
+    monkeypatch.setattr(pqc, "LIBOQS_AVAILABLE", False)
+    monkeypatch.setattr(pqc, "PURE_PQC_AVAILABLE", False)
+    monkeypatch.setattr(pqc, "_KyberPure", None)
+    monkeypatch.setattr(pqc, "_DilithiumPure", pure)
+    kp = _keypair()
+    signed = sign_envelope_mldsa(_mk_env(), kp)
+    assert verify_envelope_mldsa(signed, lambda i, k: kp.public_key, now_ms=NOW_MS) == (True, "ok")

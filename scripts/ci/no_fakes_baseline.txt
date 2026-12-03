@@ -41,7 +41,10 @@ src/crypto/dual_lattice.py::use_liboqs::9739a414211b  # src/crypto/dual_lattice.
 src/crypto/pqc.ts::in_prod_use::0679f7d2ea8a  # src/crypto/pqc.ts:861 [in_prod_use] // Generate classical key pair (placeholder - in production use ECDH)
 src/crypto/pqc.ts::in_prod_use::e8a66135f718  # src/crypto/pqc.ts:652 [in_prod_use] * In production, this would use liboqs or @noble/post-quantum.
 src/crypto/pqc.ts::use_liboqs::e8a66135f718  # src/crypto/pqc.ts:652 [use_liboqs] * In production, this would use liboqs or @noble/post-quantum.
-src/crypto/pqc_liboqs.py::fake_marker::39e57232ec34  # src/crypto/pqc_liboqs.py:589 [fake_marker] print("DEVELOPMENT MODE: Using stub implementation")
+src/crypto/pqc_liboqs.py::fake_marker::035076eb9b1b  # ML-DSA/pk domain in the opt-in test simulator; default construction requires a real provider.
+src/crypto/pqc_liboqs.py::fake_marker::33f412a8454f  # ML-KEM/sk domain in the opt-in test simulator; default construction requires a real provider.
+src/crypto/pqc_liboqs.py::fake_marker::557a5244a82c  # ML-DSA/sk domain in the opt-in test simulator; default construction requires a real provider.
+src/crypto/pqc_liboqs.py::fake_marker::b255373b2c2f  # ML-KEM/pk domain in the opt-in test simulator; default construction requires a real provider.
 src/crypto/quantum-safe.ts::fake_marker::3c7925d51d9c  # src/crypto/quantum-safe.ts:273 [fake_marker] * Generic stub KEM — generates deterministic test keys/ciphertext.
 src/crypto/quantum-safe.ts::fake_marker::6cc48bd1424e  # src/crypto/quantum-safe.ts:376 [fake_marker] `${this.descriptor.name}: stub verify() is disabled for safety. ` +
 src/crypto/quantum-safe.ts::fake_marker::9ff3b7b92653  # src/crypto/quantum-safe.ts:243 [fake_marker] // STUB KEM IMPLEMENTATION (dev/test, expandable)

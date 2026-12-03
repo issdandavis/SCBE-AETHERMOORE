@@ -3,15 +3,15 @@
  * ==============================================
  *
  * Post-quantum hybrid encryption with Sacred Tongue encoding.
- * Matches Python implementation in src/crypto/rwp_v3.py
+ * Related Python implementation: src/crypto/rwp_v3.py
  *
  * Security Stack:
  * 1. Argon2id KDF (RFC 9106) for password → key derivation
  * 2. ChaCha20-Poly1305 AEAD (Node.js native - 12-byte nonce)
  * 3. Sacred Tongue encoding for semantic binding
  *
- * Note: Uses ChaCha20-Poly1305 (12-byte nonce) instead of XChaCha20
- * for Node.js compatibility without external dependencies.
+ * Python emits a 24-byte envelope nonce and derives a 12-byte AEAD nonce.
+ * This implementation uses a 12-byte envelope nonce directly.
  *
  * @module spiralverse/rwp_v3
  * @version 3.0.0

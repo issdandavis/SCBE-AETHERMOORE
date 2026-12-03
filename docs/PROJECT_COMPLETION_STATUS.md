@@ -61,7 +61,11 @@ SCBE-AETHERMOORE v3.0.0 is **production-ready** with exceptional quality across 
 #### Sacred Tongue Integration ✅
 - 6 sacred tongues with 256 tokens each
 - Spectral fingerprinting (unique harmonic frequencies)
-- RWP v3.0 protocol (Argon2id + ML-KEM + XChaCha20-Poly1305)
+- Python RWP v3 uses Argon2id, optional ML-KEM-768 key exchange, and ChaCha20-Poly1305.
+  New envelopes use the `chacha20-poly1305-rwp-nonce-v1` profile. For a 24-byte wire nonce,
+  the AEAD nonce is the first 12 bytes of SHA-256 over `b"RWPv3-ChaCha20Poly1305 nonce\x00"`
+  followed by the wire nonce. Legacy 12-byte nonces are used directly. The Python reader
+  also accepts the earlier `alpha` marker and versionless envelopes.
 
 #### Symphonic Cipher ✅
 - Complex number arithmetic

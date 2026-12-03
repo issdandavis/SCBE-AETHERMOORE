@@ -9,6 +9,7 @@ Target: 95%+ coverage
 import pytest
 import json
 import secrets
+from unittest.mock import Mock
 
 # Import with fallback for missing dependencies
 try:
@@ -196,7 +197,7 @@ class TestRWPv3Protocol:
             protocol.decrypt(b"password", envelope)
 
     def test_nonce_is_24_bytes(self):
-        """XChaCha20 nonce should be 24 bytes."""
+        """Python RWP emits a 24-byte wire nonce."""
         protocol = RWPv3Protocol(enable_pqc=False)
         envelope = protocol.encrypt(b"password", b"message")
 
@@ -212,22 +213,65 @@ class TestRWPv3Protocol:
         salt = SACRED_TONGUE_TOKENIZER.decode_section("salt", envelope.salt)
         assert len(salt) == 16
 
-    def test_derive_key_fallback_is_not_fast_hashing(self, monkeypatch):
-        """Argon2 fallback should remain a real KDF, not a fast digest."""
-        protocol = object.__new__(RWPv3Protocol)
+    @pytest.mark.parametrize(
+        ("disable_scrypt", "expected_hex"),
+        [
+            (False, "3fb2ced15c9ea23345f8fccf4b4545e2d62bd0ae71c54cec93aa91b18666a9dd"),
+            (True, "61535339ab372ad8fd071a34a3b4e06c35aa5523fa88ed58a4d52b4034068e00"),
+        ],
+        ids=["scrypt-N16384-r8-p1", "pbkdf2-sha256-600000"],
+    )
+    def test_password_fallback_known_answers(self, monkeypatch, disable_scrypt, expected_hex):
+        """OpenSSL KDF vectors pin both the algorithm and its cost parameters."""
+        protocol = RWPv3Protocol()
+        monkeypatch.setattr("src.crypto.rwp_v3.hash_secret_raw", Mock(side_effect=RuntimeError("unavailable")))
+        if disable_scrypt:
+            monkeypatch.setattr("hashlib.scrypt", Mock(side_effect=ValueError("unavailable")))
+        assert protocol._derive_key(b"test-password", b"0123456789abcdef") == bytes.fromhex(expected_hex)
 
-        monkeypatch.setattr(
-            "src.crypto.rwp_v3.hash_secret_raw",
-            lambda **_: (_ for _ in ()).throw(RuntimeError("boom")),
-        )
+    @pytest.mark.parametrize(
+        ("enabled", "signature", "verify_key"),
+        [(True, None, b"test key"), (True, [], b"test key"), (False, ["unused"], b"test key"), (True, ["unused"], b"")],
+    )
+    def test_required_signature_stops_decryption(self, monkeypatch, enabled, signature, verify_key):
+        protocol = RWPv3Protocol()
+        envelope = protocol.encrypt(b"password", b"sample")
+        envelope.ml_dsa_sig = signature
+        monkeypatch.setattr(protocol, "enable_pqc", enabled)
+        derive_key = Mock(side_effect=AssertionError("must reject before deriving the decryption key"))
+        monkeypatch.setattr(protocol, "_derive_key", derive_key)
+        with pytest.raises(ValueError, match="ML-DSA-65 verification requires"):
+            protocol.decrypt(b"password", envelope, ml_dsa_public_key=verify_key)
+        derive_key.assert_not_called()
 
-        password = b"test-password"
-        salt = b"0123456789abcdef"
-        fallback_key = protocol._derive_key(password, salt)
+    def test_aead_wire_profile_known_answer(self, monkeypatch):
+        """Vector generated with libsodium crypto_aead_chacha20poly1305_ietf_encrypt."""
+        protocol = RWPv3Protocol()
+        monkeypatch.setattr(protocol, "_derive_key", lambda password, salt: bytes(range(32)))
+        monkeypatch.setattr("src.crypto.rwp_v3.secrets.token_bytes", lambda count: bytes(range(count)))
+        envelope = protocol.encrypt(b"fixture", b"RWP interop", b"profile")
+        ct = protocol.tokenizer.decode_section("ct", envelope.ct)
+        tag = protocol.tokenizer.decode_section("tag", envelope.tag)
+        assert (ct + tag).hex() == "337d42fdf782b9c48edfac750f6b0eef2eca15fffcdc5957485960"
+        wire = envelope.to_dict()
+        assert wire["version"] == ["rwp", "v3", "chacha20-poly1305-rwp-nonce-v1"]
+        wire["version"] = ["rwp", "v3", "alpha"]
+        assert protocol.decrypt(b"fixture", RWPEnvelope.from_dict(wire)) == b"RWP interop"
 
-        assert len(fallback_key) == ARGON2_PARAMS["hash_len"]
-        assert fallback_key == protocol._derive_key(password, salt)
-        assert fallback_key != (password + salt)[: ARGON2_PARAMS["hash_len"]]
+        # Older 12-byte envelopes store the IETF nonce directly. This ciphertext
+        # and tag are an independent libsodium vector for the same key and input.
+        wire.pop("version")
+        raw = bytes.fromhex("dbac58204079d125c5ec4f330423f3aa0e3b8db2092e57021533be")
+        wire["nonce"] = protocol.tokenizer.encode_section("nonce", bytes(range(12)))
+        wire["ct"] = protocol.tokenizer.encode_section("ct", raw[:-16])
+        wire["tag"] = protocol.tokenizer.encode_section("tag", raw[-16:])
+        assert protocol.decrypt(b"fixture", RWPEnvelope.from_dict(wire)) == b"RWP interop"
+
+    def test_unknown_aead_profile_is_rejected(self):
+        wire = RWPEnvelope(aad=[], salt=[], nonce=[], ct=[], tag=[]).to_dict()
+        wire["version"] = ["rwp", "v3", "unknown-profile"]
+        with pytest.raises(ValueError, match="AEAD profile"):
+            RWPEnvelope.from_dict(wire)
 
 
 class TestConvenienceAPI:
@@ -307,14 +351,10 @@ class TestRWPGovernanceStatus:
         assert "kem_algorithm" in status
         assert "sig_algorithm" in status
 
-    def test_rwp_governance_status_matches_local_oqs_availability(self):
-        """Local OQS availability should match the reported QR status."""
-        status = get_rwp_pqc_governance_status()
-        if OQS_AVAILABLE:
-            assert status["tier"] in {1, 2}
-            assert status["quantum_resistant"] is True
-        else:
-            assert status["quantum_resistant"] is False or status["tier"] in {2, 3}
+    def test_rwp_governance_status_matches_selected_providers(self):
+        from src.crypto.pqc_liboqs import get_pqc_governance_status
+
+        assert get_rwp_pqc_governance_status() == get_pqc_governance_status()
 
 
 @pytest.mark.skipif(not OQS_AVAILABLE, reason="liboqs not installed")
@@ -403,4 +443,4 @@ class TestEnvelopeSerialization:
         """Envelope dict should have version marker."""
         envelope = RWPEnvelope(aad=[], salt=[], nonce=[], ct=[], tag=[])
         d = envelope.to_dict()
-        assert d["version"] == ["rwp", "v3", "alpha"]
+        assert d["version"] == ["rwp", "v3", "chacha20-poly1305-rwp-nonce-v1"]

@@ -64,11 +64,20 @@ class _SignerImpl:
 # --- Tier 1+2: ML-DSA-65 (PQC) -------------------------------------------------
 
 
+def _verify_mldsa65(message: bytes, signature: bytes, public_key: bytes) -> bool:
+    try:
+        from src.crypto.pqc_liboqs import MLDSA65, is_mldsa65_available
+
+        return is_mldsa65_available() and MLDSA65.verify_with_public_key(public_key, message, signature)
+    except (ImportError, RuntimeError, OSError, AttributeError, TypeError, ValueError):
+        return False
+
+
 def _try_mldsa65(sk: Optional[bytes], pk: Optional[bytes]) -> Optional[_SignerImpl]:
     try:
-        from src.crypto.pqc_liboqs import MLDSA65, MLDSAKeyPair, LIBOQS_AVAILABLE, PURE_PQC_AVAILABLE
+        from src.crypto.pqc_liboqs import MLDSA65, MLDSAKeyPair, is_mldsa65_available
 
-        if not (LIBOQS_AVAILABLE or PURE_PQC_AVAILABLE):
+        if not is_mldsa65_available():
             return None
     except (ImportError, RuntimeError, OSError):
         return None
@@ -94,13 +103,7 @@ def _try_mldsa65(sk: Optional[bytes], pk: Optional[bytes]) -> Optional[_SignerIm
         def verify(self, message: bytes, signature: bytes) -> bool:
             return bool(impl.verify(message, signature))
 
-        @staticmethod
-        def verify_with_pubkey(message: bytes, signature: bytes, public_key: bytes) -> bool:
-            from src.crypto.pqc_liboqs import MLDSA65 as _M
-
-            verifier = _M()
-            verifier._public_key = public_key
-            return bool(verifier.verify(message, signature))
+        verify_with_pubkey = staticmethod(_verify_mldsa65)
 
     return _MLDSA65Signer()
 
@@ -315,16 +318,7 @@ class EventSigner:
             return False
 
         if algorithm == ALG_MLDSA65:
-            try:
-                from src.crypto.pqc_liboqs import MLDSA65, LIBOQS_AVAILABLE, PURE_PQC_AVAILABLE
-
-                if not (LIBOQS_AVAILABLE or PURE_PQC_AVAILABLE):
-                    return False
-                v = MLDSA65()
-                v._public_key = pk
-                return bool(v.verify(message, sig))
-            except (ImportError, RuntimeError, OSError, AttributeError):
-                return False
+            return _verify_mldsa65(message, sig, pk)
 
         if algorithm == ALG_ED25519:
             try:

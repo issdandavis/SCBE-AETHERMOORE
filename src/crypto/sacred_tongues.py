@@ -17,7 +17,7 @@ Section tongues (canonical mapping):
 - auth tag → Draumric (dr) - structure stands
 - redaction → Umbroth (um) - veil
 
-Integration: RWP v3.0 protocol with Argon2id → ML-KEM-768 → XChaCha20-Poly1305
+Integration: RWP v3.0 protocol with Argon2id → ML-KEM-768 → ChaCha20-Poly1305
 """
 
 from dataclasses import dataclass

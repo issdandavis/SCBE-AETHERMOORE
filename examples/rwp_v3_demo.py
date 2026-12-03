@@ -120,7 +120,7 @@ def demo_pqc_hybrid():
 
     print(f"\n📤 Alice encrypts classified message:")
     print(f"   Message length: {len(message)} characters")
-    print(f"   Using: Argon2id + ML-KEM-768 + XChaCha20-Poly1305")
+    print(f"   Using: Argon2id + ML-KEM-768 + ChaCha20-Poly1305")
 
     envelope = protocol.encrypt(
         password=password,
@@ -283,7 +283,7 @@ def main():
         print_section("🎉 All Demos Complete!")
         print("""
 Summary:
-✅ Demo 1: Basic RWP v3.0 encryption (Argon2id + XChaCha20-Poly1305)
+✅ Demo 1: Basic RWP v3.0 encryption (Argon2id + ChaCha20-Poly1305)
 ✅ Demo 2: Hybrid PQC encryption (ML-KEM-768 + ML-DSA-65)
 ✅ Demo 3: Spectral validation (harmonic fingerprints)
 ✅ Demo 4: Authentication failure (wrong password rejected)

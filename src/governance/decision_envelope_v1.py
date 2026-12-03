@@ -736,7 +736,10 @@ def sign_envelope_mldsa(envelope: Any, keypair: Any, *, set_mmr_hook: bool = Tru
     authority non-repudiation. ``keypair`` is an ``MLDSAKeyPair`` (public_key,
     secret_key) from ``src/crypto/pqc_liboqs``; the secret never leaves the signer.
     """
-    from src.crypto.pqc_liboqs import MLDSA65, MLDSAKeyPair  # lazy: keep module importable without liboqs
+    from src.crypto.pqc_liboqs import MLDSA65, MLDSAKeyPair, is_mldsa65_available
+
+    if not is_mldsa65_available():
+        raise RuntimeError("Decision envelope signing requires a real ML-DSA-65 provider")
 
     kp = keypair if isinstance(keypair, MLDSAKeyPair) else MLDSAKeyPair(*keypair)
     env = _copy_envelope(envelope)
@@ -766,7 +769,10 @@ def verify_envelope_mldsa(
     None). The secret key is never needed to verify, so a forged signature or a tampered
     payload (which changes ``signed_payload_hash``) is rejected.
     """
-    from src.crypto.pqc_liboqs import MLDSA65
+    from src.crypto.pqc_liboqs import MLDSA65, is_mldsa65_available
+
+    if not is_mldsa65_available():
+        return False, "Decision envelope verification requires a real ML-DSA-65 provider"
 
     errors = validate_envelope_schema(envelope)
     if errors:

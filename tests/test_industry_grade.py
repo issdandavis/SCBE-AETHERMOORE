@@ -28,6 +28,7 @@ Test Categories:
 
 import sys
 import os
+import re
 import time
 import threading
 from typing import Tuple, List, Dict, Any
@@ -355,7 +356,6 @@ class MilitarySecureChannel:
         self.message_counter = 0
         self.key_usage_count = 0
         self.max_key_usage = 2**20  # Key rotation threshold
-        self._last_aad = None  # Store AAD for decrypt
 
     def _check_key_rotation(self):
         """Check if key rotation is needed (NIST requirement)."""
@@ -388,13 +388,17 @@ class MilitarySecureChannel:
         self.message_counter += 1
         ts = int(time.time() * 1000)
         aad = self._create_military_aad(message_type, priority, self.message_counter, ts)
-        self._last_aad = aad  # Store for decrypt
         return self.ss.seal(data, aad=aad)
 
     def decrypt_classified(self, sealed: str, message_type: str, priority: int = 1) -> bytes:
         """Decrypt classified data with verification."""
-        # Use the stored AAD from encryption
-        return self.ss.unseal(sealed, aad=self._last_aad)
+        # Only the per-envelope sequence and timestamp come from the header.
+        header = parse_ss1_blob(sealed).get("aad", "")
+        suffix = re.search(r";seq=([0-9]+);timestamp=([0-9]+)\Z", header)
+        if suffix is None:
+            raise ValueError("Invalid classified envelope context")
+        expected_aad = self._create_military_aad(message_type, priority, int(suffix[1]), int(suffix[2]))
+        return self.ss.unseal(sealed, aad=expected_aad)
 
 
 # =============================================================================
@@ -950,18 +954,15 @@ class TestMilitaryGradeSecurity:
 
         messages = []
         sealed_messages = []
-        aads = []
 
         for i in range(100):
             msg = f"FLASH TRAFFIC {i}: Immediate action required".encode()
             messages.append(msg)
             sealed = channel.encrypt_classified(msg, "FLASH", priority=5)
             sealed_messages.append(sealed)
-            aads.append(channel._last_aad)
 
-        # Verify all messages using stored AADs
-        for i, (sealed, aad) in enumerate(zip(sealed_messages, aads)):
-            decrypted = channel.ss.unseal(sealed, aad=aad)
+        for i, sealed in enumerate(sealed_messages):
+            decrypted = channel.decrypt_classified(sealed, "FLASH", priority=5)
             assert decrypted == messages[i]
 
     def test_138_compartment_separation(self):
@@ -980,13 +981,11 @@ class TestMilitaryGradeSecurity:
         channel = MilitarySecureChannel(SecurityLevel.SECRET)
 
         sealed = channel.encrypt_classified(b"ops data", "OPERATIONS")
-        correct_aad = channel._last_aad
-
-        # Wrong message type in AAD should fail
-        wrong_aad = correct_aad.replace("msg_type=OPERATIONS", "msg_type=INTELLIGENCE")
-
-        with pytest.raises(ValueError):
-            channel.ss.unseal(sealed, aad=wrong_aad)
+        assert channel.decrypt_classified(sealed, "OPERATIONS") == b"ops data"
+        with pytest.raises(ValueError, match="AAD mismatch"):
+            channel.decrypt_classified(sealed, "INTELLIGENCE")
+        with pytest.raises(ValueError, match="AAD mismatch"):
+            channel.decrypt_classified(sealed, "OPERATIONS", priority=2)
 
     def test_140_zero_knowledge_verification(self):
         """Verification should not leak plaintext on failure."""
@@ -994,15 +993,14 @@ class TestMilitaryGradeSecurity:
 
         sealed = channel.encrypt_classified(b"TOP SECRET DATA", "TEST")
 
-        # Tamper with ciphertext
-        tampered = sealed.replace("SS1|", "SS1|TAMPERED")
-
-        try:
+        parsed = parse_ss1_blob(sealed)
+        altered_tag = bytes([parsed["tag"][0] ^ 1]) + parsed["tag"][1:]
+        tampered = format_ss1_blob(
+            parsed["kid"], parsed["aad"], parsed["salt"], parsed["nonce"], parsed["ct"], altered_tag
+        )
+        with pytest.raises(ValueError) as error:
             channel.decrypt_classified(tampered, "TEST")
-            assert False, "Should have raised"
-        except Exception as e:
-            # Error message should not contain plaintext
-            assert "TOP SECRET DATA" not in str(e)
+        assert "TOP SECRET DATA" not in str(error.value)
 
 
 # =============================================================================
@@ -1370,14 +1368,13 @@ class TestQuantumResistantCrypto:
     def test_160_kyber_wrong_secret_key(self):
         """Wrong secret key should produce different shared secret."""
         sk1, pk1 = kyber_keygen()
-        sk2, pk2 = kyber_keygen()
+        sk2, _ = kyber_keygen()
 
-        ct, ss_enc = kyber_encaps(pk1)
-        ss_dec = kyber_decaps(sk2, ct)  # Wrong key
-
-        # Should produce different (or fail gracefully)
-        # In fallback mode, this tests the interface
-        assert isinstance(ss_dec, bytes)
+        ct, shared_secret = kyber_encaps(pk1)
+        assert kyber_decaps(sk1, ct) == shared_secret
+        wrong_secret = kyber_decaps(sk2, ct)
+        assert isinstance(wrong_secret, bytes) and len(wrong_secret) == 32
+        assert wrong_secret != shared_secret
 
     def test_161_dilithium_signature_consistency(self):
         """Dilithium signatures should be consistent."""
@@ -1415,11 +1412,12 @@ class TestQuantumResistantCrypto:
     def test_164_dilithium_wrong_public_key(self):
         """Wrong public key should fail verification."""
         sk1, pk1 = dilithium_keygen()
-        sk2, pk2 = dilithium_keygen()
+        _, pk2 = dilithium_keygen()
 
         sig = dilithium_sign(sk1, b"test")
 
-        assert not dilithium_verify(pk2, b"test", sig)
+        assert dilithium_verify(pk1, b"test", sig) is True
+        assert dilithium_verify(pk2, b"test", sig) is False
 
     def test_165_pqc_status_reporting(self):
         """PQC status should report algorithm details."""
@@ -1582,20 +1580,16 @@ class TestChaosEngineeringFaultInjection:
 
         parsed = parse_ss1_blob(sealed)
 
-        # Try empty salt
-        try:
-            empty_salt = format_ss1_blob(
-                kid=parsed["kid"],
-                aad=parsed["aad"],
-                salt=b"",
-                nonce=parsed["nonce"],
-                ciphertext=parsed["ct"],
-                tag=parsed["tag"],
-            )
+        empty_salt = format_ss1_blob(
+            kid=parsed["kid"],
+            aad=parsed["aad"],
+            salt=b"",
+            nonce=parsed["nonce"],
+            ciphertext=parsed["ct"],
+            tag=parsed["tag"],
+        )
+        with pytest.raises(ValueError):
             ss.unseal(empty_salt, aad="test")
-            assert False, "Should have raised"
-        except (ValueError, Exception):
-            pass  # Expected
 
     def test_176_concurrent_stress(self):
         """Concurrent operations under stress should maintain integrity."""
@@ -1696,11 +1690,8 @@ class TestChaosEngineeringFaultInjection:
         ]
 
         for blob in malformed_blobs:
-            try:
+            with pytest.raises(ValueError):
                 ss.unseal(blob, aad="test")
-                # Some malformed blobs might parse but fail later
-            except Exception:
-                pass  # Expected
 
     def test_180_unicode_stress(self):
         """Unicode edge cases should be handled correctly."""
@@ -1839,21 +1830,39 @@ class TestPerformanceScalability:
     def test_187_memory_efficiency(self):
         """Memory usage should be bounded."""
         import gc
+        import tracemalloc
 
         ss = SpiralSealSS1(master_secret=b"0" * 32)
+        payload = b"memory test" * 8
+        tracing_already_enabled = tracemalloc.is_tracing()
+        if not tracing_already_enabled:
+            tracemalloc.start()
 
-        # Force garbage collection
-        gc.collect()
+        def live_seal_bytes():
+            gc.collect()
+            snapshot = tracemalloc.take_snapshot().filter_traces((tracemalloc.Filter(True, "*/spiral_seal/*"),))
+            return sum(trace.size for trace in snapshot.traces)
 
-        # Perform many operations
-        for _ in range(1000):
-            sealed = ss.seal(b"memory test", aad="test")
-            ss.unseal(sealed, aad="test")
+        def run_batch(retain):
+            retained = []
+            before = live_seal_bytes()
+            for _ in range(64):
+                blob = ss.seal(payload, aad="memory")
+                assert ss.unseal(blob, aad="memory") == payload
+                if retain:
+                    retained.append(blob)
+            del blob
+            return live_seal_bytes() - before
 
-        gc.collect()
-
-        # Should complete without memory issues
-        assert True
+        try:
+            ss.unseal(ss.seal(payload, aad="memory"), aad="memory")  # Warm up lazy providers.
+            # Allow 256 retained bytes per round trip, well below the size of an encoded envelope.
+            budget = 64 * 256
+            assert run_batch(retain=False) < budget
+            assert run_batch(retain=True) > budget
+        finally:
+            if not tracing_already_enabled:
+                tracemalloc.stop()
 
     def test_188_pqc_keygen_performance(self):
         """PQC key generation should be < 100ms."""
@@ -1948,17 +1957,17 @@ class TestComplianceAudit:
         # Master secret is 32 bytes = 256 bits
         assert len(ss._master_secret) == 32
 
-    def test_195_nist_approved_algorithms(self):
-        """Only NIST-approved algorithms should be used."""
+    def test_195_ss1_declared_algorithm_selection(self):
+        """The compatibility API must identify a supported key exchange and signature pair."""
         status = SpiralSealSS1.get_status()
-
-        # Verify we're using approved algorithms
-        # AES-256-GCM is NIST approved (FIPS 197, SP 800-38D)
-        # Kyber768 is NIST PQC standard
-        # Dilithium3 is NIST PQC standard
         assert status["version"] == "SS1"
-        assert "key_exchange" in status
-        assert "signatures" in status
+        for component, pq_algorithm, classical_algorithm in (
+            ("key_exchange", "kyber768", "ecdh"),
+            ("signatures", "dilithium3", "ecdsa"),
+        ):
+            selection = status[component]
+            expected = pq_algorithm if selection["pqc_available"] else classical_algorithm
+            assert selection["backend"] == expected
 
     def test_196_fips_random_generation(self):
         """Random generation should use FIPS-compliant source."""
@@ -2691,13 +2700,11 @@ class TestZeroTrustDefenseInDepth:
         ]
 
         for blob, aad in invalid_inputs:
-            try:
+            with pytest.raises(ValueError) as error:
                 ss.unseal(blob, aad)
-                # If it doesn't raise, that's also acceptable
-            except Exception as e:
-                # Error should not leak sensitive info
-                assert "master_secret" not in str(e).lower()
-                assert "key" not in str(e).lower() or "kid" in str(e).lower()
+            message = str(error.value).lower()
+            assert "master_secret" not in message
+            assert "key" not in message or "kid" in message
 
     def test_243_audit_all_access(self):
         """All access should be auditable."""
@@ -2715,22 +2722,28 @@ class TestZeroTrustDefenseInDepth:
         assert all("timestamp" in a for a in audit)
         assert all("operation" in a for a in audit)
 
-    def test_244_time_limited_access(self):
-        """Access should be time-bound via AAD timestamp."""
+    def test_244_braid_vault_time_limited_access(self, monkeypatch):
+        """The vault enforces expiry on an unchanged, authenticated entry."""
+        from src.crypto.braid_vault import BraidVault, BraidWord
+
+        now = 1_700_000_000
+        monkeypatch.setattr(time, "time", lambda: now)
+        vault = BraidVault(b"v" * 32, BraidWord(crossings=[]))
+        vault.store("access", b"time-limited", ttl_seconds=3600)
+
+        now += 3599
+        assert vault.retrieve("access") == b"time-limited"
+        now += 1
+        assert vault.retrieve("access") is None
+
+    def test_ss1_access_aad_binding(self):
+        """Generic SS1 treats caller-provided timing fields as opaque authenticated data."""
         ss = SpiralSealSS1(master_secret=b"0" * 32)
-
-        timestamp = int(time.time())
-        aad = f"access;timestamp={timestamp};ttl=3600"
-
-        sealed = ss.seal(b"time-limited", aad=aad)
-
-        # Same timestamp works
-        result = ss.unseal(sealed, aad=aad)
-        assert result == b"time-limited"
-
-        # Different timestamp fails
-        with pytest.raises(ValueError):
-            ss.unseal(sealed, aad=f"access;timestamp={timestamp+1};ttl=3600")
+        aad = "access;timestamp=1700000000;ttl=3600"
+        sealed = ss.seal(b"bound context", aad=aad)
+        assert ss.unseal(sealed, aad=aad) == b"bound context"
+        with pytest.raises(ValueError, match="AAD mismatch"):
+            ss.unseal(sealed, aad="access;timestamp=1700000001;ttl=3600")
 
     def test_245_multi_factor_context(self):
         """Multiple context factors should be required."""

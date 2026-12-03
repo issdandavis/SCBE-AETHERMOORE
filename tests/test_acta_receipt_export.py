@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import hashlib
 
+import pytest
+
 from python.scbe.reaction_state import (
     ReactionEndpoint,
     ReactionLedger,
@@ -86,8 +88,6 @@ def test_acta_signature_verifies_over_exact_jcs_bytes():
     packet = ledger.append(**_kwargs())
     receipt = packet_to_acta_receipt(packet, issuer_id="test-acta-sig")
     if receipt["signature"] is None:
-        import pytest
-
         pytest.skip("no asymmetric signer backend available")
     from agents.agent_bus_signing import EventSigner
 
@@ -113,3 +113,40 @@ def test_rekor_entry_is_anchor_ready_and_offline():
     # Dry-run by design: no signature material is invented.
     assert entry["spec"]["signature"]["content"] is None
     assert entry["spec"]["signature"]["publicKey"]["content"] is None
+
+
+@pytest.mark.parametrize("signature_provider", [(3, "HMAC-SHA512 simulation"), (1, "Dilithium3")])
+def test_bus_selects_ed25519_without_standard_mldsa(monkeypatch, tmp_path, signature_provider):
+    pytest.importorskip("cryptography")
+    from agents.agent_bus_signing import ALG_ED25519, ALG_MLDSA65, EventSigner
+    from src.crypto import pqc_liboqs as pqc
+
+    monkeypatch.setenv("SCBE_ALLOW_INSECURE_PQC", "1")
+    monkeypatch.setattr(pqc, "_sig_provider", lambda: signature_provider)
+    signer = EventSigner("receipt-test", tmp_path)
+    assert signer.initialize()
+    signature, public_key, algorithm = signer.sign_bytes(b"receipt")
+    assert algorithm == ALG_ED25519
+    assert signer.verify_bytes(b"receipt", signature, public_key, algorithm)
+    assert not signer.verify_bytes(b"receipt", signature, public_key, ALG_MLDSA65)
+
+
+def test_bus_selects_pure_mldsa_without_kem(monkeypatch, tmp_path):
+    from agents.agent_bus_signing import ALG_MLDSA65, EventSigner
+    from src.crypto import pqc_liboqs as pqc
+
+    pure = pytest.importorskip("dilithium_py.ml_dsa").ML_DSA_65
+    monkeypatch.setattr(pqc, "LIBOQS_AVAILABLE", False)
+    monkeypatch.setattr(pqc, "PURE_PQC_AVAILABLE", False)
+    monkeypatch.setattr(pqc, "_KyberPure", None)
+    monkeypatch.setattr(pqc, "_DilithiumPure", pure)
+    signer = EventSigner("receipt-test", tmp_path)
+    assert signer.initialize()
+    signature, public_key, algorithm = signer.sign_bytes(b"receipt")
+    assert algorithm == ALG_MLDSA65
+
+    def no_keygen(*args, **kwargs):
+        pytest.fail("public-key verification generated a private key")
+
+    monkeypatch.setattr(pqc.MLDSA65, "__init__", no_keygen)
+    assert signer.verify_bytes(b"receipt", signature, public_key, algorithm)

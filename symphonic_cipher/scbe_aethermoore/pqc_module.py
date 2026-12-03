@@ -10,7 +10,7 @@ Claim 3: ML-DSA-65 (NIST FIPS 204) - Digital Signatures
 
 Architecture:
 - Attempts to use liboqs Python bindings if available
-- Falls back to cryptographically secure simulation otherwise
+- Falls back to a simulation for testing otherwise
 - Provides uniform interface regardless of backend
 
 Integration Points:
@@ -45,6 +45,8 @@ _FORCE_SKIP_LIBOQS = os.getenv("SCBE_FORCE_SKIP_LIBOQS", "").strip().lower() in 
 
 class KEMInterface(ABC):
     """Abstract interface for Key Encapsulation Mechanism."""
+
+    is_simulated = True
 
     @abstractmethod
     def keygen(self) -> Tuple[bytes, bytes]:
@@ -95,6 +97,8 @@ class KEMInterface(ABC):
 class SignatureInterface(ABC):
     """Abstract interface for Digital Signatures."""
 
+    is_simulated = True
+
     @abstractmethod
     def keygen(self) -> Tuple[bytes, bytes]:
         """Generate keypair (public_key, secret_key)."""
@@ -123,6 +127,8 @@ class SignatureInterface(ABC):
 
 class LiboqsKEM(KEMInterface):
     """ML-KEM-768 using liboqs Python bindings."""
+
+    is_simulated = False
 
     def __init__(self, algorithm: str = "ML-KEM-768"):
         if _FORCE_SKIP_LIBOQS:
@@ -176,6 +182,8 @@ class LiboqsKEM(KEMInterface):
 
 class LiboqsSignature(SignatureInterface):
     """ML-DSA-65 using liboqs Python bindings."""
+
+    is_simulated = False
 
     def __init__(self, algorithm: str = "ML-DSA-65"):
         if _FORCE_SKIP_LIBOQS:
@@ -522,12 +530,14 @@ class PQCManager:
         return result[:length]
 
     @property
-    def algorithms(self) -> Dict[str, str]:
-        """Return algorithm names in use."""
+    def algorithms(self) -> Dict[str, str | bool]:
+        """Report the selected algorithms and any simulated providers."""
         return {
             "kem": self.kem.name,
             "signature": self.sig.name,
-            "is_simulated": "SIMULATED" in self.kem.name
+            "kem_is_simulated": self.kem.is_simulated,
+            "signature_is_simulated": self.sig.is_simulated,
+            "is_simulated": self.kem.is_simulated or self.sig.is_simulated
         }
 
 
@@ -565,12 +575,11 @@ def self_test() -> Dict[str, Any]:
         pk, sk = kem.keygen()
         ss1, ct = kem.encaps(pk)
         ss2 = kem.decaps(sk, ct)
-        # Note: With simulation, these may not match exactly
-        if len(ss1) == 32 and len(ss2) == 32:
+        if len(ss1) == 32 and hmac.compare_digest(ss1, ss2):
             passed += 1
             results["kem_roundtrip"] = f"✓ PASS (ss={len(ss1)}B, ct={len(ct)}B)"
         else:
-            results["kem_roundtrip"] = f"✗ FAIL (ss1={len(ss1)}, ss2={len(ss2)})"
+            results["kem_roundtrip"] = "✗ FAIL (expected identical 32-byte shared secrets)"
     except Exception as e:
         results["kem_roundtrip"] = f"✗ FAIL ({e})"
 
