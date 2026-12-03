@@ -180,7 +180,7 @@ def get_pqc_governance_status() -> dict[str, object]:
         "backend": backend,
         "quantum_resistant": tier < 3,
         "liboqs_available": LIBOQS_AVAILABLE,
-        "pure_pqc_available": PURE_PQC_AVAILABLE,
+        "pure_pqc_available": _KyberPure is not None and _DilithiumPure is not None,
         "force_skip_liboqs": _FORCE_SKIP_LIBOQS,
         "kem_tier": kem_tier,
         "sig_tier": sig_tier,
@@ -273,7 +273,7 @@ class MLKEM768:
     """
     ML-KEM-768 Key Encapsulation Mechanism (NIST FIPS 203).
 
-    Uses real liboqs when available, otherwise falls back to simulation.
+    Uses liboqs or the Python ML-KEM implementation when available.
     The opt-in simulation is only for functional tests and provides no secrecy.
 
     Real ML-KEM-768 security level: NIST Level 3 (~AES-192 equivalent)
@@ -384,7 +384,7 @@ class MLDSA65:
     """
     ML-DSA-65 Digital Signature Algorithm (NIST FIPS 204).
 
-    Uses real liboqs when available, otherwise falls back to HMAC-SHA512 simulation.
+    Uses liboqs or the Python ML-DSA implementation when available.
     The simulation is NOT quantum-resistant but provides equivalent API for testing.
 
     Real ML-DSA-65 security level: NIST Level 3 (~AES-192 equivalent)
