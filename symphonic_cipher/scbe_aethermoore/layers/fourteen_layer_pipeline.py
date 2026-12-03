@@ -924,8 +924,20 @@ class FourteenLayerPipeline:
         coherence = 0.5 * (S_spec + (C_spin + 1) / 2)  # Map C_spin to [0,1]
 
         # Layer 11: Triadic Distance
-        d_tri = layer_11_triadic_distance(u_phase, ref_u, tau, ref_tau, eta, ref_eta, q, ref_q)
-        self._record(11, "Triadic Distance", d_tri, {"d_tri": d_tri})
+        # ref_u is in the L4/pre-breath frame. Carry a copy through this request's
+        # L6/L7 map before comparing it with u_phase, as Layer 8 does for the realm
+        # centres. Fixed 2026-12-03, same defect as the src/ copy: the post-L7 state
+        # was compared with the pre-L6 reference. With the default reference (the
+        # origin) and no translation the map leaves the reference where it is, so
+        # the default result does not change.
+        ref_u_post_l7 = layer_7_phase(
+            layer_6_breathing(np.asarray(ref_u, dtype=np.float64), t),
+            phase_angle,
+            translation,
+            composition_order=L07_CANONICAL_ORDER,
+        )
+        d_tri = layer_11_triadic_distance(u_phase, ref_u_post_l7, tau, ref_tau, eta, ref_eta, q, ref_q)
+        self._record(11, "Triadic Distance", d_tri, {"d_tri": d_tri, "reference_transformed": True})
 
         # Layer 12: Harmonic Scaling
         H_d = layer_12_harmonic_scaling(d_tri)

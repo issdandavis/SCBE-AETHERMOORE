@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import sys
+import types
 
 import numpy as np
 import pytest
@@ -13,15 +14,40 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.governance.runtime_gate import Decision, RuntimeGate
 
+# Both pipeline files use relative imports (from ..layer_contracts import ...),
+# so they must be imported as part of their package. Loading the bare file with
+# spec_from_file_location raised "attempted relative import with no known parent
+# package" in the fixture, and none of the 38 tests below that use it ran
+# (fixed 2026-12-03).
+#
+# There are two symphonic_cipher packages with different math, and the plain name
+# "symphonic_cipher" resolves to whichever one sys.path reaches first. So each
+# copy is imported under its own alias package whose __path__ points at that
+# copy's directory. The relative imports then resolve inside the right tree.
+
+
+def _load_pipeline_copy(alias: str, package_dir: Path):
+    stubs = (
+        (alias, package_dir),
+        (alias + ".scbe_aethermoore", package_dir / "scbe_aethermoore"),
+        (alias + ".scbe_aethermoore.layers", package_dir / "scbe_aethermoore" / "layers"),
+    )
+    for dotted, directory in stubs:
+        if dotted not in sys.modules:
+            package = types.ModuleType(dotted)
+            package.__path__ = [str(directory)]
+            package.__package__ = dotted
+            sys.modules[dotted] = package
+    return importlib.import_module(alias + ".scbe_aethermoore.layers.fourteen_layer_pipeline")
+
 
 @pytest.fixture(params=["symphonic_cipher", "src/symphonic_cipher"])
 def layers(request):
-    name = "repair_layers_" + request.param.replace("/", "_")
-    path = ROOT / request.param / "scbe_aethermoore/layers/fourteen_layer_pipeline.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
+    package_dir = (ROOT / request.param).resolve()
+    alias = "repair_layers_" + request.param.replace("/", "_")
+    module = _load_pipeline_copy(alias, package_dir)
+    expected = package_dir / "scbe_aethermoore" / "layers" / "fourteen_layer_pipeline.py"
+    assert Path(module.__file__).resolve() == expected, f"{request.param} resolved to {module.__file__}"
     return module
 
 

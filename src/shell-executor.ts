@@ -480,7 +480,12 @@ export class SCBEShellExecutor {
     // 5. SCBE 14-layer pipeline validation
     if (this.config.enablePipelineValidation) {
       const features = extractCommandFeatures(cmd);
+      // extractCommandFeatures returns 6 numbers (3 amplitudes + 3 phases), so
+      // the pipeline must run at D = 3. Fixed 2026-12-03: without D the pipeline
+      // ran at its default D = 6, expected 12 numbers, padded the missing
+      // amplitudes with 1.0, and returned DENY for every command.
       const pipelineResult = scbe14LayerPipeline(features, {
+        D: features.length / 2,
         theta1: this.config.riskThresholds[0],
         theta2: this.config.riskThresholds[1],
       });
