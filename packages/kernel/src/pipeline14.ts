@@ -356,6 +356,28 @@ export function layer6BreathingTransform(
   return u.map((val) => (newNorm * val) / norm);
 }
 
+/**
+ * Layer 6 breathing schedule: the breathing factor at time t.
+ *
+ * b(t) = bMin + (bMax - bMin) · (1 + sin(ω·t)) / 2, always in [bMin, bMax].
+ * Same schedule and defaults as breathing_factor in the Python pipeline
+ * (bMin 0.5, bMax 2.0, one cycle per 60 time units).
+ */
+export function breathingFactorAt(
+  t: number,
+  bMax: number = 2.0,
+  omega: number = (2 * Math.PI) / 60,
+  bMin: number = 0.5
+): number {
+  if (![t, bMin, bMax, omega].every((value) => Number.isFinite(value))) {
+    throw new RangeError('L06 breathing parameters must be finite');
+  }
+  if (bMin <= 0 || bMax < bMin) {
+    throw new RangeError('L06 breathing bounds must satisfy 0 < bMin <= bMax');
+  }
+  return bMin + ((bMax - bMin) * (1 + Math.sin(omega * t))) / 2;
+}
+
 // =============================================================================
 // MÖBIUS TRANSFORMATIONS (Gyrovector Operations)
 // =============================================================================
@@ -701,6 +723,55 @@ export function layer12HarmonicScaling(d: number, phaseDeviation: number = 0): n
 
 export type Decision = 'ALLOW' | 'QUARANTINE' | 'DENY';
 
+/** The four canonical Layer 13 tiers (docs/LAYER_INDEX.md, src/index.ts). */
+export type CanonicalDecision = 'ALLOW' | 'QUARANTINE' | 'ESCALATE' | 'DENY';
+
+export const CANONICAL_DECISIONS: readonly CanonicalDecision[] = [
+  'ALLOW',
+  'QUARANTINE',
+  'ESCALATE',
+  'DENY',
+];
+
+/**
+ * Every label a 14-layer pipeline emits, mapped to its canonical tier.
+ *
+ *   TypeScript pipeline:  ALLOW, QUARANTINE, DENY
+ *   Python full pipeline: ALLOW, REVIEW, DENY, SNAP
+ *   Browser gate:         ALLOW, QUARANTINE, ESCALATE, DENY
+ *
+ * Native labels are not renamed. REVIEW is the QUARANTINE tier. SNAP is the
+ * DENY tier answered with noise; it stays a distinct native label and is
+ * reported by decisionIsFailToNoise. The same table is DECISION_CANONICAL_TIER
+ * in src/symphonic_cipher/scbe_aethermoore/layer_contracts.py;
+ * tests/cross-language/fixtures/decision_labels.json holds both to one copy.
+ */
+export const DECISION_CANONICAL_TIER: Readonly<Record<string, CanonicalDecision>> = {
+  ALLOW: 'ALLOW',
+  QUARANTINE: 'QUARANTINE',
+  REVIEW: 'QUARANTINE',
+  ESCALATE: 'ESCALATE',
+  DENY: 'DENY',
+  SNAP: 'DENY',
+};
+
+/**
+ * The canonical tier for a native Layer 13 label. A label that is not in the
+ * table is not guessed at: it maps to DENY (fail closed).
+ */
+export function canonicalDecision(label: unknown): CanonicalDecision {
+  if (typeof label !== 'string') return 'DENY';
+  const key = label.trim().toUpperCase();
+  return Object.prototype.hasOwnProperty.call(DECISION_CANONICAL_TIER, key)
+    ? DECISION_CANONICAL_TIER[key]
+    : 'DENY';
+}
+
+/** True for the native label whose response is noise, not a reason (SNAP). */
+export function decisionIsFailToNoise(label: unknown): boolean {
+  return typeof label === 'string' && label.trim().toUpperCase() === 'SNAP';
+}
+
 /**
  * Layer 13: Three-Way Risk Decision
  *
@@ -840,11 +911,63 @@ export interface Pipeline14Config {
   // rotation: an orthogonal 2*D x 2*D matrix. Default: identity.
   phaseShift?: number[];
   rotation?: number[][];
+  // Layer 6 breathing from time (added 2026-12-03). When breathingFactor is not
+  // given and time is, the factor is breathingFactorAt(time). With neither, the
+  // factor is 1 and Layer 6 changes nothing.
+  time?: number;
+  // How Layer 13 reads distance while Layer 6 breathing is active (added 2026-12-03).
+  //   'breathing_only'  (primary and default, the rule the specification
+  //                     states): only the realm distance measured after the
+  //                     Layer 6 / Layer 7 map. A factor above 1 is stricter and
+  //                     a factor below 1 is looser.
+  //   'invariant_floor' (labelled alternative): the realm distance measured
+  //                     before breathing is a floor under it. Breathing can
+  //                     raise the bar; it cannot lower it. With this rule a
+  //                     factor below 1 no longer loosens anything.
+  // At breathing factor 1 the two rules give the same numbers. Every result
+  // carries what the alternative would have decided (gate.alternatives).
+  l5GateMode?: L5GateMode;
+  // Which phase deviation Layer 12 reads in H = 1 / (1 + d + 2 * pd) (added 2026-12-03).
+  //   'outward'  (default, direction-aware): max(0, norm after L6 - norm before).
+  //              Expansion adds risk; contraction adds none, so a factor below
+  //              1 relaxes, as the specification states.
+  //   'absolute' (the Python pipeline's original form): |norm after - norm
+  //              before|. It adds risk when breathing moves points in or out.
+  //   'none'     (this kernel's original rule): Layer 12 reads distance only.
+  // At breathing factor 1 all three are 0.
+  pdMode?: PdMode;
+}
+
+export type L5GateMode = 'breathing_only' | 'invariant_floor';
+export type PdMode = 'outward' | 'absolute' | 'none';
+
+/** A labelled decision from a rule that did not have to fire. */
+export interface GateAlternative {
+  rule: 'invariant_floor';
+  /** True when this rule produced the returned decision. */
+  fired: boolean;
+  distance: number;
+  decision: Decision;
+  riskPrime: number;
 }
 
 export interface Pipeline14Result {
   decision: Decision;
+  /** The canonical tier for `decision` (see DECISION_CANONICAL_TIER). */
+  canonicalDecision: CanonicalDecision;
   riskPrime: number;
+  /** Which rules fired, what the primary rule says, and what each alternative says. */
+  gate: {
+    mode: L5GateMode;
+    pdMode: PdMode;
+    /** The realm distance Layers 11 to 13 used. */
+    distance: number;
+    /** The primary rule: realm distance after Layer 6 / Layer 7, with this call's pdMode. */
+    decisionPrimary: Decision;
+    riskPrimePrimary: number;
+    /** Labelled alternatives, computed on every call whether or not they fired. */
+    alternatives: GateAlternative[];
+  };
   layers: {
     l1_complex: { real: number[]; imag: number[] };
     l2_real: number[];
@@ -852,7 +975,15 @@ export interface Pipeline14Result {
     l3_weighted: number[];
     l4_poincare: number[];
     l5_distance: number;
+    /** Layer 5 distance to the nearest realm centre, before breathing (the invariant). */
+    l5_realmDistance: number;
     l6_breathed: number[];
+    /** The breathing factor Layer 6 applied (after clamping to [0.5, 2]). */
+    l6_breathingFactor: number;
+    /** The phase deviation Layer 12 read (see pdMode). */
+    l6_phaseDeviation: number;
+    /** ‖u after L6‖ − ‖u before L6‖, signed: negative when breathing contracts. */
+    l6_normChange: number;
     l7_transformed: number[];
     l7_compositionOrder: PhaseCompositionOrder;
     l8_realmDist: number;
@@ -860,6 +991,8 @@ export interface Pipeline14Result {
     l9_observation: SpectralObservation;
     l10_spin: number;
     l11_triadic: number;
+    /** False: no history was given, so Layer 11 could only repeat the current distance. */
+    l11_historySupplied: boolean;
     l12_harmonic: number;
     l13_decision: Decision;
     l14_audio: number;
@@ -883,7 +1016,6 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
     D = 6,
     alpha = 1.0,
     epsBall = 0.01,
-    breathingFactor = 1.0,
     R = Math.E,
     theta1 = 0.33,
     theta2 = 0.67,
@@ -894,7 +1026,24 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
     wA = 0.2,
     dMidTerm,
     dLongTerm,
+    l5GateMode = 'breathing_only',
+    pdMode = 'outward',
   } = config;
+  if (l5GateMode !== 'invariant_floor' && l5GateMode !== 'breathing_only') {
+    throw new RangeError("l5GateMode must be 'breathing_only' or 'invariant_floor'");
+  }
+  if (pdMode !== 'outward' && pdMode !== 'absolute' && pdMode !== 'none') {
+    throw new RangeError("pdMode must be 'outward', 'absolute' or 'none'");
+  }
+
+  // Layer 6 breathing factor: given, else from time, else 1 (no breathing).
+  const requestedBreathing =
+    config.breathingFactor ?? (config.time !== undefined ? breathingFactorAt(config.time) : 1.0);
+  if (!Number.isFinite(requestedBreathing)) {
+    throw new RangeError('L06 breathingFactor must be finite');
+  }
+  // The factor layer6BreathingTransform applies after its own clamp.
+  const breathingFactor = Math.max(0.5, Math.min(2.0, requestedBreathing));
 
   const n = 2 * D;
 
@@ -952,8 +1101,24 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
   const origin = new Array(n).fill(0);
   const l5_distance = layer5HyperbolicDistance(l4_poincare, origin);
 
+  // The invariant realm distance: this state against the realm centres, both
+  // before breathing. Layer 8 measures the same thing after the Layer 6 /
+  // Layer 7 map.
+  const { dStar: l5_realmDistance } = layer8RealmDistance(l4_poincare, realms);
+
   // === LAYER 6: Breathing Transform ===
   const l6_breathed = layer6BreathingTransform(l4_poincare, breathingFactor);
+  // Phase deviation: the norm shift breathing caused. It feeds Layer 12.
+  // Exactly 0 when Layer 6 changes nothing.
+  const vectorNorm = (v: number[]) => Math.sqrt(v.reduce((sum, val) => sum + val * val, 0));
+  const rawNormChange = vectorNorm(l6_breathed) - vectorNorm(l4_poincare);
+  const l6_normChange = Math.abs(rawNormChange) < 1e-12 ? 0 : rawNormChange;
+  const l6_phaseDeviation =
+    pdMode === 'none'
+      ? 0
+      : pdMode === 'absolute'
+        ? Math.abs(l6_normChange)
+        : Math.max(l6_normChange, 0);
 
   // === LAYER 7: Phase Transform ===
   const l7_transformed = layer7PhaseTransform(
@@ -988,45 +1153,78 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
   const phases = t.length >= D ? t.slice(D, 2 * D) : t;
   const l10_spin = layer10SpinCoherence(phases);
 
-  // === LAYER 11: Triadic Temporal ===
-  // Use provided historical distances or fallback to current
-  const l11_triadic = layer11TriadicTemporal(
-    l8_realmDist,
-    dMidTerm ?? l8_realmDist,
-    dLongTerm ?? l8_realmDist
-  );
-
-  // === LAYER 12: Harmonic Scaling ===
-  const l12_harmonic = layer12HarmonicScaling(l8_realmDist);
-
   // === LAYER 14: Audio Axis ===
   const l14_audio = layer14AudioAxis(t);
   const l14_telemetry = audioCoherenceTelemetry(l14_audio);
 
-  // === Compute Base Risk ===
   // Verify weights sum to 1.0 (approx)
   const weightSum = wD + wC + wS + wTau + wA;
   const scale = Math.abs(weightSum - 1.0) < 1e-6 ? 1.0 : 1.0 / weightSum;
+  const l11_historySupplied = dMidTerm !== undefined || dLongTerm !== undefined;
 
-  const riskBase =
-    scale *
-    (wD * l8_realmDist +
-      wC * (1 - l9_spectral) +
-      wS * (1 - l10_spin) +
-      wTau * l11_triadic +
-      wA * (1 - l14_audio));
+  // Layers 11 to 13 for one realm distance.
+  const decideAt = (distance: number) => {
+    // === LAYER 11: Triadic Temporal ===
+    // Use provided historical distances or fallback to current
+    const triadic = layer11TriadicTemporal(distance, dMidTerm ?? distance, dLongTerm ?? distance);
 
-  // === LAYER 13: Risk Decision ===
-  const { decision: l13_decision, riskPrime } = layer13RiskDecision(
-    riskBase,
-    l12_harmonic,
-    theta1,
-    theta2
-  );
+    // === LAYER 12: Harmonic Scaling ===
+    const harmonic = layer12HarmonicScaling(distance, l6_phaseDeviation);
+
+    // === Compute Base Risk ===
+    const base =
+      scale *
+      (wD * distance +
+        wC * (1 - l9_spectral) +
+        wS * (1 - l10_spin) +
+        wTau * triadic +
+        wA * (1 - l14_audio));
+
+    // === LAYER 13: Risk Decision ===
+    const verdict = layer13RiskDecision(base, harmonic, theta1, theta2);
+    return { triadic, harmonic, base, decision: verdict.decision, riskPrime: verdict.riskPrime };
+  };
+
+  // Primary rule (the one the specification states): the realm distance after
+  // Layer 6 / Layer 7. Breathing above 1 is stricter, below 1 is looser.
+  const primary = decideAt(l8_realmDist);
+  // Labelled alternative, computed on every call: the Layer 5 distance from
+  // before breathing is a floor. When Layer 6 contracts the ball the distance
+  // after it shrinks; under this rule the decision keeps the invariant reading.
+  // At breathing factor 1 the two are the same number.
+  const floorApplies = l5_realmDistance > l8_realmDist + 1e-12;
+  const floor = floorApplies ? decideAt(l5_realmDistance) : primary;
+  const floorDistance = floorApplies ? l5_realmDistance : l8_realmDist;
+  const useFloor = l5GateMode === 'invariant_floor';
+  const fired = useFloor ? floor : primary;
+  const gateDistance = useFloor ? floorDistance : l8_realmDist;
+
+  const l11_triadic = fired.triadic;
+  const l12_harmonic = fired.harmonic;
+  const riskBase = fired.base;
+  const l13_decision = fired.decision;
+  const riskPrime = fired.riskPrime;
 
   return {
     decision: l13_decision,
+    canonicalDecision: canonicalDecision(l13_decision),
     riskPrime,
+    gate: {
+      mode: l5GateMode,
+      pdMode,
+      distance: gateDistance,
+      decisionPrimary: primary.decision,
+      riskPrimePrimary: primary.riskPrime,
+      alternatives: [
+        {
+          rule: 'invariant_floor',
+          fired: useFloor,
+          distance: floorDistance,
+          decision: floor.decision,
+          riskPrime: floor.riskPrime,
+        },
+      ],
+    },
     layers: {
       l1_complex,
       l2_real,
@@ -1034,7 +1232,11 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
       l3_weighted,
       l4_poincare,
       l5_distance,
+      l5_realmDistance,
       l6_breathed,
+      l6_breathingFactor: breathingFactor,
+      l6_phaseDeviation,
+      l6_normChange,
       l7_transformed,
       l7_compositionOrder: L07_CANONICAL_ORDER,
       l8_realmDist,
@@ -1042,6 +1244,7 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
       l9_observation,
       l10_spin,
       l11_triadic,
+      l11_historySupplied,
       l12_harmonic,
       l13_decision,
       l14_audio,
@@ -1052,6 +1255,75 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
       H: l12_harmonic,
     },
   };
+}
+
+/**
+ * A pipeline that remembers: it gives Layer 11 its history.
+ *
+ * scbe14LayerPipeline is one stateless call, so on its own Layer 11 has no
+ * mid-term or long-term distance and can only repeat the current one. A session
+ * keeps the realm distance of each evaluation and supplies:
+ *
+ *   dMidTerm  = mean of the last `midWindow` evaluations (default 8)
+ *   dLongTerm = mean of every evaluation kept (up to `maxHistory`, default 256)
+ *
+ * The first evaluation has no history and behaves like the stateless call. A
+ * caller can still pass dMidTerm or dLongTerm; a value given by the caller wins.
+ */
+export class Pipeline14Session {
+  private readonly distances: number[] = [];
+  private readonly config: Pipeline14Config;
+  private readonly midWindow: number;
+  private readonly maxHistory: number;
+
+  constructor(
+    config: Pipeline14Config = {},
+    options: { midWindow?: number; maxHistory?: number } = {}
+  ) {
+    const midWindow = options.midWindow ?? 8;
+    const maxHistory = options.maxHistory ?? 256;
+    if (!Number.isInteger(midWindow) || midWindow < 1) {
+      throw new RangeError('midWindow must be a positive integer');
+    }
+    if (!Number.isInteger(maxHistory) || maxHistory < midWindow) {
+      throw new RangeError('maxHistory must be an integer no smaller than midWindow');
+    }
+    this.config = { ...config };
+    this.midWindow = midWindow;
+    this.maxHistory = maxHistory;
+  }
+
+  /** How many evaluations this session remembers. */
+  get length(): number {
+    return this.distances.length;
+  }
+
+  /** The history Layer 11 will be given next, or undefined before the first evaluation. */
+  history(): { dMidTerm: number; dLongTerm: number } | undefined {
+    if (this.distances.length === 0) return undefined;
+    const mean = (values: number[]) => values.reduce((sum, val) => sum + val, 0) / values.length;
+    return {
+      dMidTerm: mean(this.distances.slice(-this.midWindow)),
+      dLongTerm: mean(this.distances),
+    };
+  }
+
+  /** Run the pipeline with this session's history, then remember the result. */
+  evaluate(t: number[], overrides: Pipeline14Config = {}): Pipeline14Result {
+    const result = scbe14LayerPipeline(t, {
+      ...(this.history() ?? {}),
+      ...this.config,
+      ...overrides,
+    });
+    this.distances.push(result.gate.distance);
+    if (this.distances.length > this.maxHistory) this.distances.shift();
+    return result;
+  }
+
+  /** Forget everything. */
+  reset(): void {
+    this.distances.length = 0;
+  }
 }
 
 // =============================================================================

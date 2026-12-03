@@ -197,6 +197,44 @@ def validate_l14_dependency_order(l14a_step: int, decision_step: int, l14b_step:
     return True
 
 
+# The four canonical Layer 13 tiers (docs/LAYER_INDEX.md, src/index.ts).
+CANONICAL_DECISIONS = ("ALLOW", "QUARANTINE", "ESCALATE", "DENY")
+
+# Every label a 14-layer pipeline emits, mapped to its canonical tier.
+#   Python full pipeline: ALLOW, REVIEW, DENY, SNAP
+#   TypeScript pipeline:  ALLOW, QUARANTINE, DENY
+#   Browser gate:         ALLOW, QUARANTINE, ESCALATE, DENY
+# Native labels are not renamed. REVIEW is the QUARANTINE tier (the same
+# mapping full_system.py applies). SNAP is the DENY tier answered with noise;
+# it stays a distinct native label and is reported by decision_is_fail_to_noise.
+# The same table is packages/kernel/src/pipeline14.ts DECISION_CANONICAL_TIER;
+# tests/cross-language/fixtures/decision_labels.json holds both to one copy.
+DECISION_CANONICAL_TIER = {
+    "ALLOW": "ALLOW",
+    "QUARANTINE": "QUARANTINE",
+    "REVIEW": "QUARANTINE",
+    "ESCALATE": "ESCALATE",
+    "DENY": "DENY",
+    "SNAP": "DENY",
+}
+
+
+def canonical_decision(label: str) -> str:
+    """Return the canonical tier for a native Layer 13 label.
+
+    A label that is not in the table is not guessed at: it maps to DENY
+    (fail closed).
+    """
+    if not isinstance(label, str):
+        return "DENY"
+    return DECISION_CANONICAL_TIER.get(label.strip().upper(), "DENY")
+
+
+def decision_is_fail_to_noise(label: str) -> bool:
+    """True for the native label whose response is noise, not a reason (SNAP)."""
+    return isinstance(label, str) and label.strip().upper() == "SNAP"
+
+
 ALIGNMENT_IDS = (
     "SCBE.L02.COORDINATE_PERMUTATION",
     "SCBE.L07.COMPOSITION_ORDER_ADAPTER",
