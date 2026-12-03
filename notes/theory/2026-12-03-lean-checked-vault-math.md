@@ -1,9 +1,9 @@
 # Lean-checked vault math — 2026-12-03
 
-Which claims in the vault notes and two Notion specs hold, which do not, and what replaced them.
+Which claims in the vault notes and five Notion pages hold, which do not, and what replaced them.
 Every PROVED line is a theorem in `formal/lean/SCBE/`, run against the pinned Lean 4.19.0 and
 Mathlib `c44e0c8`, using only the standard axioms. Receipt:
-`formal/lean/evidence/proof-hyperbolic-phi-langues-20261203-r3.json`. MEASURED lines come from
+`formal/lean/evidence/proof-hyperbolic-phi-langues-core-20261203-r4.json` (187 theorems). MEASURED lines come from
 running the repo code or the spec's own formulas and parameters, and give the numbers.
 
 Status words: **PROVED** (Lean, every input), **CORRECTED** (the claim was off and the theorem
@@ -55,9 +55,35 @@ reaches "Demi", and the clip at 0 or 1 is never active in the steady state.
 | Möbius geodesic `γ(t) = u ⊕ tanh(t d/2)·dir` is exact | PROVED: endpoints `u`, `v`; distance `t d` from `u` and `(1−t) d` to `v`. The code matches to 1.1e-6 (the `eps` in its denominators) | `geodesic_from_start`, `geodesic_to_end`, `geodesic_direction`, MEASURED |
 | Negative intent pushes a point to the boundary | REFUTED: negation is an isometry. Across 2,000 random contexts, flipping the intent sign changed the radius by exactly 0. The realm is a label, not a position | `negation_keeps_radius`, MEASURED |
 | Shadow points sit at "infinite" hyperbolic distance; `d = 3.664` light-realm boundary | REFUTED: `project_to_poincare_with_realm` rescales every vector of norm `≥ 1` to norm ≤ 0.95, radius `ln 39 = 3.6636`. A norm-1000 vector sits at 3.66. A norm-0.9999 vector keeps radius 9.90. The projection is not monotone | `clampProject_radius_le`, `clampProject_not_monotone`, MEASURED |
-| Fix for the projection | `tanhProject v = tanh‖v‖ · v/‖v‖` puts `v` at radius exactly `2‖v‖` and is strictly monotone. It is not wired in: this is the proposal | `tanhProject_radius`, `tanhProject_strictMono` |
+| Fix for the projection | FIXED: `project_to_poincare_with_realm` now computes `tanhProject v = tanh‖v‖ · v/‖v‖` (radius exactly `2‖v‖`, strictly monotone), with the float64 radius capped at `1 − 10⁻⁹`. On the old code the new tests fail: norms 0.9999 → 2.0 → 1000 gave radii 0.9999, 0.95, 0.95, and `v` of norm 0.742 sat at hyperbolic radius 1.908 instead of 1.483 | `tanhProject_radius`, `tanhProject_strictMono`; `tests/crypto/test_dual_lattice_integration.py` |
 | Bidirectional A* "2–5× faster", "≤ 1.02× optimal (voxel quantization)" | REFUTED: the stop rule `min f_F + min f_B ≥ μ` stopped early. On 299 random pairs it returned a longer path than A* in 142 cases, worst ratio 1.173. The cause was the stop rule, not quantization. With the standard rule `max(min f_F, min f_B) ≥ μ` it is optimal in 299/299, but expands about 1.7× more nodes than A* (median) | MEASURED; fixed in `src/crypto/hyperpath_finder.py`, test `tests/crypto/test_hyperpath_finder.py` |
 | Combined metric `d_H + phase angle` is a metric | Holds: a sum of metrics on a product space is a metric. Not formalized here (Mathlib has no Poincaré-ball triangle inequality at this pin) | — |
+
+## Notion: SCBE Mathematical Reference — Complete Formula Sheet
+
+| Claim | Status | Evidence |
+|---|---|---|
+| `H(d, 1.5) = 1.5^(d²)` table for `d = 0…6` | Holds (all seven values) | MEASURED |
+| `d_level = min(6, ⌊d⌋)` with components in `[0, 1]`, `H` up to 2,184,164 | REFUTED: `d ≤ √(81/8) = 3.182`, so `d_level ≤ 3` and `H ≤ 1.5⁹ = 38.44`. Rows `d = 4, 5, 6` are unreachable. Uniform random contexts: 25% level 0, 73% level 1, 1.9% level 2, 0 at level 3 or more (200,000 pairs) | `dLevel_of_contexts`, `harmonic_at_level_three`, MEASURED |
+| Lyapunov exponent at `r = 3.99` ≈ 0.69 | CORRECTED: 0.6405 (0.6931 = ln 2 is the `r = 4` value). `[3.97, 3.99]` holds periodic windows: 4 of 2,001 grid points have `λ < 0` (near `r = 3.9778` and `3.9814`, minimum −0.243) | MEASURED |
+| Raw chaos stream entropy ~7.95 bits/byte | Raw logistic bytes at `r = 3.99` measure 7.77 bits/byte (the invariant density is not uniform). The sheet's figure may refer to the cipher output; not reproduced | MEASURED |
+| Swarm exclusion at `τ₁₂ ≈ 0.282` | CORRECTED: `0.9¹² = 0.2824` is the first round below 0.3, but the rule needs 10 consecutive rounds below, so exclusion happens at round 21 | `exclusion_not_before_21`, `excluded_at_21`, MEASURED |
+| Dwell examples 208 ms and 1144 ms | 208.3 holds; the second is 1152.3 ms (`200 · 1.5^0.9 · 4`) | MEASURED |
+| Hopfield gate `E < μ − 3σ` allows ~99.87% of valid patterns | REFUTED: the rule admits at most 1/9 of the valid patterns for any distribution, and 0.135% if energies are Gaussian. A Hopfield net with 6 stored patterns, `n = 128`, 5% bit noise admitted 0.000% of 20,000 valid patterns; `E < μ + 3σ` admitted 99.745%. The inequality is backwards. No code in the repo implements this rule | `lower_tail_fraction`, `three_sigma_gate_admits_at_most_one_ninth`, MEASURED |
+| Gate weights sum to 1; HAL scale `1/H(6) = 4.58e-7` | Hold | MEASURED |
+| `1024 × H(3) = 39,362`; `768 × H(3) ≈ 29,522` | Off by rounding (39,366 and 29,524.5). ML-KEM has no parameter that scales by `H`; its sizes are fixed by FIPS 203 | MEASURED |
+
+## Notion: Theorem 1 (polar decomposition) and Theorem 3 (Poincaré containment)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Unique `A > 0`, `θ ∈ (−π, π]` with `z = A e^{iθ}` | PROVED | `polar_unique` |
+| Proof step: `(ρ, φ) ↦ ρ e^{iφ}` injective on `[0, ∞) × (−π, π]` | REFUTED at `ρ = 0`; injective on `(0, ∞) × (−π, π]` | `polar_not_injective_at_zero` |
+| `np.angle` returns `θ ∈ (−π, π]` (the page's test) | REFUTED in float64: a signed zero gives `np.angle(-1-0j) = −π`, outside the interval. `np.conj(-1+0j)` produces it | MEASURED |
+| Six-tongue phase sectors `[0, π/3) … [5π/3, 2π)` | The sectors need `θ mod 2π`. Raw `np.angle` reaches UM and DR never and CA only on the negative reals: 100,000 random `z` put 0 in CA/UM/DR and 49.9% in no sector. Code compares against fixed tongue phases, not these sectors | `arg_lt_UM_sector`, `arg_in_CA_sector_iff`, MEASURED |
+| `phase_deviation` returns `[0, 1]` | FIXED latent bug: phases more than `2π` apart returned a negative value (−0.5667 for `(−0.9π, 5π/3)`). No current caller passed such a pair; both `src/crypto/geo_seal.py` and `src/geoseal.py` now reduce mod `2π` first | `tests/crypto/test_phase_deviation_wrap.py` |
+| `‖Ψ_α(x)‖ < 1` for all `x` | PROVED over the reals. In float64 `tanh(r) = 1.0` from `r ≈ 19`, and the page's own test vector `[100, 200, 300]` trips its "Theorem 3 violation!" assert. Its `stable_tanh` also returns 1.0. All six repo `poincare_embed` variants clamp and stay inside (norms 0.99 to 0.9999999999) | `tanhProject_norm_lt_one`, `psi_radius`, MEASURED |
+| `d_H ∝ 1/(1 − ‖u‖)` near the boundary | REFUTED: `d_H(0, u) ≤ ln (2/(1 − ‖u‖))`, logarithmic. At `‖u‖ = 0.9999`, `d_H = 9.90` against `1/(1 − ‖u‖) = 10,000`. In float64 the largest radius below 1 caps `d_H(0, u)` at 37.43 | `ballArgument_origin_le`, `dist_origin_exp_le`, MEASURED |
 
 ## What this is not
 
