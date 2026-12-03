@@ -48,12 +48,10 @@ jobs:
           use-mathlib-cache: 'false'
           use-github-cache: 'false'
       - name: Fetch only required mathematical libraries
-        run: >-
-          lake exe cache get Mathlib.Data.Real.Sqrt
-          Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Linarith
-          Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Data.List.Basic
-          Mathlib.Data.Nat.Basic
-          Mathlib.Logic.Equiv.List Mathlib.Analysis.SpecialFunctions.Pow.Real
+        run: |
+          mapfile -t modules < <(sed -nE 's/^import (Mathlib[.][A-Za-z0-9_.]+)[[:space:]]*$/\1/p' SCBE.lean SCBE/*.lean | sort -u)
+          test "${#modules[@]}" -gt 0
+          lake exe cache get "${modules[@]}"
       - name: Check vocabulary source binding
         run: python export_vocabulary.py --check
       - name: Build, audit axioms, and reject false fixtures
