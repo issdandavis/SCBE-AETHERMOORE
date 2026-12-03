@@ -37,7 +37,9 @@ from ..layer_contracts import (
     RealificationOrder,
     TelemetryEnvelope,
     adapt_mobius_shift,
+    canonical_decision,
     convert_realification,
+    decision_is_fail_to_noise,
     first_plane_rotation,
     spectral_observation,
 )
@@ -67,6 +69,46 @@ EPS = 1e-10  # Numerical stability
 # How Layer 13 reads coherence (see FourteenLayerPipeline.__init__)
 COHERENCE_MODE_ABSOLUTE = "absolute"  # primary: the input's own coherence
 COHERENCE_MODE_CALIBRATED = "calibrated"  # relative to the calibrated safe profile
+
+# How Layer 13 reads distance when Layer 6 breathing is active (added 2026-12-03).
+#   'breathing_only'  (primary, the original rule): only the distances measured
+#                     after the Layer 6 / Layer 7 map.
+#   'invariant_floor': the Layer 5 distance, measured before breathing, is a
+#                     floor under them. Breathing can raise the bar; it cannot
+#                     lower it below the invariant distance.
+L5_GATE_BREATHING_ONLY = "breathing_only"
+L5_GATE_INVARIANT_FLOOR = "invariant_floor"
+# Which phase deviation Layer 12 reads in H = 1 / (1 + d + 2 * pd).
+#   "absolute" (primary, the original form): |norm after L6 - norm before|. It
+#              adds risk when breathing moves points in or out.
+#   "outward"  (default, direction-aware): max(0, norm after L6 - norm before).
+#              Expansion adds risk; contraction adds none, so a breathing factor
+#              below 1 relaxes, as the specification states.
+PD_MODE_ABSOLUTE = "absolute"
+PD_MODE_OUTWARD = "outward"
+
+# How the phase-encoded Layer 1 fields are compared (added 2026-12-03).
+#   'wrap'  (primary, the original rule): modulo one full turn.
+#   'guard': a request whose identity, timing or commitment is a whole number of
+#            turns away from the calibrated safe value is not that value.
+PHASE_ALIAS_WRAP = "wrap"
+PHASE_ALIAS_GUARD = "guard"
+
+# The Layer 3 metric (added 2026-12-03).
+#   'phi_decay'      (primary, the original metric): build_langues_metric.
+#   'tongue_weights': the six tongue weights, build_tongue_langues_metric.
+LANGUES_METRIC_PHI_DECAY = "phi_decay"
+LANGUES_METRIC_TONGUE_WEIGHTS = "tongue_weights"
+
+# The six Sacred Tongues and their weights, phi^k (docs/LANGUES_WEIGHTING_SYSTEM.md).
+# One tongue per complex Layer 1 dimension, in order: identity, intent,
+# trajectory, timing, commitment, signature.
+TONGUE_NAMES = ("KO", "AV", "RU", "CA", "UM", "DR")
+TONGUE_WEIGHTS = tuple(float(PHI**k) for k in range(6))
+
+TWO_PI = 2 * np.pi
+L1_TIMING_SCALE = 0.001  # timing units -> radians
+L1_PHASE_FIELDS = ("identity", "timing", "commitment")
 
 
 # =============================================================================
@@ -100,12 +142,41 @@ def layer_1_complex_context(
             np.exp(1j * identity),  # Identity as phase
             intent,  # Intent (complex)
             trajectory + 0j,  # Trajectory (real as complex)
-            np.exp(1j * timing * 0.001),  # Timing as phase
+            np.exp(1j * timing * L1_TIMING_SCALE),  # Timing as phase
             np.exp(1j * commitment),  # Commitment as phase
             signature + 0j,  # Signature (real as complex)
         ],
         dtype=complex,
     )
+
+
+def layer_1_phase_arguments(identity: float, timing: float, commitment: float) -> Dict[str, float]:
+    """The unwrapped angle, in radians, of each phase-encoded Layer 1 field.
+
+    Layer 1 keeps only e^{i*angle}, so two angles a whole number of turns apart
+    give the same state. These unwrapped angles let a caller tell them apart.
+    """
+    return {
+        "identity": float(identity),
+        "timing": float(timing) * L1_TIMING_SCALE,
+        "commitment": float(commitment),
+    }
+
+
+def layer_1_phase_turns(arguments: Dict[str, float], reference: Dict[str, float]) -> Dict[str, int]:
+    """Whole turns between each phase field and its reference value.
+
+    0 means the two angles are within half a turn of each other, so the phase
+    Layer 1 keeps is an honest reading of the difference. Anything else means
+    the wrap hid at least half a turn. A value that is not finite raises.
+    """
+    turns = {}
+    for name in L1_PHASE_FIELDS:
+        delta = float(arguments[name]) - float(reference[name])
+        if not np.isfinite(delta):
+            raise ValueError("Layer 1 phase arguments must be finite")
+        turns[name] = int(round(delta / TWO_PI))
+    return turns
 
 
 # =============================================================================
@@ -164,6 +235,29 @@ def build_langues_metric(dim: int, phi: float = PHI) -> np.ndarray:
     # G = A^T A guarantees PSD
     G = A.T @ A
     return G
+
+
+def build_tongue_langues_metric(dim: int, normalize: bool = False, phi: float = PHI) -> np.ndarray:
+    """The Layer 3 metric that carries the six tongue weights.
+
+    G is diagonal. Coordinate i belongs to tongue i mod D, where D = dim / 2 is
+    the number of complex Layer 1 dimensions, and its weight is phi^(i mod D):
+    KO 1.00, AV 1.62, RU 2.62, CA 4.24, UM 6.85, DR 11.09 for D = 6. In the
+    canonical Layer 2 order (real block, then imaginary block) the real and the
+    imaginary part of one dimension get the same tongue.
+
+    normalize=True divides by the sum of the D weights. That is the default
+    metric of layer3WeightedTransform in the TypeScript pipeline, so
+    layer_3_weighted(x, build_tongue_langues_metric(len(x), normalize=True))
+    equals the TypeScript Layer 3 output for the same x.
+    """
+    if not isinstance(dim, (int, np.integer)) or isinstance(dim, bool) or dim < 2 or dim % 2:
+        raise ValueError("the tongue metric needs an even dimension of at least 2")
+    half = int(dim) // 2
+    weights = np.array([phi ** (i % half) for i in range(int(dim))], dtype=np.float64)
+    if normalize:
+        weights = weights / float(sum(phi**k for k in range(half)))
+    return np.diag(weights)
 
 
 def layer_3_weighted(x: np.ndarray, G: np.ndarray = None) -> np.ndarray:
@@ -701,6 +795,19 @@ class RiskAssessment:
     coherence: float
     decision: str
 
+    @property
+    def canonical_decision(self) -> str:
+        """The canonical tier (ALLOW, QUARANTINE, ESCALATE, DENY) for `decision`.
+
+        `decision` keeps this pipeline's native label (ALLOW, REVIEW, DENY, SNAP).
+        """
+        return canonical_decision(self.decision)
+
+    @property
+    def fail_to_noise(self) -> bool:
+        """True when the native decision is SNAP: the response is noise."""
+        return decision_is_fail_to_noise(self.decision)
+
 
 def layer_13_decision(
     d_star: float,
@@ -827,9 +934,38 @@ class FourteenLayerPipeline:
         kappa_base: float = 0.1,
         boundary_threshold: float = 0.999,
         coherence_mode: str = COHERENCE_MODE_CALIBRATED,
+        l5_gate_mode: str = L5_GATE_BREATHING_ONLY,
+        phase_alias_mode: str = PHASE_ALIAS_GUARD,
+        langues_metric_mode: str = LANGUES_METRIC_TONGUE_WEIGHTS,
+        pd_mode: str = PD_MODE_OUTWARD,
     ):
         if coherence_mode not in (COHERENCE_MODE_CALIBRATED, COHERENCE_MODE_ABSOLUTE):
             raise ValueError("coherence_mode must be 'calibrated' or 'absolute'")
+        if l5_gate_mode not in (L5_GATE_INVARIANT_FLOOR, L5_GATE_BREATHING_ONLY):
+            raise ValueError("l5_gate_mode must be 'breathing_only' or 'invariant_floor'")
+        if pd_mode not in (PD_MODE_OUTWARD, PD_MODE_ABSOLUTE):
+            raise ValueError("pd_mode must be 'outward' or 'absolute'")
+        # l5_gate_mode: how Layer 13 reads distance while Layer 6 is breathing.
+        #   'breathing_only'  (primary and default, the rule the specification
+        #                     states): only the distances measured after the
+        #                     Layer 6 / Layer 7 map. A breathing factor above 1
+        #                     is stricter, below 1 is looser.
+        #   'invariant_floor' (labelled alternative): the Layer 5 distance from
+        #                     before breathing is a floor. Contraction then
+        #                     loosens nothing.
+        # Every Layer 13 record carries what the alternative would have decided
+        # (metrics["alternatives"]).
+        self.pd_mode = pd_mode
+        if phase_alias_mode not in (PHASE_ALIAS_GUARD, PHASE_ALIAS_WRAP):
+            raise ValueError("phase_alias_mode must be 'guard' or 'wrap'")
+        if langues_metric_mode not in (LANGUES_METRIC_PHI_DECAY, LANGUES_METRIC_TONGUE_WEIGHTS):
+            raise ValueError("langues_metric_mode must be 'phi_decay' or 'tongue_weights'")
+        # Each mode keeps the original rule in the tree as the primary one, and
+        # the layer record names the rule that fired (see the constants above).
+        self.l5_gate_mode = l5_gate_mode
+        self.phase_alias_mode = phase_alias_mode
+        self.langues_metric_mode = langues_metric_mode
+        self._phase_references = None
         # coherence_mode: how L13 reads the L9/L10 coherence of a request.
         #   'absolute'   (primary, the original rule): the coherence of the input
         #                itself, in [0, 1].
@@ -871,6 +1007,7 @@ class FourteenLayerPipeline:
             raise ValueError("Calibration requires at least one safe profile")
         centers = []
         baselines = []
+        phase_references = []
         for profile in safe_profiles:
             c = layer_1_complex_context(
                 identity=profile["identity"],
@@ -882,17 +1019,29 @@ class FourteenLayerPipeline:
             )
             x = layer_2_realify(c, order=L02_CANONICAL_ORDER)
             if self.langues_metric is None:
-                self.langues_metric = build_langues_metric(len(x))
+                self.langues_metric = self._build_metric(len(x))
             xw = layer_3_weighted(x, self.langues_metric)
             u_cal = layer_4_poincare(xw, self.alpha)
             centers.append(u_cal)
             # The safe profile's own L9/L10 coherence is the baseline that a
             # request near this realm is compared with (coherence_mode='calibrated').
             baselines.append(self._measure_coherence(c, x, 1 + 0j)["coherence"])
+            # The unwrapped angles of the phase-encoded fields, so a request a
+            # whole turn away is not read as this profile (phase_alias_mode='guard').
+            phase_references.append(
+                layer_1_phase_arguments(profile["identity"], profile["timing"], profile["commitment"])
+            )
         self.realm_centers = centers
         self.realm_centers_frame = REALM_FRAME_PRE_L6
         self._reference_center = centers[0].copy()
         self._coherence_baselines = baselines
+        self._phase_references = phase_references
+
+    def _build_metric(self, dim: int) -> np.ndarray:
+        """The Layer 3 metric named by langues_metric_mode."""
+        if self.langues_metric_mode == LANGUES_METRIC_TONGUE_WEIGHTS:
+            return build_tongue_langues_metric(dim)
+        return build_langues_metric(dim)
 
     def _measure_coherence(self, c: np.ndarray, x: np.ndarray, q: complex) -> Dict[str, Any]:
         """Layers 9 and 10 for one context: spectral and spin coherence.
@@ -978,7 +1127,21 @@ class FourteenLayerPipeline:
 
         # Layer 1: Complex Context
         c = layer_1_complex_context(identity, intent, trajectory, timing, commitment, signature)
-        self._record(1, "Complex Context", c, {"dim": len(c)})
+        phase_arguments = layer_1_phase_arguments(identity, timing, commitment)
+        self._record(
+            1,
+            "Complex Context",
+            c,
+            {
+                "dim": len(c),
+                # Which turn each phase-encoded field is on. The state keeps
+                # only the angle within the turn.
+                **{
+                    name + "_turn": float(np.floor(value / TWO_PI)) if np.isfinite(value) else float("nan")
+                    for name, value in phase_arguments.items()
+                },
+            },
+        )
 
         # Layer 2: Realification
         x = layer_2_realify(c, order=L02_CANONICAL_ORDER)
@@ -996,9 +1159,14 @@ class FourteenLayerPipeline:
 
         # Layer 3: Weighted Transform
         if self.langues_metric is None:
-            self.langues_metric = build_langues_metric(len(x))
+            self.langues_metric = self._build_metric(len(x))
         x_weighted = layer_3_weighted(x, self.langues_metric)
-        self._record(3, "Weighted Transform", x_weighted, {"norm": np.linalg.norm(x_weighted)})
+        self._record(
+            3,
+            "Weighted Transform",
+            x_weighted,
+            {"norm": np.linalg.norm(x_weighted), "metric_mode": self.langues_metric_mode},
+        )
 
         # Layer 4: Poincaré Embedding
         u = layer_4_poincare(x_weighted, self.alpha)
@@ -1015,31 +1183,70 @@ class FourteenLayerPipeline:
         )
 
         # Layer 5: Hyperbolic Distance vs reference state
-        # If no ref_u supplied: use realm center 0 (calibrated safe baseline) when
-        # available, else fall back to origin.  Using the calibration center means
-        # d_H ≈ 0 for a safe-profile input and is large for adversarial inputs,
-        # giving L12 H_d a meaningful governance signal without requiring the caller
-        # to always pass ref_u explicitly.
-        if ref_u is None:
-            if self._reference_center is not None:
-                ref_u = self._reference_center
-            else:
-                ref_u = np.zeros_like(u)
+        # The realm centres are needed here as well as in Layer 8.
+        if self.realm_centers is None:
+            self.realm_centers = generate_realm_centers(len(u))
+            self.realm_centers_frame = REALM_FRAME_PRE_L6
+        if self.realm_centers_frame != REALM_FRAME_PRE_L6:
+            raise ValueError("stored realm centers must use the PY_FULL14 pre-L6 frame")
+        # The invariant realm distance: this state against the stored centres,
+        # both before breathing. Layer 8 measures the same thing after the
+        # Layer 6 / Layer 7 map.
+        d_realm_invariant, realm_invariant = layer_8_multi_well(
+            u,
+            self.realm_centers,
+            state_frame=REALM_FRAME_PRE_L6,
+            centers_frame=REALM_FRAME_PRE_L6,
+        )
+        # If no ref_u supplied: use the calibrated safe centre nearest to this
+        # state when the pipeline is calibrated, else fall back to origin.  Using
+        # a calibration centre means d_H ≈ 0 for a safe-profile input and is
+        # large for adversarial inputs, giving L12 H_d a meaningful governance
+        # signal without requiring the caller to always pass ref_u explicitly.
+        # (Before 2026-12-03 the reference was always the FIRST calibrated
+        # profile. With three safe profiles calibrated, the second and third
+        # were never allowed: 0 of 400, against 200 of 200 for the first.)
+        if ref_u is not None:
+            reference_source = "caller"
+        elif self._reference_center is not None:
+            ref_u = self.realm_centers[realm_invariant]
+            reference_source = "nearest_calibrated_center"
+        else:
+            ref_u = np.zeros_like(u)
+            reference_source = "origin"
         d_H = layer_5_hyperbolic_distance(u, ref_u)
-        self._record(5, "Hyperbolic Distance", d_H, {"d_H": d_H})
+        self._record(
+            5,
+            "Hyperbolic Distance",
+            d_H,
+            {
+                "d_H": d_H,
+                "reference_source": reference_source,
+                "d_realm_invariant": d_realm_invariant,
+                "realm_invariant": realm_invariant,
+            },
+        )
 
         # Layer 6: Breathing Transform
         u_breath = layer_6_breathing(u, t)
-        # pd = phase deviation — norm shift induced by breathing (feeds L12 Cauchy Core)
-        pd = abs(np.linalg.norm(u_breath) - np.linalg.norm(u))
+        # pd = phase deviation — norm shift induced by breathing (feeds L12 Cauchy Core).
+        # The original form counts a shift in either direction; the direction-aware
+        # form counts only expansion (see PD_MODE_*).
+        norm_change = float(np.linalg.norm(u_breath) - np.linalg.norm(u))
+        pd_absolute = abs(norm_change)
+        pd_outward = max(norm_change, 0.0)
+        pd = pd_outward if self.pd_mode == PD_MODE_OUTWARD else pd_absolute
         self._record(
             6,
             "Breathing Transform",
             u_breath,
             {
                 "breathing_factor": breathing_factor(t),
-                "norm_change": np.linalg.norm(u_breath) - np.linalg.norm(u),
+                "norm_change": norm_change,
                 "pd": pd,
+                "pd_mode": self.pd_mode,
+                "pd_absolute": pd_absolute,
+                "pd_outward": pd_outward,
             },
         )
 
@@ -1071,11 +1278,6 @@ class FourteenLayerPipeline:
         # Layer 8: Multi-Well Realms
         # Centers are stored in the L4/pre-breath frame for durable calibration.
         # Compare only after carrying copies through this request's L6/L7 map.
-        if self.realm_centers is None:
-            self.realm_centers = generate_realm_centers(len(u))
-            self.realm_centers_frame = REALM_FRAME_PRE_L6
-        if self.realm_centers_frame != REALM_FRAME_PRE_L6:
-            raise ValueError("stored realm centers must use the PY_FULL14 pre-L6 frame")
         realm_centers_post_l7 = transform_realm_centers(self.realm_centers, t, phase_angle, translation)
         d_star, realm_idx = layer_8_multi_well(
             u_phase,
@@ -1154,12 +1356,18 @@ class FourteenLayerPipeline:
             composition_order=L07_CANONICAL_ORDER,
         )
         d_tri = layer_11_triadic_distance(u_phase, ref_u_post_l7, tau, ref_tau, eta, ref_eta, q, ref_q)
+        # The same triadic distance built on the Layer 5 distance itself: state
+        # and reference both before breathing. Its hyperbolic part is d_H.
+        d_tri_invariant = layer_11_triadic_distance(
+            u, np.asarray(ref_u, dtype=np.float64), tau, ref_tau, eta, ref_eta, q, ref_q
+        )
         self._record(
             11,
             "Triadic Distance",
             d_tri,
             {
                 "d_tri": d_tri,
+                "d_tri_invariant": d_tri_invariant,
                 "state_frame": REALM_FRAME_POST_L7,
                 "reference_frame": REALM_FRAME_POST_L7,
                 "reference_transformed": True,
@@ -1169,6 +1377,9 @@ class FourteenLayerPipeline:
         # Layer 12: Harmonic Scaling
         # Form B (base): S = 1/(1 + d_tri + 2*pd)  — bounded safety score
         H_d = layer_12_harmonic_scaling(d_tri, pd)
+        H_invariant = layer_12_harmonic_scaling(d_tri_invariant, pd)
+        # The original form of the same score (absolute phase deviation).
+        H_d_primary = layer_12_harmonic_scaling(d_tri, pd_absolute)
         # Form C (Cauchy Core): S_cc = 1/(1 + φ*d_H + 2*pd + κ(t)/d_H)
         # κ/d_H → ∞ as d_H→0 (white hole repulsion prevents singularity collapse)
         # κ/d_H → 0 as d_H→∞ (standard harmonic wall resumes)
@@ -1180,6 +1391,9 @@ class FourteenLayerPipeline:
             H_d,
             {
                 "H_d": H_d,
+                "H_invariant": H_invariant,
+                "H_d_primary": H_d_primary,
+                "pd_mode": self.pd_mode,
                 "S_cc": S_cc,
                 "kappa_t": kappa_t,
                 "d_H": d_H,
@@ -1190,7 +1404,64 @@ class FourteenLayerPipeline:
 
         # Layer 13: Decision & Risk
         coherence_used, coherence_mode_fired, coherence_baseline = self._coherence_for_decision(coherence, realm_idx)
-        risk = layer_13_decision(d_star, H_d, coherence_used, realm_idx, self.theta_1, self.theta_2)
+        # Primary rule (the original one): only the distances measured after the
+        # Layer 6 / Layer 7 map, with the original (absolute) phase deviation.
+        primary = layer_13_decision(d_star, H_d_primary, coherence_used, realm_idx, self.theta_1, self.theta_2)
+        # The same distance rule with this pipeline's pd_mode.
+        breathing_only = layer_13_decision(d_star, H_d, coherence_used, realm_idx, self.theta_1, self.theta_2)
+        # Labelled alternative, computed on every call: the Layer 5 distance is a
+        # floor. When Layer 6 contracts the ball the distances after it shrink
+        # (an input at invariant distance 1.67 read 0.13 at breathing factor 0.5,
+        # and went from REVIEW to ALLOW). The floor keeps the invariant reading;
+        # expansion still raises it.
+        d_floor = max(d_star, d_realm_invariant)
+        H_floor = min(H_d, H_invariant)
+        floor = layer_13_decision(d_floor, H_floor, coherence_used, realm_idx, self.theta_1, self.theta_2)
+        floor_fired = self.l5_gate_mode == L5_GATE_INVARIANT_FLOOR
+        risk = floor if floor_fired else breathing_only
+        d_gate, H_gate = (d_floor, H_floor) if floor_fired else (d_star, H_d)
+        alternatives = [
+            {
+                "rule": L5_GATE_INVARIANT_FLOOR,
+                "fired": floor_fired,
+                "decision": floor.decision,
+                "scaled_risk": floor.scaled_risk,
+                "d_gate": d_floor,
+                "H_gate": H_floor,
+            }
+        ]
+
+        # Whole-turn guard on the phase-encoded Layer 1 fields.
+        alias_status = "off"
+        alias_turns = {name: 0 for name in L1_PHASE_FIELDS}
+        if self.phase_alias_mode == PHASE_ALIAS_GUARD:
+            references = self._phase_references
+            if (
+                references is not None
+                and len(references) == len(self.realm_centers)
+                and 0 <= realm_invariant < len(references)
+            ):
+                alias_turns = layer_1_phase_turns(phase_arguments, references[realm_invariant])
+                if any(alias_turns.values()):
+                    # The state sits on the calibrated safe profile only because
+                    # Layer 1 dropped whole turns. It is a different input: DENY.
+                    # A SNAP stays a SNAP.
+                    alias_status = "fired"
+                    if risk.decision in ("ALLOW", "REVIEW"):
+                        deny_floor = self.theta_2 / (1.0 + self.theta_2)
+                        risk = RiskAssessment(
+                            risk.raw_risk,
+                            max(risk.scaled_risk, deny_floor),
+                            RiskLevel.HIGH,
+                            risk.realm_index,
+                            risk.coherence,
+                            "DENY",
+                        )
+                else:
+                    alias_status = "clear"
+            else:
+                # No calibrated profile to compare the unwrapped angles with.
+                alias_status = "no_reference"
         self._record(
             13,
             "Decision & Risk",
@@ -1200,6 +1471,17 @@ class FourteenLayerPipeline:
                 "scaled_risk": risk.scaled_risk,
                 "level": risk.level.value,
                 "decision": risk.decision,
+                "canonical_decision": risk.canonical_decision,
+                "fail_to_noise": risk.fail_to_noise,
+                "decision_primary": primary.decision,
+                "l5_gate_mode": self.l5_gate_mode,
+                "pd_mode": self.pd_mode,
+                "d_gate": d_gate,
+                "H_gate": H_gate,
+                "alternatives": alternatives,
+                "phase_alias_mode": self.phase_alias_mode,
+                "alias_guard": alias_status,
+                **{"alias_turns_" + name: alias_turns[name] for name in L1_PHASE_FIELDS},
                 "coherence_mode": coherence_mode_fired,
                 "coherence_absolute": coherence,
                 "coherence_baseline": coherence_baseline,

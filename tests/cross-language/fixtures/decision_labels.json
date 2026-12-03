@@ -1,0 +1,21 @@
+{
+  "description": "Layer 13 labels and their canonical tier. One copy for DECISION_CANONICAL_TIER in packages/kernel/src/pipeline14.ts and in src/symphonic_cipher/scbe_aethermoore/layer_contracts.py.",
+  "canonical": [
+    "ALLOW",
+    "QUARANTINE",
+    "ESCALATE",
+    "DENY"
+  ],
+  "tier": {
+    "ALLOW": "ALLOW",
+    "QUARANTINE": "QUARANTINE",
+    "REVIEW": "QUARANTINE",
+    "ESCALATE": "ESCALATE",
+    "DENY": "DENY",
+    "SNAP": "DENY"
+  },
+  "fail_to_noise": [
+    "SNAP"
+  ],
+  "unknown_label_tier": "DENY"
+}
