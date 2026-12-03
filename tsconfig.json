@@ -5,7 +5,9 @@
     "outDir": "dist",
     "composite": true,
     "skipLibCheck": true,
-    "noEmitOnError": true
+    "noEmitOnError": true,
+    "sourceMap": false,
+    "declarationMap": false
   },
   "include": [
     "src/**/*",

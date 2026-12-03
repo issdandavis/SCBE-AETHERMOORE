@@ -1,9 +1,15 @@
 /**
- * SCBE-AETHERMOORE v4.0.3
+ * SCBE-AETHERMOORE
  * Hyperbolic Geometry AI Safety & Governance Framework — 14-Layer Pipeline
  *
  * Patent Pending: USPTO #63/961,403
  * Author: Issac Daniel Davis
+ *
+ * The 14-layer pipeline itself is `scbe-aethermoore/pipeline14`:
+ *
+ * ```ts
+ * import { scbe14LayerPipeline } from 'scbe-aethermoore/pipeline14';
+ * ```
  *
  * Quick start
  * -----------
@@ -23,6 +29,8 @@
 // ── Public governance API (zero-config, no external deps) ────────────────────
 
 import { createHash } from 'crypto';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 /** Decision tier returned by scan(). */
 export type Decision = 'ALLOW' | 'QUARANTINE' | 'ESCALATE' | 'DENY';
@@ -369,7 +377,42 @@ export * from './governance/offline_mode.js';
 export * from './operator/index.js';
 
 // Version and Metadata
-export const VERSION = '4.3.0';
+
+/**
+ * The version in this package's own package.json.
+ *
+ * Read from the file, not typed here. (Until 2026-12-03 this was the literal
+ * '4.3.0', and it stayed '4.3.0' through the 4.3.1, 4.3.2, 4.3.3 and 4.3.4
+ * releases.)
+ */
+function readPackageVersion(): string {
+  // dist/src/index.js is two folders below package.json; src/index.ts is one.
+  for (const up of [['..', '..'], ['..']]) {
+    try {
+      const manifest = JSON.parse(readFileSync(join(__dirname, ...up, 'package.json'), 'utf8'));
+      if (manifest?.name === 'scbe-aethermoore' && typeof manifest.version === 'string') {
+        return manifest.version;
+      }
+    } catch {
+      // not there; try the next location
+    }
+  }
+  return 'unknown';
+}
+
+export const VERSION: string = readPackageVersion();
+
+/** U.S. provisional application number, filed 2026-01-15. An application, not an issued patent. */
+export const PATENT_APPLICATION_NUMBER = '63/961,403';
+/** Filing date of PATENT_APPLICATION_NUMBER. */
+export const PATENT_APPLICATION_FILED = '2026-01-15';
+/** No patent has issued. */
+export const PATENT_STATUS = 'pending';
+/**
+ * @deprecated This is an application number, not a patent number: no patent has
+ * issued. Use PATENT_APPLICATION_NUMBER and PATENT_STATUS. Kept, with its
+ * value unchanged, for code that already reads it.
+ */
 export const PATENT_NUMBER = 'USPTO #63/961,403';
 export const ARCHITECTURE_LAYERS = 14;
 

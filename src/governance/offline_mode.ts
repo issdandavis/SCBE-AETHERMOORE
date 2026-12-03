@@ -140,7 +140,10 @@ export const PQCrypto = {
     return { publicKey: keys.publicKey, secretKey: keys.secretKey };
   },
 
-  encapsulate(publicKey: Uint8Array) {
+  // The return type is written out. Left to inference, the published .d.ts named
+  // '@noble/post-quantum/utils', a path that package does not export, and a
+  // consumer compiling without skipLibCheck got error TS2307.
+  encapsulate(publicKey: Uint8Array): { cipherText: Uint8Array; sharedSecret: Uint8Array } {
     return ml_kem768.encapsulate(publicKey);
   },
 

@@ -49,6 +49,11 @@
       "import": "./dist/src/tokenizer/index.js",
       "require": "./dist/src/tokenizer/index.js"
     },
+    "./pipeline14": {
+      "types": "./dist/src/harmonic/pipeline14.d.ts",
+      "import": "./dist/src/harmonic/pipeline14.js",
+      "require": "./dist/src/harmonic/pipeline14.js"
+    },
     "./phdm": {
       "types": "./dist/src/harmonic/phdm.d.ts",
       "import": "./dist/src/harmonic/phdm.js",
@@ -78,7 +83,8 @@
       "types": "./dist/src/agentic/index.d.ts",
       "import": "./dist/src/agentic/index.js",
       "require": "./dist/src/agentic/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "bin",

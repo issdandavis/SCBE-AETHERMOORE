@@ -145,6 +145,11 @@ Default workdir:
 function parse(argv) {
   const args = { command: '', workdir: DEFAULT_WORKDIR, json: false, help: false };
   args.command = argv[2] || '';
+  // 'scbe-patent --help' asks for help. It is not an unknown command.
+  if (args.command === '--help' || args.command === '-h' || args.command === 'help') {
+    args.command = '';
+    args.help = true;
+  }
   for (let i = 3; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--workdir') {
@@ -454,7 +459,7 @@ function main() {
   const args = parse(process.argv);
   if (args.help || !args.command) {
     usage();
-    process.exitCode = args.command ? 0 : 1;
+    process.exitCode = args.help || args.command ? 0 : 1;
     return;
   }
 

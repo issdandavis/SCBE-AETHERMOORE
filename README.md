@@ -11,7 +11,7 @@ Post-quantum AI governance through geometric adversarial cost scaling.
 
 The full framework can apply hyperbolic geometry to semantic embeddings so adversarial drift carries increasing cost. The dependency-free scanner is a smaller deterministic prefilter: it uses located injection patterns and byte statistics, runs locally, and emits audit receipts. It is not a universal semantic detector. Optional geometry, governance, crypto, MCP, vision, and model integrations build on that verified front door.
 
-**npm** · **PyPI** · **Patent pending: USPTO #19/691,526 (non-provisional, filed 2026-05-28), claiming priority to provisional #63/961,403 (2026-01-15)** · **CAGE 1EXD5** · **SAM UEI J4NXHM6N5F59**
+**npm** · **PyPI** · **Patent pending: U.S. provisional application #63/961,403 (filed 2026-01-15); application #19/691,526 (filed 2026-05-28, same docket and title)** · **CAGE 1EXD5** · **SAM UEI J4NXHM6N5F59**
 
 ---
 
@@ -361,13 +361,12 @@ SCBE-AETHERMOORE has a government contracting surface.
 - **CAGE Code**: 1EXD5
 - **SAM UEI**: J4NXHM6N5F59
 - **SAM registration**: active as of 2026-04-13; verify current status at SAM.gov by UEI or CAGE
-- **Patent status**: patent pending. Non-provisional **#19/691,526** filed
-  2026-05-28 (micro entity, 35 USC 111(a), docket SCBE-2026-0001), claiming
-  priority to provisional **#63/961,403** filed 2026-01-15. **Neither is
-  examined.** No claims have been allowed or granted, no examiner or art unit
-  is assigned, and "patent pending" confers no enforceable rights. Publication
-  is expected ~2027-07; the application is not in the public USPTO API until
-  then. Note that `docs/legal/patent-workbench/` predates the 2026-07-24
+- **Patent status**: patent pending. Provisional application **#63/961,403**
+  filed 2026-01-15. Application **#19/691,526** filed 2026-05-28 under the same
+  docket (SCBE-2026-0001) and title. **Neither is examined.** No claims have
+  been allowed or granted, no examiner or art unit is assigned, and "patent
+  pending" confers no enforceable rights. Neither application is in the public
+  USPTO API. Note that `docs/legal/patent-workbench/` predates the 2026-07-24
   receipt confirmation and still describes 19/691,526 as unconfirmed.
 - **Relevant federal opportunity**: DARPA MATHBAC — active opportunity DARPA-PA-26-05 (published 2026-04-07, proposal deadline 2026-06-16); Proposers Day reference DARPA-SN-26-59
 - **Capability docs**: [M5 Mesh Product & Service Blueprint](docs/M5_MESH_PRODUCT_SERVICE_BLUEPRINT.md)
