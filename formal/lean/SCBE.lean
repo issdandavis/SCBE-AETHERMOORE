@@ -6,3 +6,8 @@ import SCBE.Codecs
 import SCBE.Vocabulary
 import SCBE.ProofLab
 import SCBE.TokenArrays
+import SCBE.Mobius
+import SCBE.Breathing
+import SCBE.PhiLadder
+import SCBE.Geodesic
+import SCBE.Langues
