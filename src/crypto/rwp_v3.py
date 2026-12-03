@@ -1,7 +1,7 @@
 """
 Real World Protocol v3.0 with Sacred Tongue Encoding
 ====================================================
-Integrates: Argon2id KDF → ML-KEM-768 → XChaCha20-Poly1305 → Sacred Tongues
+Integrates: Argon2id KDF → ML-KEM-768 → ChaCha20-Poly1305 → Sacred Tongues
 
 Last Updated: January 18, 2026
 Version: 3.0.0
@@ -9,7 +9,7 @@ Version: 3.0.0
 Security Stack:
 1. Argon2id KDF (RFC 9106) for password → key derivation
 2. ML-KEM-768 for quantum-resistant key exchange (optional)
-3. XChaCha20-Poly1305 for AEAD encryption
+3. ChaCha20-Poly1305 for AEAD encryption
 4. ML-DSA-65 for quantum-resistant signatures (optional)
 5. Sacred Tongue encoding for semantic binding
 
@@ -104,15 +104,15 @@ from .sacred_tongues import SACRED_TONGUE_TOKENIZER
 
 RWP_ENVELOPE_NONCE_LEN = 24
 CHACHA20_POLY1305_NONCE_LEN = 12
+RWP_AEAD_PROFILE = "chacha20-poly1305-rwp-nonce-v1"
 
 
 def _derive_chacha20poly1305_nonce(envelope_nonce: bytes) -> bytes:
     """Derive the 96-bit AEAD nonce from the RWP 24-byte envelope nonce.
 
-    RWP v3 serialized a 24-byte XChaCha-style nonce into the Sacred Tongues
-    envelope. The `cryptography` ChaCha20Poly1305 primitive uses the standard
-    12-byte nonce, so keep the wire contract stable and derive the AEAD nonce
-    from the full envelope nonce.
+    The RWP nonce profile hashes its domain prefix and all 24 wire bytes
+    with SHA-256, then uses the first 12 digest bytes. Legacy envelopes
+    containing a 12-byte nonce use those bytes directly.
     """
     if len(envelope_nonce) == CHACHA20_POLY1305_NONCE_LEN:
         return envelope_nonce
@@ -182,7 +182,7 @@ class RWPEnvelope:
     Structure (all fields encoded as Sacred Tongue tokens):
     - aad: Additional Authenticated Data (Avali)
     - salt: Argon2id salt (Runethic)
-    - nonce: XChaCha20 24-byte nonce (Kor'aelin)
+    - nonce: 24-byte RWP nonce for ChaCha20-Poly1305 (Kor'aelin)
     - ct: Ciphertext (Cassisivadan)
     - tag: Poly1305 MAC tag (Draumric)
     - ml_kem_ct: ML-KEM-768 encapsulated shared secret (optional, Umbroth)
@@ -200,7 +200,7 @@ class RWPEnvelope:
     def to_dict(self) -> Dict[str, Any]:
         """Serialize to JSON-compatible dict."""
         d = {
-            "version": ["rwp", "v3", "alpha"],  # Version marker
+            "version": ["rwp", "v3", RWP_AEAD_PROFILE],
             "aad": self.aad,
             "salt": self.salt,
             "nonce": self.nonce,
@@ -215,7 +215,10 @@ class RWPEnvelope:
 
     @classmethod
     def from_dict(cls, d: Dict) -> "RWPEnvelope":
-        """Deserialize from dict."""
+        """Read the named profile or the equivalent legacy Python wire format."""
+        legacy_version = ["rwp", "v3", "alpha"]
+        if d.get("version", legacy_version) not in (legacy_version, ["rwp", "v3", RWP_AEAD_PROFILE]):
+            raise ValueError("Unsupported RWP envelope version or AEAD profile")
         return cls(
             aad=d["aad"],
             salt=d["salt"],
@@ -239,7 +242,7 @@ class RWPv3Protocol:
     Security stack:
     1. Argon2id KDF (RFC 9106) for password → key derivation
     2. ML-KEM-768 for quantum-resistant key exchange (optional)
-    3. XChaCha20-Poly1305 for AEAD encryption
+    3. ChaCha20-Poly1305 for AEAD encryption
     4. ML-DSA-65 for quantum-resistant signatures (optional)
     5. Sacred Tongue encoding for semantic binding
     """
@@ -329,15 +332,9 @@ class RWPv3Protocol:
             key = bytes(a ^ b for a, b in zip(key, ml_kem_shared_secret[:32]))
 
         # AEAD encryption: ChaCha20-Poly1305 (over the KEM-augmented key)
-        if CHACHA_AVAILABLE:
-            aead_nonce = _derive_chacha20poly1305_nonce(nonce)
-            cipher = ChaCha20Poly1305(key)
-            ct_with_tag = cipher.encrypt(aead_nonce, plaintext, aad)
-            ct, tag = ct_with_tag[:-16], ct_with_tag[-16:]
-        else:
-            # Fallback: no encryption (NOT SECURE - for testing only)
-            ct = plaintext
-            tag = secrets.token_bytes(16)
+        aead_nonce = _derive_chacha20poly1305_nonce(nonce)
+        ct_with_tag = ChaCha20Poly1305(key).encrypt(aead_nonce, plaintext, aad)
+        ct, tag = ct_with_tag[:-16], ct_with_tag[-16:]
 
         # Optional ML-DSA-65 signature over the envelope material. (Receipt-level
         # signing is also available via agents/agent_bus_signing.EventSigner; this
@@ -391,11 +388,17 @@ class RWPv3Protocol:
         ct = self.tokenizer.decode_section("ct", envelope.ct)
         tag = self.tokenizer.decode_section("tag", envelope.tag)
 
-        # Derive decryption key (fallback to placeholder if KDF unavailable)
-        try:
-            key = self._derive_key(password, salt)
-        except Exception:
-            key = b"\x00" * 32
+        # A supplied verification key makes sender authentication mandatory.
+        if ml_dsa_public_key is not None:
+            if not self.enable_pqc or not ml_dsa_public_key or not envelope.ml_dsa_sig:
+                raise ValueError("ML-DSA-65 verification requires PQC, a public key, and a signature")
+            if len(ml_dsa_public_key) != self.sig.details["length_public_key"]:
+                raise ValueError("Invalid ML-DSA-65 verification key length")
+            signature = self.tokenizer.decode_section("tag", envelope.ml_dsa_sig)
+            if not self.sig.verify(aad + salt + nonce + ct + tag, signature, ml_dsa_public_key):
+                raise ValueError("ML-DSA-65 signature verification failed")
+
+        key = self._derive_key(password, salt)
 
         # Optional: Hybrid PQC key exchange — decapsulate with the recipient's
         # secret key and XOR the shared secret back out (mirror of encrypt()).
@@ -407,27 +410,11 @@ class RWPv3Protocol:
                 ml_kem_shared_secret = kem_opener.decap_secret(ml_kem_ct_bytes)
             key = bytes(a ^ b for a, b in zip(key, ml_kem_shared_secret[:32]))
 
-        # Optional: Verify signature
-        if self.enable_pqc and envelope.ml_dsa_sig and ml_dsa_public_key:
-            ml_dsa_sig_bytes = self.tokenizer.decode_section("tag", envelope.ml_dsa_sig)
-            message = aad + salt + nonce + ct + tag
-            is_valid = self.sig.verify(message, ml_dsa_sig_bytes, ml_dsa_public_key)
-            if not is_valid:
-                raise ValueError("ML-DSA-65 signature verification failed")
-
-        # AEAD decryption: ChaCha20-Poly1305
-        if CHACHA_AVAILABLE:
-            try:
-                aead_nonce = _derive_chacha20poly1305_nonce(nonce)
-                cipher = ChaCha20Poly1305(key)
-                plaintext = cipher.decrypt(aead_nonce, ct + tag, aad)
-            except Exception as e:
-                raise ValueError("AEAD authentication failed") from e
-        else:
-            # Fallback: no decryption (NOT SECURE - for testing only)
-            plaintext = ct
-
-        return plaintext
+        try:
+            aead_nonce = _derive_chacha20poly1305_nonce(nonce)
+            return ChaCha20Poly1305(key).decrypt(aead_nonce, ct + tag, aad)
+        except Exception as e:
+            raise ValueError("AEAD authentication failed") from e
 
 
 # ============================================================

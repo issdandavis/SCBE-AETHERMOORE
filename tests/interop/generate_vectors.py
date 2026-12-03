@@ -1,8 +1,9 @@
 """
 Generate test vectors for Python ↔ TypeScript interoperability testing.
 
-Since Python uses XChaCha20-Poly1305 (24-byte nonce) and TypeScript uses
-ChaCha20-Poly1305 (12-byte nonce), encryption interop isn't direct.
+Both implementations use ChaCha20-Poly1305. Python derives the AEAD nonce
+from a 24-byte envelope nonce; TypeScript generates a 12-byte nonce directly.
+Their default password KDFs also differ.
 
 This generates test vectors for:
 1. Sacred Tongue encoding (should be byte-identical across languages)

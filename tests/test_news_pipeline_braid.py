@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-import hashlib
+import base64
 import builtins
+import hashlib
 import json
 from types import SimpleNamespace
+
+import pytest
 
 from scripts.system import news_pipeline, pipeline_to_hf
 
@@ -186,3 +189,48 @@ def test_load_oqs_gracefully_handles_system_exit(monkeypatch):
 
     monkeypatch.setattr(builtins, "__import__", _boom)
     assert news_pipeline._load_oqs() is None
+
+
+def test_native_transport_uses_receiver_and_sender_keys(monkeypatch):
+    oqs = news_pipeline._OQS_MODULE
+    if oqs is None or "ML-DSA-65" not in oqs.get_enabled_sig_mechanisms():
+        pytest.skip("native ML-DSA-65 unavailable")
+    egged = news_pipeline.stage_egg({"hashes": {"chain_root": "training-sample"}, "title": "Test article"})
+    with oqs.KeyEncapsulation("ML-KEM-768") as recipient, oqs.Signature("ML-DSA-65") as signer:
+        recipient_key = recipient.generate_keypair()
+        signing_key = signer.generate_keypair()
+        encrypted = news_pipeline.stage_encrypt(egged, recipient_public_key=recipient_key)
+        signed = news_pipeline.stage_sign(encrypted, signer=signer, signing_public_key=signing_key)
+        packet = json.loads(json.dumps(signed["transport"]))
+        # The receiver knows only the serialized packet, its own keys and its trusted signer.
+        receiver_keys = dict(recipient=recipient, recipient_public_key=recipient_key, signing_public_key=signing_key)
+        assert news_pipeline.open_native_transport(packet, **receiver_keys) == base64.b64decode(egged["egg"]["yolk"])
+        with oqs.KeyEncapsulation("ML-KEM-768") as other_recipient:
+            other_key = other_recipient.generate_keypair()
+            with pytest.raises(ValueError, match="Unexpected transport key"):
+                news_pipeline.open_native_transport(
+                    packet, recipient=other_recipient, recipient_public_key=other_key, signing_public_key=signing_key
+                )
+        with oqs.Signature("ML-DSA-65") as other_sender:
+            other_key = other_sender.generate_keypair()
+            with pytest.raises(ValueError, match="Unexpected transport key"):
+                news_pipeline.open_native_transport(packet, **{**receiver_keys, "signing_public_key": other_key})
+        with pytest.raises(ValueError, match="signature verification failed"):
+            news_pipeline.open_native_transport({**packet, "region": "test-region"}, **receiver_keys)
+        with pytest.raises(ValueError, match="configured signer"):
+            news_pipeline.stage_sign(encrypted)
+        with pytest.raises(ValueError, match="recipient ML-KEM"):
+            news_pipeline.stage_encrypt(egged)
+
+    monkeypatch.setattr(news_pipeline, "_BRAID_AVAILABLE", False)
+    record, _ = news_pipeline.run_item(_sample_item(), 0)
+    receipt = record["stages"]["transport"]
+    assert receipt["record_kind"] == "training-receipt"
+    assert "ciphertext" not in receipt["encrypted_payload"]
+
+
+def test_explicit_transport_key_requires_native_provider(monkeypatch):
+    monkeypatch.setattr(news_pipeline, "_OQS_MODULE", None)
+    monkeypatch.setattr(news_pipeline, "LIBOQS_AVAILABLE", False)
+    with pytest.raises(RuntimeError, match="requires liboqs"):
+        news_pipeline.stage_encrypt(news_pipeline.stage_egg({}), recipient_public_key=b"test")

@@ -542,45 +542,46 @@ def _encrypt_hmac_only(plaintext: bytes, key: bytes) -> tuple[str, str, str]:
     return nonce.hex(), ct.hex(), tag[:32]
 
 
-def stage_encrypt(egged: dict) -> dict:
+def _news_key_context(egg_id: str, chain_root: str) -> bytes:
+    return hashlib.sha256(f"SCBE-TRANSPORT-KEY:{egg_id}:{chain_root}".encode()).digest()
+
+
+def stage_encrypt(egged: dict, *, recipient_public_key: bytes | None = None) -> dict:
     """Stage 5: encrypt Sacred Egg payload.
 
-    Crypto tier priority: liboqs ML-KEM-768 → cryptography AES-256-GCM → hmac-only.
-    Transport key is ephemeral (derived from egg_id + chain_root).
+    Native transport requires the intended recipient's ML-KEM-768 public key.
+    Without liboqs the pipeline generates a training example using public inputs.
     """
     egg = egged.get("egg", {})
     chain_root = egged.get("hashes", {}).get("chain_root", "")
     egg_id = egg.get("egg_id", "")
 
-    # Derive transport key from egg identity (deterministic, session-specific)
-    key_material = hashlib.sha256(f"SCBE-TRANSPORT-KEY:{egg_id}:{chain_root}".encode()).digest()
+    key_material = _news_key_context(egg_id, chain_root)
 
     plaintext = base64.b64decode(egg.get("yolk", ""))
 
     kem_meta: dict[str, Any] = {"tier": CRYPTO_TIER}
 
-    if LIBOQS_AVAILABLE:
-        try:
-            oqs = _load_oqs()
-            if oqs is None:
-                raise RuntimeError("oqs unavailable")
-
-            with oqs.KeyEncapsulation("ML-KEM-768") as kem:
-                pub = kem.generate_keypair()
-                ciphertext_kem, shared_secret = kem.encap_secret(pub)
-                transport_key = hashlib.sha256(shared_secret + key_material).digest()
-                nonce_hex, ct_hex, tag_hex = _encrypt_aes_gcm(plaintext, transport_key)
-                kem_meta.update(
-                    {
-                        "algorithm": "ML-KEM-768",
-                        "kem_ciphertext": ciphertext_kem.hex(),
-                        "kem_pk_len": len(pub),
-                        "kem_ct_len": len(ciphertext_kem),
-                    }
-                )
-        except Exception:
-            nonce_hex, ct_hex, tag_hex = _encrypt_hmac_only(plaintext, key_material)
-            kem_meta["tier"] = "hmac-fallback"
+    if LIBOQS_AVAILABLE or recipient_public_key is not None:
+        if _OQS_MODULE is None:
+            raise RuntimeError("Native news transport requires liboqs")
+        if not recipient_public_key:
+            raise ValueError("Native news transport requires a recipient ML-KEM-768 public key")
+        with _OQS_MODULE.KeyEncapsulation("ML-KEM-768") as kem:
+            if len(recipient_public_key) != kem.details["length_public_key"]:
+                raise ValueError("Invalid ML-KEM-768 public key length")
+            ciphertext_kem, shared_secret = kem.encap_secret(recipient_public_key)
+        transport_key = hashlib.sha256(shared_secret + key_material).digest()
+        nonce_hex, ct_hex, tag_hex = _encrypt_aes_gcm(plaintext, transport_key)
+        kem_meta.update(
+            {
+                "algorithm": "ML-KEM-768",
+                "recipient_key_id": hashlib.sha256(recipient_public_key).hexdigest(),
+                "kem_ciphertext": ciphertext_kem.hex(),
+                "kem_pk_len": len(recipient_public_key),
+                "kem_ct_len": len(ciphertext_kem),
+            }
+        )
     elif CRYPTOGRAPHY_AVAILABLE:
         nonce_hex, ct_hex, tag_hex = _encrypt_aes_gcm(plaintext, key_material)
         kem_meta["algorithm"] = "AES-256-GCM"
@@ -604,85 +605,138 @@ def stage_encrypt(egged: dict) -> dict:
 # ──────────────────────────────────────────────────────────────────────────────
 
 
-def stage_sign(encrypted: dict) -> dict:
-    """Stage 6: sign ciphertext with ML-DSA-65 (liboqs) or HMAC-SHA256 fallback.
+_NATIVE_PACKET_VERSION = "SCBE-NEWS-TRANSPORT-v2"
 
-    Returns the final transport envelope — everything needed to verify + decrypt
-    on the receiving end.
+
+def _native_packet_bytes(packet: dict) -> bytes:
+    return json.dumps(
+        {k: v for k, v in packet.items() if k != "signature"}, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+
+
+def stage_sign(encrypted: dict, *, signer=None, signing_public_key: bytes | None = None) -> dict:
+    """Return the complete native packet, or a receipt for a non-native training example.
+
+    For native transport, pass an initialized liboqs signer holding the sender's
+    private key and the corresponding public key. The receiver trusts its own copy.
     """
-    enc = encrypted.get("encrypted", {})
-    egg_id = encrypted.get("egg", {}).get("egg_id", "")
-    chain_root = encrypted.get("hashes", {}).get("chain_root", "")
-
-    # Blob to sign = ciphertext + auth_tag + egg_id + chain_root
-    blob = (
-        bytes.fromhex(enc.get("ciphertext", ""))
-        + bytes.fromhex(enc.get("auth_tag", ""))
-        + egg_id.encode()
-        + chain_root.encode()
-    )
-
-    sig_meta: dict[str, Any] = {}
-
-    if LIBOQS_AVAILABLE:
-        try:
-            oqs = _load_oqs()
-            if oqs is None:
-                raise RuntimeError("oqs unavailable")
-
-            alg = "ML-DSA-65"
-            try:
-                with oqs.Signature(alg) as signer:
-                    pub = signer.generate_keypair()
-                    signature = signer.sign(blob)
-                    sig_meta = {
-                        "algorithm": alg,
-                        "signature": signature.hex(),
-                        "sig_len": len(signature),
-                        "pk_len": len(pub),
-                    }
-            except (Exception, SystemExit):
-                alg = "Dilithium3"
-                with oqs.Signature(alg) as signer:
-                    pub = signer.generate_keypair()
-                    signature = signer.sign(blob)
-                    sig_meta = {
-                        "algorithm": alg,
-                        "signature": signature.hex(),
-                        "sig_len": len(signature),
-                        "pk_len": len(pub),
-                    }
-        except (Exception, SystemExit) as exc:
-            sig_meta = {
-                "algorithm": "HMAC-SHA256-fallback",
-                "signature": _hmac256(_CHAIN_KEY, blob),
-                "error": str(exc),
-            }
-    else:
-        sig_meta = {
-            "algorithm": "HMAC-SHA256",
-            "signature": _hmac256(_CHAIN_KEY, blob),
-            "blob_len": len(blob),
-        }
-
+    enc = encrypted["encrypted"]
+    egg_id = encrypted["egg"]["egg_id"]
+    chain_root = encrypted["hashes"]["chain_root"]
     transport_packet = {
-        "packet_version": "SCBE-NEWS-TRANSPORT-v1",
         "egg_id": egg_id,
         "chain_root": chain_root,
         "source": encrypted.get("source", ""),
         "region": encrypted.get("region", ""),
         "geo": {k: v for k, v in encrypted.get("geo", {}).items() if k in ("lat", "lon", "country", "tongue", "seal")},
-        # Ciphertext omitted from records; auth_tag + ciphertext_len are sufficient
-        # for training data — the actual bytes add ~2KB bloat per record.
-        "encrypted_payload": {k: v for k, v in enc.items() if k != "ciphertext"},
-        "signature": sig_meta,
-        "crypto_tier": CRYPTO_TIER,
+        "crypto_tier": enc["kem"]["tier"],
         "created_at": datetime.now(tz=timezone.utc).isoformat(),
     }
+    if enc["kem"].get("algorithm") == "ML-KEM-768":
+        if signer is None or not signing_public_key:
+            raise ValueError("Native news transport requires a configured signer and signing public key")
+        if signer.details["name"] not in ("ML-DSA-65", "Dilithium3"):
+            raise ValueError("Unsupported news signature algorithm")
+        if len(signing_public_key) != signer.details["length_public_key"]:
+            raise ValueError("Invalid news signing public key length")
+        transport_packet.update(
+            packet_version=_NATIVE_PACKET_VERSION,
+            encrypted_payload=enc,
+            signing_algorithm=signer.details["name"],
+            signing_key_id=hashlib.sha256(signing_public_key).hexdigest(),
+        )
+        message = _native_packet_bytes(transport_packet)
+        signature = signer.sign(message)
+        if not signer.verify(message, signature, signing_public_key):
+            raise ValueError("News signing key does not match the configured public key")
+        transport_packet["signature"] = {
+            "algorithm": signer.details["name"],
+            "signature": signature.hex(),
+            "sig_len": len(signature),
+            "pk_len": len(signing_public_key),
+        }
+    else:
+        if signer is not None or signing_public_key is not None or LIBOQS_AVAILABLE:
+            raise ValueError("Native news transport requires ML-KEM-768 encryption")
+        blob = bytes.fromhex(enc["ciphertext"]) + bytes.fromhex(enc["auth_tag"]) + egg_id.encode() + chain_root.encode()
+        transport_packet.update(
+            packet_version="SCBE-NEWS-TRANSPORT-v1",
+            record_kind="training-receipt",
+            encrypted_payload={k: v for k, v in enc.items() if k != "ciphertext"},
+            signature={"algorithm": "HMAC-SHA256", "signature": _hmac256(_CHAIN_KEY, blob), "blob_len": len(blob)},
+        )
 
     result = dict(encrypted)
     result["transport"] = transport_packet
     return result
+
+
+def open_native_transport(
+    packet: dict,
+    *,
+    recipient,
+    recipient_public_key: bytes,
+    signing_public_key: bytes,
+    signing_algorithm: str = "ML-DSA-65",
+) -> bytes:
+    """Verify with the trusted sender key, then open with the intended recipient's KEM handle."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    if packet["packet_version"] != _NATIVE_PACKET_VERSION or _OQS_MODULE is None:
+        raise ValueError("A native v2 transport packet and liboqs are required")
+    enc = packet["encrypted_payload"]
+    kem = enc["kem"]
+    sig = packet["signature"]
+    if (
+        signing_algorithm not in ("ML-DSA-65", "Dilithium3")
+        or packet["signing_algorithm"] != signing_algorithm
+        or sig["algorithm"] != signing_algorithm
+        or recipient.details["name"] != "ML-KEM-768"
+        or kem["algorithm"] != "ML-KEM-768"
+        or kem["recipient_key_id"] != hashlib.sha256(recipient_public_key).hexdigest()
+        or packet["signing_key_id"] != hashlib.sha256(signing_public_key).hexdigest()
+    ):
+        raise ValueError("Unexpected transport key or algorithm")
+    signature = bytes.fromhex(sig["signature"])
+    if sig["pk_len"] != len(signing_public_key) or sig["sig_len"] != len(signature):
+        raise ValueError("Incorrect packet signature dimensions")
+    with _OQS_MODULE.Signature(signing_algorithm) as verifier:
+        if len(signing_public_key) != verifier.details["length_public_key"]:
+            raise ValueError("Invalid news signing public key length")
+        if not verifier.verify(_native_packet_bytes(packet), signature, signing_public_key):
+            raise ValueError("News packet signature verification failed")
+    ciphertext_kem = bytes.fromhex(kem["kem_ciphertext"])
+    if len(ciphertext_kem) != recipient.details["length_ciphertext"]:
+        raise ValueError("Invalid ML-KEM-768 ciphertext length")
+    shared_secret = recipient.decap_secret(ciphertext_kem)
+    key_material = _news_key_context(packet["egg_id"], packet["chain_root"])
+    key = hashlib.sha256(shared_secret + key_material).digest()
+    return AESGCM(key).decrypt(bytes.fromhex(enc["nonce"]), bytes.fromhex(enc["ciphertext"] + enc["auth_tag"]), None)
+
+
+def _training_transport(egged: dict) -> tuple[dict, dict]:
+    if not LIBOQS_AVAILABLE:
+        encrypted = stage_encrypt(egged)
+        return encrypted, stage_sign(encrypted)
+
+    # Training has no external recipient. Keep disposable keys in memory through
+    # the receiver round trip, then discard them before publishing the receipt.
+    alg = "ML-DSA-65" if "ML-DSA-65" in _OQS_MODULE.get_enabled_sig_mechanisms() else "Dilithium3"
+    with _OQS_MODULE.KeyEncapsulation("ML-KEM-768") as recipient, _OQS_MODULE.Signature(alg) as signer:
+        recipient_pk = recipient.generate_keypair()
+        signing_pk = signer.generate_keypair()
+        encrypted = stage_encrypt(egged, recipient_public_key=recipient_pk)
+        signed = stage_sign(encrypted, signer=signer, signing_public_key=signing_pk)
+        received = open_native_transport(
+            signed["transport"],
+            recipient=recipient,
+            recipient_public_key=recipient_pk,
+            signing_public_key=signing_pk,
+            signing_algorithm=alg,
+        )
+        if received != base64.b64decode(egged["egg"]["yolk"]):
+            raise ValueError("News training packet round trip failed")
+        return encrypted, signed
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -835,11 +889,15 @@ def sft_egg_to_encrypted(egged: dict, encrypted: dict, idx: int) -> dict:
     egg = egged.get("egg", {})
     enc = encrypted.get("encrypted", {})
     kem = enc.get("kem", {})
+    key_instruction = (
+        "Use the recipient's ML-KEM-768 public key and bind the shared secret to the egg_id and chain_root. "
+        if kem.get("algorithm") == "ML-KEM-768"
+        else "Use the public egg identity to derive the training-only key. "
+    )
     return _sft(
         f"news:egg->encrypted:{idx}",
-        "Encrypt this Sacred Egg payload using the SCBE post-quantum transport protocol. "
-        "Derive an ephemeral transport key from the egg_id and chain_root. "
-        f"Apply {kem.get('algorithm', kem.get('tier', 'AES-256-GCM'))} encryption: "
+        f"Encrypt this Sacred Egg payload. {key_instruction}"
+        f"Apply {'the training stream cipher' if kem.get('tier') == 'hmac-only' else 'AES-256-GCM'} encryption: "
         "use a 12-byte random nonce, return the ciphertext and authentication tag as hex. "
         "Record the crypto tier (liboqs ML-KEM-768 / cryptography AES-GCM / hmac-only) "
         "so the training record captures which security level was active.",
@@ -861,13 +919,18 @@ def sft_egg_to_encrypted(egged: dict, encrypted: dict, idx: int) -> dict:
 def sft_encrypted_to_transport(encrypted: dict, signed: dict, idx: int) -> dict:
     pkt = signed.get("transport", {})
     sig = pkt.get("signature", {})
+    signed_content = (
+        "canonical packet metadata and encrypted payload"
+        if pkt.get("packet_version") == _NATIVE_PACKET_VERSION
+        else "ciphertext, authentication tag, egg_id and chain_root"
+    )
     return _sft(
         f"news:encrypted->transport:{idx}",
         "Assemble and sign the final post-quantum transport packet for this encrypted news egg. "
-        "Sign the ciphertext+auth_tag+egg_id+chain_root blob with "
+        f"Sign the {signed_content} with "
         f"{sig.get('algorithm', 'HMAC-SHA256')}. "
         "Attach the geographic seal, source metadata, and crypto tier. "
-        "This packet is the canonical SCBE-NEWS-TRANSPORT-v1 wire format.",
+        "Return a compact training receipt that omits the ciphertext.",
         {
             "egg_id": encrypted.get("egg", {}).get("egg_id", ""),
             "chain_root": encrypted.get("hashes", {}).get("chain_root", ""),
@@ -941,8 +1004,8 @@ def run_item(item: dict, idx: int) -> tuple[dict, list[dict]]:
     tokenized = stage_tokenize(geotagged)
     hashed = stage_hash(raw, geotagged, tokenized)
     egged = stage_egg(hashed)
-    encrypted = stage_encrypt(egged)
-    signed = stage_sign(encrypted)
+    encrypted, signed = _training_transport(egged)
+    training_payload = {k: v for k, v in encrypted["encrypted"].items() if k != "ciphertext"}
 
     record = {
         "pipeline_id": f"news-{datetime.now(tz=timezone.utc).date().isoformat()}:{idx:03d}",
@@ -962,8 +1025,12 @@ def run_item(item: dict, idx: int) -> tuple[dict, list[dict]]:
             },
             "hashes": hashed.get("hashes", {}),
             "egg": signed.get("egg", {}),
-            "encrypted": {k: v for k, v in signed.get("encrypted", {}).items() if k != "ciphertext"},
-            "transport": signed.get("transport", {}),
+            "encrypted": training_payload,
+            "transport": {
+                **signed["transport"],
+                "encrypted_payload": training_payload,
+                "record_kind": "training-receipt",
+            },
         },
         "crypto_tier": CRYPTO_TIER,
         "generated_at": datetime.now(tz=timezone.utc).isoformat(),

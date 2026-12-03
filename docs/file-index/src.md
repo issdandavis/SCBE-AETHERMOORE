@@ -562,7 +562,7 @@ Basis: **doc** = text written in the file (docstring, header comment, title); **
 | `quasicrystal_lattice.py` | Quasicrystal Lattice Verification System (SCBE v3.0) | doc |
 | `replayGuard.ts` | component: Replay Attack Prevention; module: crypto/replayGuard; file: replayGuard.ts | doc |
 | `replayStore.ts` | Abstracts replay detection storage to support both single-process and distributed deployments (MEDIUM-001 fix). | doc |
-| `rwp_v3.py` | Real World Protocol v3.0 with Sacred Tongue Encoding — Integrates: Argon2id KDF → ML-KEM-768 → XChaCha20-Poly1305 → Sacred Tongues | doc |
+| `rwp_v3.py` | Real World Protocol v3.0 with Sacred Tongue Encoding — Integrates: Argon2id KDF → optional ML-KEM-768 → ChaCha20-Poly1305 → Sacred Tongues | doc |
 | `sacred_eggs.py` | Sacred Eggs — Cryptographic Secret Containers for SCBE-AETHERMOORE | doc |
 | `sacred_tongue_payload_bijection.py` | Canonical JSON → bytes → Sacred Tongue tokens → bytes bijection for build artifacts. | doc |
 | `sacred_tongues.py` | Sacred Tongue Tokenizer - SS1 Spell-Text Encoding — Deterministic 256-word lists (16 prefixes × 16 suffixes) for each of the Six Sacred Tongues. | doc |

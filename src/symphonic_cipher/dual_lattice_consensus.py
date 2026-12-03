@@ -84,7 +84,9 @@ class DualLatticeConsensus:
     """
 
     def __init__(self, shared_seed: bytes = None):
-        self.seed = shared_seed or os.urandom(KEY_LEN)
+        # Omit the seed for normal provider-generated keys. Some native providers
+        # support random key generation only unless the pure key deriver is installed.
+        self.seed = shared_seed
         self.kem = MLKEM768(self.seed)
         self.dsa = MLDSA65(self.seed)
         self.session_keys: Dict[str, bytes] = {}
