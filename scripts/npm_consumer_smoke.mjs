@@ -91,6 +91,53 @@ assertIncludes(
   'root ESM API'
 );
 
+// The VERSION constant must be the installed package's own version. It was a
+// typed literal that stayed '4.3.0' through four releases (found 2026-12-03).
+assertIncludes(
+  run(
+    node,
+    [
+      '-e',
+      "const scbe=require('scbe-aethermoore'); const pkg=require('scbe-aethermoore/package.json'); if(scbe.VERSION!==pkg.version) throw new Error('VERSION '+scbe.VERSION+' != package.json '+pkg.version); console.log('version-match', scbe.VERSION===pkg.version);",
+    ],
+    { cwd: consumerDir }
+  ),
+  'version-match true',
+  'VERSION constant matches package.json'
+);
+if (rootPackage.exports['./package.json'] !== './package.json') {
+  throw new Error('package.json must be an export path');
+}
+
+// The 14-layer pipeline must be importable. Until 2026-12-03 no export path
+// reached it: the harmonic barrel leaves it out and deep imports are blocked.
+assertIncludes(
+  run(
+    node,
+    [
+      '-e',
+      "const p=require('scbe-aethermoore/pipeline14'); const r=p.scbe14LayerPipeline([1,2,3,4,5,6,0.1,0.2,0.3,0.4,0.5,0.6]); if(!['ALLOW','QUARANTINE','DENY'].includes(r.decision)) throw new Error('pipeline decision '+r.decision); console.log('pipeline-cjs', typeof p.scbe14LayerPipeline, typeof p.Pipeline14Session, p.canonicalDecision('REVIEW'));",
+    ],
+    { cwd: consumerDir }
+  ),
+  'pipeline-cjs function function QUARANTINE',
+  'pipeline14 CommonJS API'
+);
+
+assertIncludes(
+  run(
+    node,
+    [
+      '--input-type=module',
+      '-e',
+      "import { scbe14LayerPipeline, mobiusAdd, layer5HyperbolicDistance } from 'scbe-aethermoore/pipeline14'; const u=[0.3,-0.2,0.1,0.05], w=[-0.1,0.4,0.2,-0.3], a=[0.7,0,0,0]; const err=Math.abs(layer5HyperbolicDistance(mobiusAdd(a,u),mobiusAdd(a,w))-layer5HyperbolicDistance(u,w)); if(!(err<1e-8)) throw new Error('mobiusAdd is not an isometry: '+err); console.log('pipeline-esm', typeof scbe14LayerPipeline, err<1e-8);",
+    ],
+    { cwd: consumerDir }
+  ),
+  'pipeline-esm function true',
+  'pipeline14 ESM API and Mobius isometry'
+);
+
 const scanRecord = JSON.parse(
   run(node, [npxCli, 'scbe-scan', '--json', 'hello world'], { cwd: consumerDir })
 );
