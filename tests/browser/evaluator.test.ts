@@ -113,3 +113,66 @@ describe('BrowserActionEvaluator', () => {
     }
   });
 });
+
+// Regression for 2026-12-03: risk was MULTIPLIED by the L12 safety score, so it fell as a session got worse
+// (risk 0.9, 400 actions, 40 errors scored 0.060 against 0.062 for a brand-new session; everything was ALLOW).
+describe('BrowserActionEvaluator risk direction', () => {
+  const evaluator = new BrowserActionEvaluator();
+  const scroll: BrowserAction = { type: 'scroll', delta: { x: 0, y: 300 } };
+  const click: BrowserAction = { type: 'click', selector: '#a' };
+  const script: BrowserAction = { type: 'execute_script', script: '1' };
+  const unknownSite = makeObservation();
+  const state = (sessionRisk: number, actionCount: number, errorCount: number) => ({
+    sessionRisk,
+    actionCount,
+    errorCount,
+  });
+
+  it('scores a bad session above a clean one for the same action, and denies it', () => {
+    const clean = evaluator.evaluate(scroll, unknownSite, state(0, 0, 0));
+    const bad = evaluator.evaluate(scroll, unknownSite, state(0.9, 400, 40));
+    expect(bad.riskScore).toBeGreaterThan(clean.riskScore);
+    expect(bad.decision).toBe('DENY');
+  });
+
+  it('never lowers risk when session risk or errors rise', () => {
+    const sites = ['https://example.com', 'https://www.google.com', 'https://chase.com'];
+    for (const action of [scroll, click, script])
+      for (const url of sites)
+        for (const actionCount of [0, 10, 50, 200, 1000])
+          for (const errorCount of [0, 1, 5, 20])
+            for (let i = 0; i < 10; i++) {
+              const o = makeObservation({ page: { url } as BrowserObservation['page'] });
+              const sr = i / 10;
+              const base = evaluator.evaluate(action, o, state(sr, actionCount, errorCount));
+              const moreRisk = evaluator.evaluate(
+                action,
+                o,
+                state(sr + 0.1, actionCount, errorCount)
+              );
+              const moreErrors = evaluator.evaluate(
+                action,
+                o,
+                state(sr, actionCount, errorCount + 1)
+              );
+              expect(moreRisk.riskScore).toBeGreaterThanOrEqual(base.riskScore - 1e-12);
+              expect(moreErrors.riskScore).toBeGreaterThanOrEqual(base.riskScore - 1e-12);
+            }
+  });
+
+  it('does not escalate a clean session for its length alone', () => {
+    for (let actionCount = 0; actionCount <= 5000; actionCount += 50)
+      for (const action of [scroll, click]) {
+        const { decision } = evaluator.evaluate(action, unknownSite, state(0, actionCount, 0));
+        expect(['ALLOW', 'QUARANTINE']).toContain(decision);
+      }
+  });
+
+  it('reads errors as a rate: rare failures in a long session stay below ESCALATE, a run of them does not', () => {
+    const rare = evaluator.evaluate(click, unknownSite, state(0, 2000, 40));
+    const run = evaluator.evaluate(click, unknownSite, state(0, 15, 15));
+    expect(['ALLOW', 'QUARANTINE']).toContain(rare.decision);
+    expect(['ESCALATE', 'DENY']).toContain(run.decision);
+    expect(run.riskScore).toBeGreaterThan(rare.riskScore);
+  });
+});

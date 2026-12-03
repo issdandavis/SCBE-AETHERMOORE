@@ -7,9 +7,9 @@
  * Pipeline flow:
  * 1. Action → Semantic encoding (Polyglot L1-2)
  * 2. Position encoding (Aethercode L4 Poincaré)
- * 3. Hyperbolic distance metrics (L5)
- * 4. Harmonic scaling (L12)
- * 5. Risk decision (L13 with Hive Memory)
+ * 3. Hyperbolic distance from the session's safe profile (L5)
+ * 4. Harmonic wall H = 1 / (1 + d_H), a safety score in (0, 1] (L12)
+ * 5. Risk decision: Risk' = Risk_base / H, as in L13 (with Hive Memory)
  * 6. 4-tier decision: ALLOW / QUARANTINE / ESCALATE / DENY
  *
  * @module browser/evaluator
@@ -60,6 +60,9 @@ const THRESHOLDS = {
   /** Above this: DENY */
   deny: 0.85,
 };
+
+/** Fewest actions an error rate is taken over, so one early error is not read as a 100% failure rate. */
+const ERROR_RATE_FLOOR = 10;
 
 /** Tier requirements for actions */
 const TIER_REQUIREMENTS: Record<string, TongueCode> = {
@@ -279,14 +282,28 @@ function computeRiskScore(
     domainRisk
   );
 
-  // Safe origin position (center of Poincaré ball)
+  // Distance from the origin of the full position, kept for the audit record only: a clean session never
+  // sits at the origin (its CHARM coordinate is 1 - 0 = 1, and FLOW/LEDGER grow with ordinary use).
   const safeOrigin = new Array(sessionPosition.length).fill(0);
+  const originDistance = layer5HyperbolicDistance(sessionPosition, safeOrigin);
 
-  // Compute hyperbolic distance from safe state (L5)
-  const hyperbolicDist = layer5HyperbolicDistance(sessionPosition, safeOrigin);
+  // L5 drift: hyperbolic distance from the SAFE PROFILE of this session, i.e. the same domain with no
+  // accumulated risk and no errors. Session length is left out of the drift (actionCount 0 in both points);
+  // it still counts through temporalRisk below. A clean session therefore has drift 0 at any length.
+  // Errors enter as a RATE, errorCount / max(actionCount, ERROR_RATE_FLOOR), for the same reason: a raw count
+  // only grows, so an honest session failing 1 action in 50 reached DENY at action 306. Up to 10 actions the
+  // rate equals the old errorCount / 10 coordinate exactly. (The * 10 undoes the / 10 in encodeSessionPosition.)
+  const errorRate = sessionState.errorCount / Math.max(sessionState.actionCount, ERROR_RATE_FLOOR);
+  const driftPosition = encodeSessionPosition(
+    sessionState.sessionRisk,
+    0,
+    errorRate * 10,
+    domainRisk
+  );
+  const safeReference = encodeSessionPosition(0, 0, 0, domainRisk);
+  const hyperbolicDist = layer5HyperbolicDistance(driftPosition, safeReference);
 
-  // Apply harmonic scaling (L12)
-  // H(d) = φ^d where d is hyperbolic distance
+  // L12 harmonic wall: H(d) = 1 / (1 + d_H), a safety score in (0, 1]; 1 at the safe profile.
   const harmonicFactor = layer12HarmonicScaling(hyperbolicDist);
 
   // Compute temporal risk (based on action frequency)
@@ -299,8 +316,11 @@ function computeRiskScore(
   const baseRisk =
     actionRisk * 0.35 + domainRisk * 0.25 + temporalRisk * 0.2 + historicalRisk * 0.2;
 
-  // Apply harmonic scaling (makes risk grow super-exponentially near boundary)
-  const amplifiedRisk = Math.min(baseRisk * harmonicFactor, 1.0);
+  // L13 composition: Risk' = Risk_base / H (packages/kernel/src/pipeline14.ts layer13RiskDecision), so risk
+  // grows as the session drifts from its safe profile. Until 2026-12-03 this MULTIPLIED by H; once L12 became
+  // a 0-1 safety score (2026-02-07) that lowered risk as a session got worse: risk 0.9, 400 actions and 40
+  // errors scored 0.060, below a brand-new clean session (0.062), and everything was ALLOW.
+  const amplifiedRisk = Math.min(baseRisk / Math.max(harmonicFactor, 1e-10), 1.0);
 
   return {
     score: amplifiedRisk,
@@ -314,6 +334,10 @@ function computeRiskScore(
     pipelineOutputs: {
       semanticEncoding: realified,
       sessionPosition,
+      driftPosition,
+      safeReference,
+      originDistance,
+      errorRate,
       hyperbolicDistance: hyperbolicDist,
       harmonicFactor,
       baseRisk,

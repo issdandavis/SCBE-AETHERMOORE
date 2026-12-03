@@ -50,7 +50,13 @@ const RISK_INCREMENT_DENY = 0.15;
 const RISK_INCREMENT_ESCALATE = 0.08;
 
 /** Risk increase per QUARANTINE decision */
-const RISK_INCREMENT_QUARANTINE = 0.03;
+// QUARANTINE means "allowed, with monitoring" (canExecute stays true), and it is often earned by WHERE the agent
+// is (a bank, a shop), not by what it did. Since 2026-12-03 the evaluator divides by the L12 safety score, so
+// session risk really raises later scores; at the old 0.03 per QUARANTINE an honest session ratcheted itself to
+// DENY (500-step replay: bank clicks DENY from click 12, shop browsing from action 22, plain clicks on an unknown
+// site from action 117). The gate's own verdict is not evidence against the agent: errors, ESCALATE, DENY and
+// denied escalations still raise session risk.
+const RISK_INCREMENT_QUARANTINE = 0;
 
 // =============================================================================
 // SESSION MANAGER
