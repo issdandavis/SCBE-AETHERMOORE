@@ -3,7 +3,7 @@
 Which claims in the vault notes and five Notion pages hold, which do not, and what replaced them.
 Every PROVED line is a theorem in `formal/lean/SCBE/`, run against the pinned Lean 4.19.0 and
 Mathlib `c44e0c8`, using only the standard axioms. Receipt:
-`formal/lean/evidence/proof-hyperbolic-phi-langues-core-20261203-r4.json` (187 theorems). MEASURED lines come from
+`formal/lean/evidence/proof-hyperbolic-phi-langues-core-planet-20261203-r5.json` (192 theorems). MEASURED lines come from
 running the repo code or the spec's own formulas and parameters, and give the numbers.
 
 Status words: **PROVED** (Lean, every input), **CORRECTED** (the claim was off and the theorem
@@ -86,6 +86,54 @@ reaches "Demi", and the clip at 0 or 1 is never active in the steady state.
 | `d_H ∝ 1/(1 − ‖u‖)` near the boundary | REFUTED: `d_H(0, u) ≤ ln (2/(1 − ‖u‖))`, logarithmic. At `‖u‖ = 0.9999`, `d_H = 9.90` against `1/(1 − ‖u‖) = 10,000`. In float64 the largest radius below 1 caps `d_H(0, u)` at 37.43 | `ballArgument_origin_le`, `dist_origin_exp_le`, MEASURED |
 
 ## What this is not
+
+## New: planet key (drift-checked ML-KEM key from a context vector)
+
+`src/crypto/planet_key.py` combines an ML-KEM-768 shared secret with a context vector to make a
+key (HKDF-Extract), then splits it into subkeys (HKDF-Expand, RFC 5869). It also decodes the
+vector back from the key's coordinates. The vector is written in planet coordinates:
+
+- octave: the float64 power-of-two range |v| falls in, the outer region;
+- radius steps, split as shell, depth;
+- direction, in cells that shrink as the shell grows.
+
+Each coordinate is snapped with a code-offset helper: enrollment records where the true value sits
+inside its grid cell. The helper is public and signed with ML-DSA-65. Lean:
+`snap_tolerates_drift` (drift below half a step snaps back), `snap_detects_step` (a full step does
+not), `planet_split`, `planet_split_unique`, `shell_mono`.
+
+Sweep `scripts/planet_key_drift_sweep.py`, receipt `2026-12-03-planet-key-drift-sweep.json`:
+2,000 vectors, |v| log-uniform in [0.05, 5], real liboqs ML-KEM-768 and ML-DSA-65. All 2,000
+shared secrets were equal, all 2,000 helpers verified, and all 2,000 tampered helpers were rejected.
+Each cell is the fraction of vectors whose key matched after the drift.
+
+| Binding | 1 ulp | 1e-12 | 1e-9 | 1e-8 | 3e-8 | 1e-7 | 1e-6 | 1e-5 |
+|---|---|---|---|---|---|---|---|---|
+| raw float64 bytes of the ball point | 0.0005 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ball point snapped to the grid, no helper | 1 | 1 | 0.9955 | 0.975 | 0.933 | 0.7855 | 0.1025 | 0 |
+| planet coordinates with helper | 1 | 1 | 1 | 1 | 1 | 1 | 0.0145 | 0 |
+
+The grid step is `2⁻²⁰ ≈ 9.5e-7`, so drift of 1e-6 is a real change of context and the planet
+key rejects it.
+
+Past the float64 ball edge, 11 vectors in one direction with |v| from 11 to 1e300 gave:
+
+- planet coordinates: 11 distinct keys (octaves 3 to 997);
+- the grid-snapped ball point: 2 distinct keys, because they collapse;
+- raw bytes: 10, distinct only through rounding noise, and that binding fails every drift test.
+
+A 1-ulp drift kept the planet key in 200 of 200 cases at each scale 1e3, 1e6, 1e9, 1e12, 1e15,
+1e100 and 1e300.
+
+Two earlier versions fell short; the receipt is from the third:
+
+- The first used fixed-size direction cells. It lost to the plain grid at 1e-7 drift (0.724 against
+  0.7855): a drift of a short vector is a larger drift of its direction.
+- The second used a fixed radial step. It failed every 1-ulp drift at |v| = 1e12: one float64 ulp
+  there (1.2e-4) is wider than the grid step. The octave layer fixed this.
+
+Secrecy comes from ML-KEM. The helper reveals each coordinate's position inside its cell, not the
+cell.
 
 These are statements about the formulas as written. They are not a security claim. Coverage of
 any patent claim is an attorney's call. The Langues descent result concerns the Layer 3 metric

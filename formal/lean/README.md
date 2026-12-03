@@ -4,7 +4,7 @@ This project formalizes selected SCBE formulas and the contracts between encodin
 geometric scoring, directed routing, decisions and reference-state admission.
 It extends the repository's existing system map; it does not replace the runtime.
 
-The proof project contains **187 Lean theorems** (60 before the 3 December 2026
+The proof project contains **192 Lean theorems** (60 before the 3 December 2026
 extension, see below). The build and axiom
 audit are reproducible with `verify.py`. Formal results apply to the definitions
 and hypotheses written in these files. Python correspondence is a separate,
@@ -35,6 +35,7 @@ extension and cross-platform vocabulary-hash normalization.
 | `SCBE/PhiLadder.lean` | `phi` is the golden ratio; counter-weight `w (1 - 1/phi)` demotes a tongue by two steps and not one; `Lambda / phi^k = 3/2 phi^(2-k)`; boundary tension `phi^(i + 1/2)` with dampening falling outward; integer multiples of adjacent tongue periods never coincide (irrationality); the points at radii `1/phi`, `1/phi²`, `1/phi³` lie at distances exactly `3 log phi`, `log √5`, `log phi`, and `1/phi` to `1/phi²` is `log (phi³/√5)` | Exact real arithmetic; weights `phi^k` and `Lambda = 3/2 phi²` as defined in the 2026-03-24 vault note; "most irrational" (Hurwitz) is not formalized |
 | `SCBE/Geodesic.lean` | `poincare_geodesic` (`src/crypto/hyperbolic_viz.py`) is an exact constant-speed geodesic: endpoints `u` and `v`, distance `2ts` from `u` and `2(1-t)s` to `v`, and the code's direction `-u ⊕ v` is `tanh s • e`; two points on one ray are `2|a-b|` apart; negation keeps the radius, so a negative sign does not move a point toward the boundary; the old `≥ 1` clamp in `project_to_poincare_with_realm` capped the radius at `ln 39 ≈ 3.664` and was not monotone (norm 0.99 lands farther out than norm 2); `tanhProject`, which the code uses since 2026-12-03, puts `v` at radius exactly `2‖v‖` and is strictly monotone | Unit direction `e`; `‖u‖ < 1`; clamp `ε ≥ 0` as in the code's `1e-6`; distances stated as `ballArgument = cosh (distance)` |
 | `SCBE/Langues.lean` | Langues metric `Σ w e^{β(d+s)}`: positive; strictly increasing in each deviation; unique minimum at the ideal state at every phase; each term inside the breathing band `[w e^{β(d-1)}, w e^{β(d+1)}]`; a phase and its antiphase average to `w e^{βd} cosh(β sin θ) ≥ w e^{βd}`. Flux: `ν_min L ≤ L_f ≤ L`, `L_f` increasing in every `ν`, `n ν_min ≤ D_f ≤ n`, the clip stays in `[ν_min, 1]`; the closed form `ν̄ + σ/(κ²+Ω²)(κ sin Ωt − Ω cos Ωt) + C e^{−κt}` solves the flux ODE and swings at most `σ/√(κ²+Ω²)` around `ν̄`. Lyapunov: the spec's `V = L(x,t) − L(μ,t)` rises with the phase while `x` stands still; a clamped descent on the deviation never rises and reaches the ideal after at most `d₀ e^{β}/c` steps under any breathing schedule | Weights and growth rates nonnegative (positive for strictness); breathing value `s ∈ [-1, 1]`; `κ² + Ω² > 0`; discrete descent `d ← max 0 (d − c e^{β(d+s)})`. This is the Layer 3 metric only, not the enforcement-state stability of innovation 4 |
+| `SCBE/PlanetKey.lean` | Code-offset snapping for `src/crypto/planet_key.py`: with `k = round (x/g)` and offset `x − k g`, any `x'` within `g/2` of `x` snaps back to `k`, and a drift of one full step lands on `k + 1`; radius steps split uniquely as `shell · m + depth` with `0 ≤ depth < m`, and shells are monotone in the radius | Step `g > 0`; round half up (`⌊x + 1/2⌋`), as the Python `snap` computes it. Key secrecy is ML-KEM's, not a consequence of these theorems |
 | `SCBE/CoreTheorems.lean` | Notion formula sheet and Core Theorems 1 and 3. Contexts in `[0, 1]⁶` with weights `diag(1, 1, 1, 1.5, 2.25, 3.375)` have squared distance `≤ 81/8`, so `d_level = min(6, ⌊d⌋) ≤ 3` and `H` never exceeds `1.5⁹ ≈ 38.44`; under constant disagreement trust is `0.9ⁿ` and ten consecutive rounds below `0.3` first end at round 21; the gate `E < μ − kσ` admits at most `1/k²` of the valid patterns for any distribution (`≤ 1/9` at `k = 3`); polar form is unique on `(0, ∞) × (−π, π]` and not injective at `A = 0`; `arg` never reaches the UM or DR sectors, and reaches CA only on the negative reals; `tanhProject` stays inside the ball at radius `2α‖x‖`; `d_H(0, x) ≤ ln (2/(1 − ‖x‖))`, so distance grows logarithmically toward the boundary | Components normalised to `[0, 1]` as the sheet states; `σ` only needs `Σ (E − μ)² ≤ N σ²`; real arithmetic (float64 `tanh` is exactly 1 past `|r| ≈ 19`, which is outside these statements) |
 
 For an annotated first session, start with [PROOF_LAB.md](PROOF_LAB.md). A
@@ -183,13 +184,14 @@ descent statement for the Layer 3 metric only.)
 
 ## 3 December 2026 extension
 
-Receipt: [evidence/proof-hyperbolic-phi-langues-core-20261203-r4.json](evidence/proof-hyperbolic-phi-langues-core-20261203-r4.json)
-(187 theorems), checked on Windows with the pinned Lean 4.19.0 and Mathlib
+Receipt: [evidence/proof-hyperbolic-phi-langues-core-planet-20261203-r5.json](evidence/proof-hyperbolic-phi-langues-core-planet-20261203-r5.json)
+(192 theorems), checked on Windows with the pinned Lean 4.19.0 and Mathlib
 `c44e0c8`. Before the extension the same checker passed the original 60 theorems
 on this machine. The earlier receipts of the same day are kept as history:
 `proof-hyperbolic-phi-20261203.json` (126 theorems), `-r2.json` (127, after
 `mobiusAdd_not_mirror_equivariant` was added) and
-`proof-hyperbolic-phi-langues-20261203-r3.json` (165, before `CoreTheorems.lean`).
+`proof-hyperbolic-phi-langues-20261203-r3.json` (165, before `CoreTheorems.lean`) and
+`proof-hyperbolic-phi-langues-core-20261203-r4.json` (187, before `PlanetKey.lean`).
 
 What the new files settle, and what they correct:
 
