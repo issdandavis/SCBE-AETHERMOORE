@@ -114,6 +114,8 @@ export class BrowserSession {
     governance: GovernanceResult;
     canExecute: boolean;
     escalationRequired?: EscalationRequest;
+    /** ID of the history entry for this evaluation; pass it to recordResult. */
+    entryId: string;
   }> {
     // Update last action time
     this.state.lastActionAt = Date.now();
@@ -156,7 +158,7 @@ export class BrowserSession {
       canExecute,
     });
 
-    return { governance, canExecute, escalationRequired };
+    return { governance, canExecute, escalationRequired, entryId: historyEntry.id };
   }
 
   /**
@@ -165,8 +167,21 @@ export class BrowserSession {
   recordResult(entryId: string, result: ActionResult, observationAfter?: BrowserObservation): void {
     const entry = this.history.find((h) => h.id === entryId);
     if (entry) {
+      const firstResult = entry.result === undefined;
       entry.result = result;
       entry.observationAfter = observationAfter;
+
+      // QUARANTINE means "run it, with monitoring", so the risk it added at
+      // decision time is provisional. When the monitored action completes
+      // successfully the charge is returned; when it fails, or never runs, the
+      // charge stays. Without this the enforcement state has no way down: every
+      // monitored action adds risk, more risk means more monitored actions, and
+      // a session with no errors at all ran away to sessionRisk = 1 and was
+      // denied for good (measured 2026-12-03: after 70 actions on an ordinary
+      // site, after 10 on a banking site).
+      if (firstResult && result.success && entry.governance.decision === 'QUARANTINE') {
+        this.state.sessionRisk = Math.max(this.state.sessionRisk - RISK_INCREMENT_QUARANTINE, 0);
+      }
     }
 
     // Update action count
