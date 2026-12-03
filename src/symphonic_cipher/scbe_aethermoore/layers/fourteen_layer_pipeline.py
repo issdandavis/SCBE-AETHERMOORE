@@ -64,6 +64,9 @@ N_REALMS = 5  # Number of multi-well realms
 THETA_1 = 0.5  # Low risk threshold
 THETA_2 = 2.0  # High risk threshold
 EPS = 1e-10  # Numerical stability
+# How Layer 13 reads coherence (see FourteenLayerPipeline.__init__)
+COHERENCE_MODE_ABSOLUTE = "absolute"  # primary: the input's own coherence
+COHERENCE_MODE_CALIBRATED = "calibrated"  # relative to the calibrated safe profile
 
 
 # =============================================================================
@@ -823,7 +826,21 @@ class FourteenLayerPipeline:
         theta_2: float = THETA_2,
         kappa_base: float = 0.1,
         boundary_threshold: float = 0.999,
+        coherence_mode: str = COHERENCE_MODE_CALIBRATED,
     ):
+        if coherence_mode not in (COHERENCE_MODE_CALIBRATED, COHERENCE_MODE_ABSOLUTE):
+            raise ValueError("coherence_mode must be 'calibrated' or 'absolute'")
+        # coherence_mode: how L13 reads the L9/L10 coherence of a request.
+        #   'absolute'   (primary, the original rule): the coherence of the input
+        #                itself, in [0, 1].
+        #   'calibrated' (default): the share of the nearest calibrated safe
+        #                profile's coherence that the input keeps, capped at 1.
+        #                It applies only after calibrate(); an uncalibrated
+        #                pipeline always uses 'absolute'.
+        # Both rules stay in the tree, and the Layer 13 record names the one
+        # that fired (metrics["coherence_mode"]).
+        self.coherence_mode = coherence_mode
+        self._coherence_baselines = None
         self.alpha = alpha
         self.R = R
         self.theta_1 = theta_1
@@ -853,6 +870,7 @@ class FourteenLayerPipeline:
         if not safe_profiles:
             raise ValueError("Calibration requires at least one safe profile")
         centers = []
+        baselines = []
         for profile in safe_profiles:
             c = layer_1_complex_context(
                 identity=profile["identity"],
@@ -868,9 +886,65 @@ class FourteenLayerPipeline:
             xw = layer_3_weighted(x, self.langues_metric)
             u_cal = layer_4_poincare(xw, self.alpha)
             centers.append(u_cal)
+            # The safe profile's own L9/L10 coherence is the baseline that a
+            # request near this realm is compared with (coherence_mode='calibrated').
+            baselines.append(self._measure_coherence(c, x, 1 + 0j)["coherence"])
         self.realm_centers = centers
         self.realm_centers_frame = REALM_FRAME_PRE_L6
         self._reference_center = centers[0].copy()
+        self._coherence_baselines = baselines
+
+    def _measure_coherence(self, c: np.ndarray, x: np.ndarray, q: complex) -> Dict[str, Any]:
+        """Layers 9 and 10 for one context: spectral and spin coherence.
+
+        One code path for calibrate() and process(), so a safe profile and a
+        live request are always measured the same way.
+        """
+        spectral = layer_9_spectral_observation(x, sample_rate=1.0)
+        S_spec = spectral.decision_value()
+        if _USE_47D_SPIN:
+            # θ_l = angle(c[l]) — tongue phase from L1 complex context
+            # ψ_l = imag(c[l])  — self-imaginary DOF (internal rotation per tongue)
+            tongue_phases = np.angle(c)  # (6,) radians
+            psi = np.imag(c).astype(np.float64)  # (6,) self-imaginary DOF
+            spin_result = _spin_coherence_47d(tongue_phases, psi)
+            C_spin = spin_result.c_spin  # [0,1]
+            C_spin_raw = None
+        else:
+            spin_result = None
+            C_spin_raw = layer_10_spin_coherence(q)
+            C_spin = (C_spin_raw + 1) / 2  # map [-1,1] → [0,1]
+        return {
+            "spectral": spectral,
+            "S_spec": S_spec,
+            "spin_result": spin_result,
+            "C_spin_raw": C_spin_raw,
+            "C_spin": C_spin,
+            "coherence": 0.5 * (S_spec + C_spin),
+        }
+
+    def _coherence_for_decision(self, coherence: float, realm_idx: int) -> Tuple[float, str, float]:
+        """Return (coherence L13 uses, the rule that fired, the baseline).
+
+        'calibrated': min(1, coherence / baseline) for the realm L8 chose. A
+        request that keeps all of the safe profile's coherence scores 1; a
+        request with zero coherence still scores 0. Any case with no usable
+        baseline falls back to the primary 'absolute' rule.
+        """
+        baselines = self._coherence_baselines
+        if (
+            self.coherence_mode == COHERENCE_MODE_CALIBRATED
+            and baselines is not None
+            and self.realm_centers is not None
+            and len(baselines) == len(self.realm_centers)
+            and 0 <= realm_idx < len(baselines)
+            and _finite_scalar(baselines[realm_idx])
+            and baselines[realm_idx] > EPS
+            and _finite_scalar(coherence)
+        ):
+            baseline = float(baselines[realm_idx])
+            return min(1.0, max(0.0, float(coherence) / baseline)), COHERENCE_MODE_CALIBRATED, baseline
+        return coherence, COHERENCE_MODE_ABSOLUTE, 1.0
 
     def process(
         self,
@@ -1027,8 +1101,9 @@ class FourteenLayerPipeline:
         )
 
         # Layer 9: Spectral Coherence (using realified signal)
-        spectral = layer_9_spectral_observation(x, sample_rate=1.0)
-        S_spec = spectral.decision_value()
+        measured = self._measure_coherence(c, x, q)
+        spectral = measured["spectral"]
+        S_spec = measured["S_spec"]
         self._record(
             9,
             "Spectral Coherence",
@@ -1042,14 +1117,10 @@ class FourteenLayerPipeline:
         )
 
         # Layer 10: Spin Coherence — 47D if available, else legacy 6D from q
+        C_spin = measured["C_spin"]
+        coherence = measured["coherence"]
         if _USE_47D_SPIN:
-            # θ_l = angle(c[l]) — tongue phase from L1 complex context
-            # ψ_l = imag(c[l])  — self-imaginary DOF (internal rotation per tongue)
-            tongue_phases = np.angle(c)  # (6,) radians
-            psi = np.imag(c).astype(np.float64)  # (6,) self-imaginary DOF
-            spin_result = _spin_coherence_47d(tongue_phases, psi)
-            C_spin = spin_result.c_spin  # [0,1]
-            coherence = 0.5 * (S_spec + C_spin)
+            spin_result = measured["spin_result"]
             self._record(
                 10,
                 "Spin Coherence (47D)",
@@ -1062,9 +1133,7 @@ class FourteenLayerPipeline:
                 },
             )
         else:
-            C_spin_raw = layer_10_spin_coherence(q)
-            C_spin = (C_spin_raw + 1) / 2  # map [-1,1] → [0,1]
-            coherence = 0.5 * (S_spec + C_spin)
+            C_spin_raw = measured["C_spin_raw"]
             self._record(10, "Spin Coherence", C_spin_raw, {"C_spin": C_spin_raw, "47d": False})
 
         # κ(t) — Cauchy Core repulsion strength, feeds L12 Form C
@@ -1072,8 +1141,30 @@ class FourteenLayerPipeline:
         kappa_t = self.kappa_base * (1.0 + C_spin)
 
         # Layer 11: Triadic Distance
-        d_tri = layer_11_triadic_distance(u_phase, ref_u, tau, ref_tau, eta, ref_eta, q, ref_q)
-        self._record(11, "Triadic Distance", d_tri, {"d_tri": d_tri})
+        # ref_u is stored in the L4/pre-breath frame, like the realm centres.
+        # Carry a copy through this request's L6/L7 map before comparing it with
+        # u_phase, the same as Layer 8 does. (Before 2026-12-03 the post-L7 state
+        # was compared with the pre-L6 reference, so an unchanged safe input read
+        # as d_tri ≈ 5.3 whenever the breathing factor was not 1 or phase_angle
+        # was not 0, and was denied.)
+        ref_u_post_l7 = layer_7_phase(
+            layer_6_breathing(np.asarray(ref_u, dtype=np.float64), t),
+            phase_angle,
+            translation,
+            composition_order=L07_CANONICAL_ORDER,
+        )
+        d_tri = layer_11_triadic_distance(u_phase, ref_u_post_l7, tau, ref_tau, eta, ref_eta, q, ref_q)
+        self._record(
+            11,
+            "Triadic Distance",
+            d_tri,
+            {
+                "d_tri": d_tri,
+                "state_frame": REALM_FRAME_POST_L7,
+                "reference_frame": REALM_FRAME_POST_L7,
+                "reference_transformed": True,
+            },
+        )
 
         # Layer 12: Harmonic Scaling
         # Form B (base): S = 1/(1 + d_tri + 2*pd)  — bounded safety score
@@ -1098,7 +1189,8 @@ class FourteenLayerPipeline:
         )
 
         # Layer 13: Decision & Risk
-        risk = layer_13_decision(d_star, H_d, coherence, realm_idx, self.theta_1, self.theta_2)
+        coherence_used, coherence_mode_fired, coherence_baseline = self._coherence_for_decision(coherence, realm_idx)
+        risk = layer_13_decision(d_star, H_d, coherence_used, realm_idx, self.theta_1, self.theta_2)
         self._record(
             13,
             "Decision & Risk",
@@ -1108,6 +1200,10 @@ class FourteenLayerPipeline:
                 "scaled_risk": risk.scaled_risk,
                 "level": risk.level.value,
                 "decision": risk.decision,
+                "coherence_mode": coherence_mode_fired,
+                "coherence_absolute": coherence,
+                "coherence_baseline": coherence_baseline,
+                "coherence_used": coherence_used,
             },
         )
 

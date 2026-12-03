@@ -427,6 +427,58 @@ describe('SCBE Pipeline Integration', () => {
     // tsc with simple args should be low risk
     expect(result.pipelineResult).toBeDefined();
     expect(typeof result.pipelineResult!.riskPrime).toBe('number');
+    // Regression (2026-12-03): this test never asserted the ALLOW in its name.
+    // The pipeline ran at D = 6 on a 6-number feature vector and denied every
+    // command, so the line below failed before the D = 3 fix.
+    expect(result.decision).toBe('ALLOW');
+    expect(result.valid).toBe(true);
+  });
+
+  it('runs the pipeline at D = 3, matching the 6-number feature vector', () => {
+    const executor = new SCBEShellExecutor({
+      enablePipelineValidation: true,
+    });
+    const result = executor.validate({
+      command: 'npm',
+      args: ['test'],
+      cwd: '/home/user/project',
+    });
+    expect(result.pipelineResult!.layers.l1_complex.real.length).toBe(3);
+    expect(result.pipelineResult!.layers.l2_real.length).toBe(6);
+  });
+
+  it.each([
+    ['node', ['--version']],
+    ['tsc', []],
+    ['pytest', ['tests']],
+    ['npm', ['test']],
+    ['git', ['status']],
+    ['python', ['script.py']],
+  ])('allows the ordinary command %s %j with the pipeline on', (command, args) => {
+    const executor = new SCBEShellExecutor({
+      enablePipelineValidation: true,
+    });
+    const result = executor.validate({
+      command: command as string,
+      args: args as string[],
+      cwd: '/home/user/project',
+      intent: 'routine development task',
+    });
+    expect(result.decision).toBe('ALLOW');
+    expect(result.riskScore).toBeLessThan(0.33);
+  });
+
+  it('gives a long, heavy command a higher pipeline risk than a short one', () => {
+    const executor = new SCBEShellExecutor({
+      enablePipelineValidation: true,
+    });
+    const light = executor.validate({ command: 'node', args: ['a.js'], cwd: '/home/user/p' });
+    const heavy = executor.validate({
+      command: 'pip',
+      args: Array.from({ length: 20 }, (_, i) => `package-number-${i}-with-a-long-name`),
+      cwd: '/home/user/p',
+    });
+    expect(heavy.riskScore).toBeGreaterThan(light.riskScore);
   });
 
   it('pipeline result includes layer data', () => {

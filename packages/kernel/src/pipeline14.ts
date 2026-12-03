@@ -362,21 +362,28 @@ export function layer6BreathingTransform(
 
 /**
  * Möbius (gyrovector) addition in the Poincaré ball model.
- * True hyperbolic isometry: d(u ⊕ v, w ⊕ v) = d(u, w)
+ * True hyperbolic isometry: d(a ⊕ u, a ⊕ w) = d(u, w)
+ *
+ * Standard formula (Ungar), the same one as mobius_add in
+ * src/scbe_14layer_reference.py and mobiusAdd in src/harmonic/hyperbolic.ts:
+ *
+ *   u ⊕ v = [(1 + 2<u,v> + ‖v‖²)u + (1 - ‖u‖²)v] / [1 + 2<u,v> + ‖u‖²‖v‖²]
+ *
+ * Fixed 2026-12-03. The earlier body put Lorentz factors γ_u into these
+ * coefficients. That is not Möbius addition and it did not preserve distance:
+ * measured relative error 4.8% at ‖shift‖ = 0.17, 13% at 0.3, 655% at 0.5.
+ * The name, the signature and the stated semantics are unchanged.
  */
 export function mobiusAdd(u: number[], v: number[], eps: number = 1e-10): number[] {
   const u2 = u.reduce((sum, val) => sum + val * val, 0);
   const v2 = v.reduce((sum, val) => sum + val * val, 0);
   const uv = u.reduce((sum, val, i) => sum + val * v[i], 0);
 
-  // Lorentz factor γ_u
-  const gammaU = 1.0 / Math.sqrt(1.0 - u2 + eps);
-
   // Coefficients
-  const coeffU = gammaU * (1.0 + gammaU * uv + v2);
-  const coeffV = 1.0 - gammaU * gammaU * u2;
+  const coeffU = 1.0 + 2.0 * uv + v2;
+  const coeffV = 1.0 - u2;
 
-  let denom = 1.0 + 2.0 * gammaU * uv + gammaU * gammaU * u2 * v2;
+  let denom = 1.0 + 2.0 * uv + u2 * v2;
   denom = Math.max(denom, eps);
 
   const result = u.map((uVal, i) => (coeffU * uVal + coeffV * v[i]) / denom);
@@ -668,8 +675,23 @@ export function layer11TriadicTemporal(
  *
  * A12: Bounded risk scoring. Returns safety score in (0, 1].
  * Replaces R^(d²) which caused numerical collapse on subtle attacks.
+ *
+ * Zero is a valid distance. A missing or invalid number is not zero: a
+ * distance or phase deviation that is NaN, infinite or negative is refused,
+ * the same as layer_12_harmonic_scaling in the Python pipeline. (Before
+ * 2026-12-03 this returned NaN for NaN and -0.25 for d = -5.)
  */
 export function layer12HarmonicScaling(d: number, phaseDeviation: number = 0): number {
+  if (
+    typeof d !== 'number' ||
+    typeof phaseDeviation !== 'number' ||
+    !Number.isFinite(d) ||
+    !Number.isFinite(phaseDeviation) ||
+    d < 0 ||
+    phaseDeviation < 0
+  ) {
+    throw new RangeError('L12 distance and phase deviation must be finite and nonnegative');
+  }
   return 1 / (1 + d + 2 * phaseDeviation);
 }
 
@@ -812,6 +834,12 @@ export interface Pipeline14Config {
   // Historical data for Layer 11
   dMidTerm?: number;
   dLongTerm?: number;
+  // Layer 7 phase transform (added 2026-12-03; before this the pipeline always
+  // used a zero shift and the identity rotation, so Layer 7 could not be reached).
+  // phaseShift: a point inside the unit ball, length 2*D. Default: zero.
+  // rotation: an orthogonal 2*D x 2*D matrix. Default: identity.
+  phaseShift?: number[];
+  rotation?: number[][];
 }
 
 export interface Pipeline14Result {
@@ -879,12 +907,33 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
     new Array(n).fill(scaling * 0.1),
   ];
 
-  // Default phase shift and rotation
-  const phaseShift = new Array(n).fill(0);
-  const rotation: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    rotation.push(new Array(n).fill(0));
-    rotation[i][i] = 1; // Identity matrix
+  // Phase shift and rotation: caller-supplied, else zero shift and identity
+  const phaseShift = config.phaseShift ?? new Array(n).fill(0);
+  let rotation: number[][];
+  if (config.rotation) {
+    rotation = config.rotation;
+  } else {
+    rotation = [];
+    for (let i = 0; i < n; i++) {
+      rotation.push(new Array(n).fill(0));
+      rotation[i][i] = 1; // Identity matrix
+    }
+  }
+  const shiftNormSq = phaseShift.reduce((sum, val) => sum + val * val, 0);
+  if (
+    phaseShift.length !== n ||
+    !phaseShift.every((val) => Number.isFinite(val)) ||
+    !(shiftNormSq < 1)
+  ) {
+    throw new RangeError('L07 phaseShift must be a finite point inside the unit ball, length 2*D');
+  }
+  if (
+    rotation.length !== n ||
+    !rotation.every(
+      (row) => Array.isArray(row) && row.length === n && row.every((val) => Number.isFinite(val))
+    )
+  ) {
+    throw new RangeError('L07 rotation must be a finite 2*D x 2*D matrix');
   }
 
   // === LAYER 1: Complex State ===
@@ -915,7 +964,20 @@ export function scbe14LayerPipeline(t: number[], config: Pipeline14Config = {}):
   );
 
   // === LAYER 8: Realm Distance ===
-  const { dStar: l8_realmDist } = layer8RealmDistance(l7_transformed, realms);
+  // The realm centres are stored in the Layer 4 (pre-breathing) frame. Carry
+  // copies through this request's Layer 6 / Layer 7 map before comparing, so
+  // the state and the centres are in one frame (the Python pipeline does the
+  // same in transform_realm_centers). With the default breathing factor 1,
+  // zero shift and identity rotation this map is the identity.
+  const realmsPostL7 = realms.map((mu) =>
+    layer7PhaseTransform(
+      layer6BreathingTransform(mu, breathingFactor),
+      phaseShift,
+      rotation,
+      L07_CANONICAL_ORDER
+    )
+  );
+  const { dStar: l8_realmDist } = layer8RealmDistance(l7_transformed, realmsPostL7);
 
   // === LAYER 9: Spectral Coherence ===
   const l9_observation = layer9SpectralObservation(t);

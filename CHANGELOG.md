@@ -45,6 +45,15 @@
   use disposable caches, remove temporary installs, and measure package versus
   dependency footprint. The npm lock also moves transitive Hono packages to
   patched versions, leaving the production audit at zero vulnerabilities.
+- **14-layer pipeline wiring (2026-12-03 layer check)**. Each fix has a regression test that failed before it.
+  - `src/shell-executor.ts`: the pipeline ran at its default `D = 6` on the executor's 6-number feature vector and returned DENY for every command (`node --version`, `git status`, `npm test`, …). It now runs at `D = 3`.
+  - `packages/kernel/src/pipeline14.ts` `mobiusAdd` (Layer 7): the body was not Möbius addition and did not preserve hyperbolic distance (relative error 4.8% at ‖shift‖ 0.17, 655% at 0.5). It now uses the standard formula, the same as `src/harmonic/hyperbolic.ts` and `src/scbe_14layer_reference.py`. The old test passed on a tolerance of 0.05.
+  - `scbe14LayerPipeline`: Layer 7 could not be reached from the config. `phaseShift` and `rotation` are now optional config fields (defaults unchanged), and the realm centres are carried through the same Layer 6 / Layer 7 map as the state before Layer 8 compares them.
+  - `layer12HarmonicScaling` (TypeScript) now refuses a NaN, infinite or negative distance or phase deviation with a `RangeError`, as the Python layer does. It used to return `NaN` and `-0.25`.
+  - Python `FourteenLayerPipeline.process` (both copies), Layer 11: the post-Layer-7 state was compared with the pre-Layer-6 reference, so an unchanged calibrated safe input read as `d_tri ≈ 5.3` and was denied whenever the breathing factor was not 1 or `phase_angle` was not 0. The reference is now carried through the same map.
+  - Python `FourteenLayerPipeline` (`src/`), Layer 13 coherence: after `calibrate()`, coherence is read as the share of the nearest safe profile's own coherence that the request keeps (`coherence_mode="calibrated"`, the default). The original rule stays as `coherence_mode="absolute"`, and the Layer 13 record names the rule that fired. Before, 6.9% of 12,000 self-calibrated safe profiles reached ALLOW when sent back unchanged; now all do at neutral breathing. An uncalibrated pipeline is unchanged.
+  - `tests/governance/test_patent_decision_repairs.py`: the fixture loaded the pipeline by file path, which fails on its relative imports, so 38 of 52 tests errored at setup and never ran. Each copy is now imported in its own package context; 52 of 52 run and pass.
+- **Known, not fixed**: `src/browser/evaluator.ts` multiplies risk by the Layer 12 score. Since Layer 12 became a bounded safety score in (0, 1] (2026-02-07) this lowers risk as a session moves away from safe. Dividing instead, as Layer 13 does, sends a clean session to ESCALATE after 50 ordinary actions, because the session-position encoding counts session length as distance. It needs a design decision on that encoding.
 
 - **npm pack builds before validating the tarball**: the strict pack guard no
   longer rejects a clean checkout for a missing generated `dist/src/index.d.ts`.
