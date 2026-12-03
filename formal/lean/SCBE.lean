@@ -12,3 +12,4 @@ import SCBE.PhiLadder
 import SCBE.Geodesic
 import SCBE.Langues
 import SCBE.CoreTheorems
+import SCBE.PlanetKey
