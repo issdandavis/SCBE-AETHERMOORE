@@ -1,0 +1,34 @@
+thm2_isometry_linearity_max_err: 3.3287670566329234e-16
+thm2_shares_memory_with_input: False
+thm2_peak_alloc_bytes_D64: 1440
+thm2_realify_ns_D64: 3270
+thm2_realify_ns_D256: 3161
+thm4_table_R2: {0.5: (1.414, 1.189, 0.841), 1: (2, 2, 1.0), 2: (4, 16, 4.0), 3: (8, 512, 64.0), 4: (16, 65536, 4096.0), 5: (32, 33554432, 1048576.0)}
+thm4_exponent_ratio_d3_d4: (3.0, 4.0)
+thm4_H(0.2,phi): 1.0194349192057635
+thm4_H(3,phi): 76.01315561749645
+thm4_tiers_at_d1_phi: {'R^(d^2)': 1.618033988749895, 'R^(3d^2)': 4.23606797749979, 'R^(6d^2)': 17.944271909999163}
+thm4_R_needed_for_518400_at_tier6: 8.962809493114328
+thm4_overflow_d: {'phi': 38.40560079705117, '2': 32.0, '2.5': 27.832105498916437, '10': 17.557184158056685}
+float64_dH_cap: 37.42994775023705
+thm4_disk_area_over_pi_d2: {0.1: 1.0008336111607006, 1: 1.0861612696304874, 3: 2.0150359990617255, 5: 5.856795881983027, 10: 220.24465840206645}
+thm4_gd_from_d5_converged_of_50: 50
+thm4_gd_steps_median_max: (8.0, 197)
+ch4_R^(0.5^2)_R10: 1.7782794100389228
+ch4_R^0.5_R10: 3.1622776601683795
+ch4_total_cost: 1.0752922794701655e+43
+ch4_planck_times_in_universe_age: 8.070204002895804e+60
+ch4_budget_over_needed: 7.505125961540687e+17
+ch4_sphere_area_d0.5_n12: 0.01232641408535548
+ch4_2^128_over_2e3_log2: 117.03421571533791
+ch4_H(0.9,10): 6.456542290346556
+ch4_grover_sqrt_H(0.9,10): 2.540972705549305
+ch4_bft_K_kappa_f: {3: (2, 0), 4: (3, 1), 5: (4, 1), 6: (4, 1), 7: (5, 2)}
+ch4_point_at_distance_rel_err_max: 1.7890813498498425e-12
+ch4_point_at_distance_us_median: 14.400109648704529
+ch4_distance_collision_pairs_rel_diff_max: 4.308295068842178e-13
+ch4_mldsa65_verify_us_median: 997.9000315070152
+ch4_mldsa65_sign_us_median: 2945.1497830450535
+ch4_verifies_per_s_per_core: 1002.1043876407273
+ch4_mldsa65_claimed_nist_level: 3
+ch4_mlkem768_claimed_nist_level: 3

@@ -1,9 +1,9 @@
 # Lean-checked vault math — 2026-12-03
 
-Which claims in the vault notes and five Notion pages hold, which do not, and what replaced them.
+Which claims in the vault notes and eight Notion pages hold, which do not, and what replaced them.
 Every PROVED line is a theorem in `formal/lean/SCBE/`, run against the pinned Lean 4.19.0 and
 Mathlib `c44e0c8`, using only the standard axioms. Receipt:
-`formal/lean/evidence/proof-hyperbolic-phi-langues-core-planet-20261203-r5.json` (192 theorems). MEASURED lines come from
+`formal/lean/evidence/proof-hyperbolic-phi-langues-core-planet-audit-20261203-r6.json` (208 theorems). MEASURED lines come from
 running the repo code or the spec's own formulas and parameters, and give the numbers.
 
 Status words: **PROVED** (Lean, every input), **CORRECTED** (the claim was off and the theorem
@@ -84,6 +84,44 @@ reaches "Demi", and the clip at 0 or 1 is never active in the steady state.
 | `phase_deviation` returns `[0, 1]` | FIXED latent bug: phases more than `2π` apart returned a negative value (−0.5667 for `(−0.9π, 5π/3)`). No current caller passed such a pair; both `src/crypto/geo_seal.py` and `src/geoseal.py` now reduce mod `2π` first | `tests/crypto/test_phase_deviation_wrap.py` |
 | `‖Ψ_α(x)‖ < 1` for all `x` | PROVED over the reals. In float64 `tanh(r) = 1.0` from `r ≈ 19`, and the page's own test vector `[100, 200, 300]` trips its "Theorem 3 violation!" assert. Its `stable_tanh` also returns 1.0. All six repo `poincare_embed` variants clamp and stay inside (norms 0.99 to 0.9999999999) | `tanhProject_norm_lt_one`, `psi_radius`, MEASURED |
 | `d_H ∝ 1/(1 − ‖u‖)` near the boundary | REFUTED: `d_H(0, u) ≤ ln (2/(1 − ‖u‖))`, logarithmic. At `‖u‖ = 0.9999`, `d_H = 9.90` against `1/(1 − ‖u‖) = 10,000`. In float64 the largest radius below 1 caps `d_H(0, u)` at 37.43 | `ballArgument_origin_le`, `dist_origin_exp_le`, MEASURED |
+
+## Notion: Theorem 2 (realification) and Theorem 4 (harmonic wall)
+
+MEASURED numbers come from `scripts/notion_security_chapter_check.py`. Its output is saved as
+`notes/theory/2026-12-03-notion-security-chapter-check.txt`. Seeded results repeat exactly. Timings
+are given as the range of two runs on this laptop; the saved run overlapped a Lean build, so it is the slower one.
+
+| Claim | Status | Evidence |
+|---|---|---|
+| `‖Φ₁(c)‖ = ‖c‖` and `Φ₁` is ℝ-linear | PROVED. 1,000 random vectors: largest error 3.3e-16 | `realify_norm_sq`, `realify_real_linear`, MEASURED |
+| "Zero additional allocation (just pointer arithmetic)", 200 ns at `D = 64` | REFUTED: `np.concatenate` returns a new array that shares no memory with the input (1,440 bytes peak at `D = 64`). Measured 1.9–3.3 µs at `D = 64` and 2.4–3.2 µs at `D = 256` | MEASURED |
+| `H(d, R) = R^(d²)` is strictly increasing for `R > 1` | PROVED on `d ≥ 0` | `harmonic_strictMonoOn` |
+| Table with `R = 2`, `d = 0.5 … 5` | Holds, except that `d = 0.5` gives 0.84×, not 0.9× | MEASURED |
+| "d = 3 → R⁹, 9× exponent vs exponential" (and 16× at `d = 4`) | CORRECTED: `R^(d²) = (R^d)^d`, so the exponent is 3× at `d = 3` and 4× at `d = 4` | `harmonic_eq_pow_pow` |
+| Defender `H(0.2, φ) ≈ 1.07×` | CORRECTED: 1.0194 | MEASURED |
+| Attacker `H(3, φ) ≈ 45,000×` | CORRECTED: `φ⁹ = 34φ + 21 ≈ 76.01` | `harmonic_three_gold` |
+| Tier multipliers at `d = 1` with `R = φ`: 2.6×, 17.6×, 518,400× | CORRECTED: the page's own formulas give `φ = 1.618`, `φ³ = 4.236` and `φ⁶ = 8φ + 5 ≈ 17.94`. 518,400 would need `R ≈ 8.96`. The repo already marks 518,400 as a weight product (`docs/REPO_REPORT.md`) | `six_tongue_tier_gold`, MEASURED |
+| "d² arises naturally from Area(d) ∝ d² (2D hyperbolic disk)" | REFUTED: the area of a hyperbolic disk is `2π(cosh d − 1)`. That is about `πd²` only for small `d`: the ratio is 2.0 at `d = 3` and 220 at `d = 10` | MEASURED |
+| "Gradient explodes … cannot converge from d > 2" | REFUTED: gradient descent with backtracking on `H` itself, started at `d_H = 5` in `𝔹¹²` with `R = φ`, reached `d_H < 0.001` in 50 of 50 runs (median 8 steps, worst 197) | MEASURED |
+| Large-`d` branch `exp(d² ln R)` avoids overflow | It overflows at the same `d` as `R ** (d²)`: `d = 38.4` for `φ`, 32 for 2, 27.8 for 2.5 and 17.6 for 10. With `R = φ` it never overflows on float64 inputs, because `d_H` cannot exceed 37.43 there | MEASURED |
+
+## Notion: Chapter 4 — Formal Security Proofs
+
+These rows check the chapter's arithmetic and reductions. ML-DSA and ML-KEM are taken as given, as
+the chapter itself does; nothing here weakens or replaces them.
+
+| Claim | Status | Evidence |
+|---|---|---|
+| `H(d*, R) = R^{(d*)²} ≈ 3.16` at `d* = 0.5`, `R = 10` | CORRECTED: `10^0.25 = 1.778`; 3.16 is `10^0.5 = R^{d*}` | `ch4_quarter_lt_half` |
+| Total cost `10⁴ × 3.16 × 2¹²⁸ ≈ 10⁴²` | CORRECTED: `1.08 × 10⁴³` | MEASURED |
+| "At 1 operation per Planck time: success probability ≈ 10⁻¹⁸" | REFUTED by the chapter's own numbers: the universe's age is `8.07 × 10⁶⁰` Planck times, about `7.5 × 10¹⁷` times the `1.08 × 10⁴³` operations it says are needed. By that arithmetic the attacker finishes, so the 10⁻¹⁸ is upside down | MEASURED |
+| "Hyperbolic sphere at `d* = 0.5`, `n = 12`: ≈ 10⁴ points" | The continuous surface area is `ω₁₁ sinh¹¹(0.5) = 0.0123`. The chapter does not give the discretization behind 10⁴, so that figure cannot be checked | MEASURED |
+| `R^{(d*)²}` at `d* = 0.9`, `R = 10`: ≈ 631 (§4.5.2, §4.8, §4.10), Grover ≈ 25 | CORRECTED: `10^0.81 = 6.457`, which is also the repo's golden vector (`tests/golden_vectors/pipeline14_golden.json`). Grover's square root of it is 2.54. The "asymmetry ≥ 631:1" in the summary is 6.46:1 | `ch4_H_09_10_lt_ten`, MEASURED |
+| Theorem 4.4.1: geometric security "reduces to hyperbolic discrete log" | REFUTED: the problem has a closed form. `u = μ ⊕ tanh(d*/2)·e` sits at exactly `d*` from any centre `μ`. Over 10,000 random `μ ∈ 𝔹¹²` and `d* ∈ [0.01, 8]` the largest relative error was 1.8e-12, at 9–14 µs per point. The chapter's own step 3 computes `t = d_H(μ, u)/‖V‖` directly | `point_at_distance`, MEASURED |
+| Theorem 4.4.2: "collision in `d_H`" has probability `< 2⁻²⁵⁶` | REFUTED: every offset of the same norm gives the same distance, a whole sphere of collisions. 10,000 random pairs agreed to 4.3e-13 | `distance_collision`, MEASURED |
+| Theorem 4.3.3 / §4.8: `K = 3` centres, `κ = ⌈2K/3⌉ = 2`, "Byzantine tolerance (< 1/3)" | REFUTED for `K = 3`: two quorums `{A, B}` and `{B, C}` share only `B`, so one faulty centre can sign two conflicting approvals. Enumerating all quorums, `⌈2K/3⌉` tolerates 0 faulty centres at `K = 3`, 1 at `K = 4, 5, 6` and 2 at `K = 7` | `three_centres_overlap_one`, `quorum_overlap`, MEASURED |
+| ML-DSA-65 "128-bit post-quantum security", ML-KEM-768 "192-bit" | CORRECTED: liboqs 0.15.0 reports NIST level 3 for both (FIPS 204 / FIPS 203 category 3) | MEASURED |
+| §4.6 liveness: signature verify ≈ 10 µs, ≈ 100,000 authorizations/s/core | Not reproduced on this laptop's liboqs 0.15.0 build: ML-DSA-65 verify median 762–998 µs (sign 2.6–2.9 ms), about 1,000–1,300 verifies/s/core. Other builds and CPUs will differ | MEASURED |
 
 ## What this is not
 
