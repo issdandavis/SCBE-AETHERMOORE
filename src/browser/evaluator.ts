@@ -279,15 +279,31 @@ function computeRiskScore(
     domainRisk
   );
 
-  // Safe origin position (center of Poincaré ball)
-  const safeOrigin = new Array(sessionPosition.length).fill(0);
+  // Safe reference (L3-L4): this same session if nothing had gone wrong, that
+  // is, no accumulated risk and no errors, on the same domain.
+  //
+  // Session length is left out of both points. It is already counted once, as
+  // temporalRisk below, and counted here it made an ordinary long session read
+  // as far from safe. (Before 2026-12-03 the reference was the centre of the
+  // ball. A clean new session sits at distance 1.17 from the centre, because
+  // its CHARM coordinate is 1 - sessionRisk = 1, and a session with MORE
+  // accumulated risk could sit closer to the centre than a clean one.)
+  const driftPosition = encodeSessionPosition(
+    sessionState.sessionRisk,
+    0,
+    sessionState.errorCount,
+    domainRisk
+  );
+  const safeReference = encodeSessionPosition(0, 0, 0, domainRisk);
 
-  // Compute hyperbolic distance from safe state (L5)
-  const hyperbolicDist = layer5HyperbolicDistance(sessionPosition, safeOrigin);
+  // Compute hyperbolic distance from the safe state (L5): the session's drift
+  const hyperbolicDist = layer5HyperbolicDistance(driftPosition, safeReference);
 
-  // Apply harmonic scaling (L12)
-  // H(d) = φ^d where d is hyperbolic distance
-  const harmonicFactor = layer12HarmonicScaling(hyperbolicDist);
+  // Apply harmonic scaling (L12): bounded safety score H = 1/(1 + d) in (0, 1],
+  // equal to 1 at the safe reference. A distance that is not a valid number
+  // gives no safety at all (fail closed).
+  const distanceValid = Number.isFinite(hyperbolicDist) && hyperbolicDist >= 0;
+  const harmonicFactor = distanceValid ? layer12HarmonicScaling(hyperbolicDist) : 0;
 
   // Compute temporal risk (based on action frequency)
   const temporalRisk = Math.min(sessionState.actionCount / 100, 1) * 0.3;
@@ -299,8 +315,17 @@ function computeRiskScore(
   const baseRisk =
     actionRisk * 0.35 + domainRisk * 0.25 + temporalRisk * 0.2 + historicalRisk * 0.2;
 
-  // Apply harmonic scaling (makes risk grow super-exponentially near boundary)
-  const amplifiedRisk = Math.min(baseRisk * harmonicFactor, 1.0);
+  // Apply harmonic scaling: risk' = risk / H, the same rule as Layer 13
+  // (layer13RiskDecision). Risk grows as the session drifts from safe.
+  //
+  // Fixed 2026-12-03. This line multiplied by H. It was written on 2026-02-03,
+  // when Layer 12 returned R^(d²) >= 1. On 2026-02-07 Layer 12 became a bounded
+  // safety score in (0, 1], and from then on the multiply LOWERED risk as the
+  // session moved away from safe: every score stayed under the ALLOW threshold.
+  const amplifiedRisk =
+    distanceValid && Number.isFinite(baseRisk) && harmonicFactor > 0
+      ? Math.min(Math.max(baseRisk, 0) / harmonicFactor, 1.0)
+      : 1.0;
 
   return {
     score: amplifiedRisk,
@@ -314,6 +339,8 @@ function computeRiskScore(
     pipelineOutputs: {
       semanticEncoding: realified,
       sessionPosition,
+      driftPosition,
+      safeReference,
       hyperbolicDistance: hyperbolicDist,
       harmonicFactor,
       baseRisk,

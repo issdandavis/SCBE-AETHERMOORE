@@ -227,10 +227,8 @@ export class BrowserAgent {
       const observation = await this.getObservation();
 
       // Evaluate action through SCBE pipeline
-      const { governance, canExecute, escalationRequired } = await this.session.evaluateAction(
-        action,
-        observation
-      );
+      const { governance, canExecute, escalationRequired, entryId } =
+        await this.session.evaluateAction(action, observation);
 
       // Handle escalation if required
       if (escalationRequired && !canExecute) {
@@ -271,10 +269,10 @@ export class BrowserAgent {
         screenshot: this.config.autoScreenshot ? await this.takeScreenshot() : undefined,
       };
 
-      // Record in session
-      // Note: The history entry ID should be retrieved from the evaluation
-      // For now we use a generated ID
-      const entryId = `${this.session.sessionId}-${this.actionSequence++}`;
+      // Record in session, against the history entry this evaluation created.
+      // (Before 2026-12-03 a made-up ID was passed here, so the entry was never
+      // found and no result was ever attached to the session history.)
+      this.actionSequence++;
       this.session.recordResult(entryId, result, newObservation);
 
       // Callback
