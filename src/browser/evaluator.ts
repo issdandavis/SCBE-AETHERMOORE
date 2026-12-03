@@ -61,6 +61,9 @@ const THRESHOLDS = {
   deny: 0.85,
 };
 
+/** Fewest actions an error rate is taken over, so one early error is not read as a 100% failure rate. */
+const ERROR_RATE_FLOOR = 10;
+
 /** Tier requirements for actions */
 const TIER_REQUIREMENTS: Record<string, TongueCode> = {
   navigate: 'KO',
@@ -288,10 +291,16 @@ function computeRiskScore(
   // ball. A clean new session sits at distance 1.17 from the centre, because
   // its CHARM coordinate is 1 - sessionRisk = 1, and a session with MORE
   // accumulated risk could sit closer to the centre than a clean one.)
+  //
+  // Errors enter the drift as a RATE, errorCount / max(actionCount, ERROR_RATE_FLOOR), for the same reason
+  // as session length: a raw count only grows, so an honest session failing 1 action in 50 was stopped for
+  // good at action 255 on an ordinary site and 104 on a bank (measured 2026-12-03). Up to 10 actions the rate
+  // equals the old errorCount / 10 coordinate exactly; the * 10 undoes the / 10 in encodeSessionPosition.
+  const errorRate = sessionState.errorCount / Math.max(sessionState.actionCount, ERROR_RATE_FLOOR);
   const driftPosition = encodeSessionPosition(
     sessionState.sessionRisk,
     0,
-    sessionState.errorCount,
+    errorRate * 10,
     domainRisk
   );
   const safeReference = encodeSessionPosition(0, 0, 0, domainRisk);
