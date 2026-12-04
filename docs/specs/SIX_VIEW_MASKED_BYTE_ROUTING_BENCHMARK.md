@@ -12,7 +12,17 @@ per-step work receipts, rejects hidden budget or parameter mismatches, computes
 exact recovery and target NLL from normalized 256-byte candidate distributions,
 checks that committed bytes are distribution argmaxes, and reports `B - A`
 separately from `C - B`.
-Model training and the first three-seed run remain open work.
+It also splits every wrong byte into unresolved, misranked and missing, and
+accepts an optional fourth arm that may commit a byte again (`D - B`, reported
+on its own).
+Model training and the first three-seed run with a neural model remain open
+work.
+
+A reference run with a count model exists:
+`docs/benchmarks/MASKED_BYTE_REFERENCE_RUN_2026-12-04.md`. It measures the
+schedules (fixed, adaptive, resample) and the recovery limit of the generator.
+It does not measure the six-view representation: a count table is the same
+under a bijective relabel, so `B - A` is zero by construction there.
 
 ## Three arms
 
@@ -24,6 +34,32 @@ Model training and the first three-seed run remain open work.
 
 The six views are reversible labels of one byte. They add no source entropy and
 must not be counted as six independent observations.
+
+## Optional fourth arm: resample
+
+| Arm | State representation | Refinement schedule |
+|---|---|---|
+| D: resample | The same six views as B | The same fixed order as B, and any masked position may be committed again while budget remains |
+
+A, B and C commit each masked byte at most once, so a wrong early byte stays
+wrong. D removes only that restriction. `compare_four_arms` reports
+`revision_gain = D - B` and `routing_minus_revision = C - D`. `compare_three_arms`
+is unchanged and refuses a run set that contains D.
+
+Rules for D:
+
+- Every commit is one trace step with its own `candidate_evaluations`. A second
+  commit at a position is billed like the first.
+- D has the same maximum candidate evaluations as B. A larger budget is refused.
+- The last commit at a position must equal the submitted reconstruction and the
+  argmax of that position's final candidate distribution. Earlier commits are
+  billed and counted. They cannot be checked against the final distribution.
+- The run report counts `recommits`, `changed_recommits`, `repaired_positions`
+  (first commit wrong, last commit right) and `broken_positions` (the reverse).
+
+D answers a different question from C. C asks whether choosing the order helps.
+D asks whether the freedom to take a byte back helps at the same cost. Do not
+add `D - B` to `C - B`.
 
 ## Dataset
 
@@ -62,9 +98,50 @@ budget.
 4. Unresolved positions after each refinement step.
 5. Failure buckets by mask type and sequence structure.
 6. Model parameters, peak memory, training updates and inference compute.
+7. Miss split of every wrong masked byte, per run:
+   - `unresolved`: the position was never committed.
+   - `misranked`: the position was committed, and the target byte was at rank
+     2 to 8 of its candidate distribution. A better ranking or a second pass
+     can repair it.
+   - `missing`: the position was committed, and the target byte was below rank
+     8. Reordering cannot repair it. The model needs to change.
+
+   The rank cutoff (8 of 256) is fixed before any run and printed in every
+   report. `inexact_cases_misranked_only` counts the failed cases that a
+   ranking fix alone could recover.
+8. Per-seed differences for every gain, and the number of seeds with a positive
+   difference. These are diagnostic. The decision rule is still the pooled one
+   under "Matched controls".
+9. Schedule split, when a run attaches oracle-context distributions. An
+   oracle-context distribution is the same model's prediction for one masked
+   byte when every other masked byte is set to its true value. It is computed
+   after the run. It reads the hidden target, so it is never billed and never
+   used for routing. With it, a wrong byte is one of two things:
+   - `schedule_miss`: the model is right once its context is right. A better
+     order or a second pass can repair it.
+   - `model_miss`: the model is wrong even with the right context.
+
+   `oracle_context_exact_recovery` is the exact recovery that the model
+   reaches when every context is right. Routing and revision compete only for
+   the distance between arm B and this number.
+10. Template-only cases. In the generated records the id digits and the payload
+    letters are random, and the checksum digits are SHA-256 of the record body.
+    A learned model cannot do better than a guess on those bytes. Each run
+    reports how many cases mask only template bytes and the exact recovery on
+    those cases. In every other case the model must guess at least one byte,
+    so full-set exact recovery above the template-only share is luck.
+
+The rank split of item 7 cannot tell a ranking error from a byte that is random
+over a small alphabet: a random hex digit has rank 8 or better half of the time.
+Use the schedule split of item 9 to decide whether routing has anything to
+recover.
 
 Report representation gain as `B - A` and routing gain as `C - B`. Do not
 attribute `C - A` entirely to routing.
+
+Read the miss split before a routing result. If the misses of B are mostly
+`missing`, routing has little to recover, and a flat `C - B` says nothing
+against the routing rule.
 
 ## Routing contract
 
@@ -91,6 +168,8 @@ recompute the work count from the trace.
 - A B-over-A result supports the representation under the tested model and
   compute budget.
 - A C-over-B result supports the routing rule under the tested budget.
+- A D-over-B result supports revision under the tested budget. It says nothing
+  about the routing rule.
 - A tie is useful: it shows that reversible relabeling alone did not add signal.
 - None of the arms establishes a cryptographic, patent-scope or general language
   modeling claim.

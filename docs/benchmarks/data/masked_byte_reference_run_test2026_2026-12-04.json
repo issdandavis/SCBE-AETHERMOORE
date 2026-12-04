@@ -1,0 +1,235 @@
+{
+  "candidate_budget": 10,
+  "fixed_outside_in_control": {
+    "adaptive_minus_outside_in": {
+      "exact_recovery_delta": 0.026733333333333387,
+      "per_seed_delta": [
+        0.02533333333333332,
+        0.022333333333333316,
+        0.025000000000000022,
+        0.026000000000000023,
+        0.03500000000000003
+      ],
+      "pooled_sd": 0.003645392830531289,
+      "powered_positive_result": true,
+      "required_delta": 0.007290785661062578,
+      "seeds_with_positive_delta": 5
+    },
+    "exact_recovery_by_seed": [
+      0.6886666666666666,
+      0.6883333333333334,
+      0.6856666666666666,
+      0.6836666666666666,
+      0.6766666666666666
+    ],
+    "exact_recovery_mean": 0.6846,
+    "mean_candidate_evaluations": 3.0,
+    "model_miss": 8014,
+    "order": "fixed outside-in, one evaluation per masked byte",
+    "outside_in_minus_left_to_right": {
+      "exact_recovery_delta": -0.006533333333333391,
+      "per_seed_delta": [
+        -0.005333333333333301,
+        -0.0040000000000000036,
+        -0.004666666666666708,
+        -0.005666666666666709,
+        -0.013000000000000012
+      ],
+      "pooled_sd": 0.0037267799624996524,
+      "powered_positive_result": false,
+      "required_delta": 0.007453559924999305,
+      "seeds_with_positive_delta": 0
+    },
+    "schedule_miss": 2014,
+    "template_only_exact_recovery_mean": 0.9267644362969752
+  },
+  "gains": {
+    "representation_gain": {
+      "exact_recovery_delta": 0.0,
+      "per_seed_delta": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pooled_sd": 0.001980460103668375,
+      "powered_positive_result": false,
+      "required_delta": 0.00396092020733675,
+      "seeds_with_positive_delta": 0
+    },
+    "revision_gain": {
+      "exact_recovery_delta": 0.005999999999999894,
+      "per_seed_delta": [
+        0.00666666666666671,
+        0.006333333333333302,
+        0.006666666666666599,
+        0.005333333333333301,
+        0.0050000000000000044
+      ],
+      "pooled_sd": 0.0023106035767497765,
+      "powered_positive_result": true,
+      "required_delta": 0.004621207153499553,
+      "seeds_with_positive_delta": 5
+    },
+    "routing_gain": {
+      "exact_recovery_delta": 0.020199999999999996,
+      "per_seed_delta": [
+        0.020000000000000018,
+        0.018333333333333313,
+        0.020333333333333314,
+        0.020333333333333314,
+        0.02200000000000002
+      ],
+      "pooled_sd": 0.0018226964152656263,
+      "powered_positive_result": true,
+      "required_delta": 0.0036453928305312526,
+      "seeds_with_positive_delta": 5
+    },
+    "routing_minus_revision": {
+      "exact_recovery_delta": 0.014200000000000101,
+      "per_seed_delta": [
+        0.013333333333333308,
+        0.01200000000000001,
+        0.013666666666666716,
+        0.015000000000000013,
+        0.017000000000000015
+      ],
+      "pooled_sd": 0.0021768989156340894,
+      "powered_positive_result": true,
+      "required_delta": 0.004353797831268179,
+      "seeds_with_positive_delta": 5
+    }
+  },
+  "generator_ceiling": {
+    "cases": 3000,
+    "masked_bytes_by_class": {
+      "checksum_hex": 649,
+      "id_digit": 269,
+      "payload_letter": 792,
+      "template": 7290
+    },
+    "share_fully_template": 0.7273333333333334,
+    "share_fully_template_by_mask_kind": {
+      "single": 0.664,
+      "span": 0.518,
+      "structure": 1.0
+    }
+  },
+  "model": "back-off byte context counts, up to 3 known bytes on each side",
+  "note": "arm B equals arm A by construction for a count model; representation gain is not measured here",
+  "per_arm": {
+    "byte_baseline": {
+      "broken_positions": 0,
+      "exact_by_mask_kind_mean": {
+        "single": 0.6904,
+        "span": 0.45760000000000006,
+        "structure": 0.9254000000000001
+      },
+      "exact_recovery_by_seed": [
+        0.694,
+        0.6923333333333334,
+        0.6903333333333334,
+        0.6893333333333334,
+        0.6896666666666667
+      ],
+      "exact_recovery_mean": 0.6911333333333334,
+      "mean_candidate_evaluations": 3.0,
+      "model_miss": 8073,
+      "oracle_context_exact_recovery_mean": 0.7244666666666667,
+      "rank_misranked": 4130,
+      "rank_missing": 6441,
+      "repaired_positions": 0,
+      "schedule_miss": 2498,
+      "template_only_exact_recovery_mean": 0.9326306141154903,
+      "wrong_bytes": 10571
+    },
+    "six_view_adaptive": {
+      "broken_positions": 0,
+      "exact_by_mask_kind_mean": {
+        "single": 0.6904,
+        "span": 0.4862,
+        "structure": 0.9574
+      },
+      "exact_recovery_by_seed": [
+        0.714,
+        0.7106666666666667,
+        0.7106666666666667,
+        0.7096666666666667,
+        0.7116666666666667
+      ],
+      "exact_recovery_mean": 0.7113333333333334,
+      "mean_candidate_evaluations": 7.0,
+      "model_miss": 8081,
+      "oracle_context_exact_recovery_mean": 0.7244666666666667,
+      "rank_misranked": 3060,
+      "rank_missing": 5915,
+      "repaired_positions": 0,
+      "schedule_miss": 894,
+      "template_only_exact_recovery_mean": 0.9603116406966086,
+      "wrong_bytes": 8975
+    },
+    "six_view_fixed": {
+      "broken_positions": 0,
+      "exact_by_mask_kind_mean": {
+        "single": 0.6904,
+        "span": 0.45760000000000006,
+        "structure": 0.9254000000000001
+      },
+      "exact_recovery_by_seed": [
+        0.694,
+        0.6923333333333334,
+        0.6903333333333334,
+        0.6893333333333334,
+        0.6896666666666667
+      ],
+      "exact_recovery_mean": 0.6911333333333334,
+      "mean_candidate_evaluations": 3.0,
+      "model_miss": 8073,
+      "oracle_context_exact_recovery_mean": 0.7244666666666667,
+      "rank_misranked": 4130,
+      "rank_missing": 6441,
+      "repaired_positions": 0,
+      "schedule_miss": 2498,
+      "template_only_exact_recovery_mean": 0.9326306141154903,
+      "wrong_bytes": 10571
+    },
+    "six_view_resample": {
+      "broken_positions": 311,
+      "exact_by_mask_kind_mean": {
+        "single": 0.6904,
+        "span": 0.4588,
+        "structure": 0.9421999999999999
+      },
+      "exact_recovery_by_seed": [
+        0.7006666666666667,
+        0.6986666666666667,
+        0.697,
+        0.6946666666666667,
+        0.6946666666666667
+      ],
+      "exact_recovery_mean": 0.6971333333333333,
+      "mean_candidate_evaluations": 5.967466666666667,
+      "model_miss": 8098,
+      "oracle_context_exact_recovery_mean": 0.7244666666666667,
+      "rank_misranked": 3358,
+      "rank_missing": 7237,
+      "repaired_positions": 287,
+      "schedule_miss": 2497,
+      "template_only_exact_recovery_mean": 0.9407882676443631,
+      "wrong_bytes": 10595
+    }
+  },
+  "schema": "scbe.masked-byte-reference-run.v1",
+  "seeds": 5,
+  "test_cases": 3000,
+  "test_seed": 2026,
+  "test_targets_also_in_train_by_seed": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "train_records_per_seed": 2000
+}
