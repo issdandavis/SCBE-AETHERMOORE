@@ -53,6 +53,45 @@ def load_arc_task(path: str | Path) -> ARCTask:
     )
 
 
+LABELLED_KEYS = ("arc-gen", "test")
+
+
+def load_labelled_pairs(path: str | Path) -> tuple[ARCExample, ...]:
+    """Load the labelled pairs of a task file that are not in ``train``.
+
+    ``load_arc_task`` does not read them, so a program synthesized from the task has
+    not seen them. The generated (``arc-gen``) pairs come first and the ``test``
+    entries that carry an output come last. An entry without an output is skipped.
+    """
+
+    raw: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
+    return tuple(
+        ARCExample(input=_as_grid(example["input"]), output=_as_grid(example["output"]))
+        for key in LABELLED_KEYS
+        for example in raw.get(key, [])
+        if "output" in example
+    )
+
+
+def split_labelled_pairs(
+    task: ARCTask, labelled: Iterable[ARCExample], validation_count: int
+) -> tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray]]]:
+    """Split labelled pairs into (validation, held_out) pairs of (input, output).
+
+    The first ``validation_count`` pairs are the validation pairs. The others are
+    held out to grade a program. A held-out pair whose input repeats a train or a
+    validation input is dropped: a program that read that input is not tested by it.
+    """
+
+    pairs = [(example.input, example.output) for example in labelled]
+    count = max(0, validation_count)
+    validation = pairs[:count]
+    seen = {(grid.shape, grid.tobytes()) for grid, _ in validation}
+    seen |= {(example.input.shape, example.input.tobytes()) for example in task.train}
+    held_out = [pair for pair in pairs[count:] if (pair[0].shape, pair[0].tobytes()) not in seen]
+    return validation, held_out
+
+
 def pad_grid(grid: np.ndarray, target_size: int = 30, pad_value: int = 0) -> np.ndarray:
     """Pad a 2D ARC grid to a static square shape."""
 

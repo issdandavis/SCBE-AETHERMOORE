@@ -475,6 +475,81 @@ class TestCLISmoke:
         assert rc == 0
         assert "task_file" in out
         assert "--onnx" in out
+        assert "--validation-pairs" in out
+
+    # Train cannot tell identity from a left-right flip: every train grid is its own mirror image.
+    _MIRRORED = [[[1, 2, 1], [3, 0, 3]], [[4, 4], [5, 5]], [[6, 0, 6]]]
+    _NOT_MIRRORED = [
+        [[1, 2, 3], [0, 0, 4]],
+        [[5, 0], [0, 6]],
+        [[7, 8, 9]],
+        [[0, 1, 1], [2, 0, 0], [0, 0, 3]],
+        [[6, 0, 0], [0, 0, 5], [4, 4, 0]],
+    ]
+
+    def _flip_task(self, tmp_path, *, labelled: bool) -> Path:
+        task = {
+            "train": [{"input": grid, "output": grid} for grid in self._MIRRORED],
+            "test": [{"input": [[1, 0, 2]]}],
+        }
+        if labelled:
+            task["test"][0]["output"] = [[2, 0, 1]]
+            task["arc-gen"] = [{"input": grid, "output": [row[::-1] for row in grid]} for grid in self._NOT_MIRRORED]
+        path = tmp_path / ("task_flip.json" if labelled else "task_plain.json")
+        path.write_text(json.dumps(task), encoding="utf-8")
+        return path
+
+    @staticmethod
+    def _fields(out: str) -> dict[str, str]:
+        return dict(line.split("=", 1) for line in out.splitlines() if "=" in line and not line.startswith(" "))
+
+    def test_arc_reports_held_out_accuracy_next_to_train_accuracy(self, tmp_path):
+        rc, out, err = self._run("arc", str(self._flip_task(tmp_path, labelled=True)), "--no-ledger")
+        assert rc == 0, err
+        fields = self._fields(out)
+        # train_acc is 1.00 for every returned program. The held-out line is the one that can fail.
+        assert fields["train_acc"].startswith("1.00")
+        right, total = fields["held_out_acc"].split("(")[1].rstrip(")").split("/")
+        assert int(total) == 6
+        assert "validation_pairs" not in fields
+
+        rc, out, err = self._run("arc", str(self._flip_task(tmp_path, labelled=False)), "--no-ledger")
+        assert rc == 0, err
+        assert self._fields(out)["held_out_acc"].startswith("n/a")  # nothing to grade is not a pass
+
+    def test_arc_validation_pairs_pick_a_program_that_holds_on_the_other_pairs(self, tmp_path):
+        path = str(self._flip_task(tmp_path, labelled=True))
+        rc, out, err = self._run("arc", path, "--no-ledger", "--validation-pairs", "2", "--json")
+        assert rc == 0, err
+        fields = self._fields(out)
+        assert fields["validation_pairs"] == "2"
+        assert fields["held_out_acc"] == "1.0000 (4/4)"  # the 2 validation pairs are not graded
+        record = json.loads(out[out.index("\n{") :])
+        assert record["validation_pairs"] == 2
+        assert record["held_out_pairs"] == 4 and record["held_out_right"] == 4
+        assert record["test_outputs"] == [[[2, 0, 1]]]
+
+    def test_arc_refuses_validation_when_the_file_has_no_labelled_pair(self, tmp_path):
+        path = str(self._flip_task(tmp_path, labelled=False))
+        rc, out, err = self._run("arc", path, "--no-ledger", "--validation-pairs", "3")
+        assert rc == 1
+        assert "needs labelled pairs outside train" in err
+        assert "family=" not in out  # no program is reported as if it had been validated
+
+    def test_arc_reports_no_program_without_a_traceback(self, tmp_path):
+        task = {
+            "train": [
+                {"input": [[1, 2], [3, 4]], "output": [[9]]},
+                {"input": [[1, 2], [3, 4]], "output": [[8, 8, 8]]},  # same input, two outputs: nothing can fit
+            ],
+            "test": [{"input": [[1, 2], [3, 4]]}],
+        }
+        path = tmp_path / "task_contradiction.json"
+        path.write_text(json.dumps(task), encoding="utf-8")
+        rc, out, err = self._run("arc", str(path), "--no-ledger")
+        assert rc == 1
+        assert "arc: no program for task_contradiction" in err
+        assert "Traceback" not in err
 
 
 # ---------------------------------------------------------------------------
