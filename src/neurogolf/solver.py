@@ -3985,7 +3985,52 @@ def _solve_bespoke_local_rule_crossdist(task: ARCTask) -> SynthesizedSolution | 
     return None
 
 
-def synthesize_program(task: ARCTask) -> SynthesizedSolution:
+def failed_validation_pairs(
+    program: StraightLineProgram, validation_pairs: Iterable[tuple[np.ndarray, np.ndarray]]
+) -> tuple[int, int]:
+    """Count the labelled pairs a program gets wrong. Returns (failed, total)."""
+
+    failed = 0
+    total = 0
+    for grid, expected in validation_pairs:
+        total += 1
+        try:
+            predicted = execute_program(np.asarray(grid), program)
+            right = predicted.shape == np.asarray(expected).shape and bool(np.array_equal(predicted, expected))
+        except Exception:  # noqa: BLE001 - a program that raises on a grid is wrong on it
+            right = False
+        failed += not right
+    return failed, total
+
+
+def synthesize_program(
+    task: ARCTask, *, validation_pairs: Iterable[tuple[np.ndarray, np.ndarray]] | None = None
+) -> SynthesizedSolution:
+    """Return the first candidate program that fits the task's train pairs.
+
+    ``validation_pairs`` are labelled (input, output) pairs that the synthesis does
+    not read, such as the ``arc-gen`` pairs of a NeuroGolf task file. Never pass the
+    pairs a result is graded on. When they are given, a program that fits train and
+    fails one of them is refused with ValueError.
+
+    The gate refuses. It does not try the next candidate. Measured on 400 NeuroGolf
+    tasks (docs/benchmarks/NEUROGOLF_MISS_SPLIT_2026-12-04.md): 80 of the 135 returned
+    programs fail held-out pairs, and in none of those tasks is another train-fitting
+    candidate right.
+    """
+
+    solution = _synthesize_from_train(task)
+    if validation_pairs is not None:
+        failed, total = failed_validation_pairs(solution.program, validation_pairs)
+        if failed:
+            raise ValueError(
+                f"Program '{solution.family}' fits train and fails {failed} of {total} validation pairs "
+                f"for task '{task.task_id}'"
+            )
+    return solution
+
+
+def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
     # --- Phase -1: bespoke task-specific solvers (fastest, checked first) ---
     bespoke = _solve_bespoke_79369cc6(task)
     if bespoke is not None:

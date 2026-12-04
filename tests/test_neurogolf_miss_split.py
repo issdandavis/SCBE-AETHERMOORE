@@ -112,6 +112,57 @@ def test_control_grades_a_right_program_as_wrong_on_another_task(tmp_path: Path)
     assert miss_split.count_right(program, foreign, stop_at_first_wrong=False) == 0
 
 
+def test_validation_gate_refuses_a_program_that_fits_train_only(tmp_path: Path) -> None:
+    from neurogolf.arc_io import load_arc_task
+    from neurogolf.solver import synthesize_program
+
+    # Train cannot tell identity from a flip. The validation pairs can.
+    train = [_pair(grid, grid) for grid in FLIP_INVARIANT]
+    flipped = [(np.asarray(grid), np.asarray(_flip_x(grid))) for grid in ASYMMETRIC]
+    path = _write(tmp_path, "task907", train, [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC])
+    task = load_arc_task(path)
+
+    ungated = synthesize_program(task)
+    assert ungated is not None  # without validation pairs the behaviour is unchanged
+
+    agreeing = [(np.asarray(grid), np.asarray(grid)) for grid in FLIP_INVARIANT]
+    assert synthesize_program(task, validation_pairs=agreeing).family == ungated.family
+    if all(
+        np.array_equal(miss_split.solver_module.execute_program(grid, ungated.program), out) for grid, out in flipped
+    ):
+        pytest.skip("the solver chose the flip for this task; the gate has nothing to refuse")
+    with pytest.raises(ValueError, match="fails 3 of 3 validation pairs"):
+        synthesize_program(task, validation_pairs=flipped)
+
+
+def test_gate_effect_counts_kept_and_refused_programs(tmp_path: Path) -> None:
+    flip_train = [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC]
+    more = [[[0, 1, 1], [2, 0, 0], [0, 0, 3]], [[6, 0, 0], [0, 0, 5], [4, 4, 0]]]
+    right = _write(tmp_path, "task908", flip_train, [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC[:1] + more])
+    wrong = _write(
+        tmp_path,
+        "task909",
+        [_pair(grid, grid) for grid in ASYMMETRIC],
+        [_pair(grid, [[9 - value for value in row] for row in grid[::-1]]) for grid in ASYMMETRIC[:1] + more],
+    )
+
+    report = miss_split.gate_effect([right, wrong], 1)
+
+    assert report["without_gate"] == {"returned": 2, "right": 1}
+    assert report["with_gate"] == {"returned": 1, "right": 1}
+    assert report["refused"] == {"programs": 1, "right_on_every_graded_pair": 0}
+    assert report["returned_programs_without_a_graded_pair"] == 0
+
+    # With every extra pair used for validation nothing is left to grade. That is not a pass.
+    ungraded = miss_split.gate_effect([right, wrong], 5)
+    assert ungraded["returned_programs"] == 2
+    assert ungraded["returned_programs_without_a_graded_pair"] == 2
+    assert ungraded["without_gate"] == {"returned": 0, "right": 0}
+    assert [row["right_on_graded"] for row in ungraded["rows"]] == [None, None]
+    # The validation pair and any pair that repeats a train input are not graded.
+    assert [row["graded_pairs"] for row in report["rows"]] == [1, 1]
+
+
 def test_main_refuses_an_empty_task_folder(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["neurogolf_miss_split.py", "--tasks", str(tmp_path)])
 

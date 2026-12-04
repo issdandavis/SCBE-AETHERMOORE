@@ -60,6 +60,34 @@ All 345 misses are missing. None is misranked.
 - A better family order has nothing to recover on this task set. Work on
   `rank_families_by_lattice` cannot raise the solved count here.
 - The lever is coverage: new program families for the 265 tasks that nothing
-  fits, and a held-out check before a local-rule fallback is accepted.
+  fits.
 - This is one deterministic run of one solver version. It does not rank the
   solver against other solvers.
+
+## Fix made from this result: a validation gate
+
+`synthesize_program(task, validation_pairs=...)` now refuses a program that
+fits `train` and fails a labelled pair it did not read. The argument is
+optional. Without it the solver behaves as before.
+
+The gate refuses. It does not try the next candidate, because the measurement
+above found no task where the next candidate is right.
+
+Measured with the first 20 `arc-gen` pairs of each task as validation pairs and
+the other pairs (92,375, after pairs that repeat a `train` or validation input
+are dropped) as the grader. Report:
+`docs/benchmarks/data/neurogolf_validation_gate_2026-12-04.json`.
+
+| | Programs returned | Right on every graded pair | Share right |
+|---|---:|---:|---:|
+| Without the gate | 131 | 55 | 42.0% |
+| With the gate | 56 | 55 | 98.2% |
+
+- The solver returns 135 programs. 4 of them belong to tasks with fewer than
+  21 distinct `arc-gen` pairs, so no pair is left to grade them. They are not
+  in the table. The gate refuses all 4.
+- 75 graded programs are refused. All 75 are wrong on graded pairs too.
+- No program that is right on every graded pair is refused.
+- 1 program (`task204`, `local_rule_crossdist`) passes the 20 validation pairs
+  and fails a later pair.
+- Never pass the pairs a result is graded on as validation pairs.

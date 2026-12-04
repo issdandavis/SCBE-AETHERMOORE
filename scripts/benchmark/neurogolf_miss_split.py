@@ -157,6 +157,76 @@ def grade_task(path: Path, limit: int) -> tuple[dict[str, object], object]:
     return row, (chosen.program if chosen is not None else None)
 
 
+def _grid_key(grid: np.ndarray) -> tuple[tuple[int, ...], bytes]:
+    return grid.shape, grid.tobytes()
+
+
+def gate_effect(paths: list[Path], gate_pairs: int) -> dict[str, object]:
+    """Measure the validation gate of ``synthesize_program``.
+
+    The first ``gate_pairs`` arc-gen pairs of a task are the validation pairs. The
+    test pairs and the remaining arc-gen pairs grade the result. A graded pair whose
+    input repeats a train or validation input is dropped.
+    """
+
+    rows: list[dict[str, object]] = []
+    for path in paths:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        generated = [
+            (np.asarray(example["input"], dtype=np.int64), np.asarray(example["output"], dtype=np.int64))
+            for example in raw.get("arc-gen", [])
+        ]
+        validation = generated[:gate_pairs]
+        seen = {_grid_key(grid) for grid, _ in validation}
+        seen |= {_grid_key(np.asarray(example["input"], dtype=np.int64)) for example in raw.get("train", [])}
+        graded = [
+            (np.asarray(example["input"], dtype=np.int64), np.asarray(example["output"], dtype=np.int64))
+            for example in raw.get("test", [])
+            if "output" in example
+        ] + generated[gate_pairs:]
+        graded = [pair for pair in graded if _grid_key(pair[0]) not in seen]
+        row: dict[str, object] = {"task": path.stem, "validation_pairs": len(validation), "graded_pairs": len(graded)}
+        try:
+            chosen = solver_module.synthesize_program(load_arc_task(path))
+        except ValueError:
+            chosen = None
+        if chosen is not None:
+            failed, _ = solver_module.failed_validation_pairs(chosen.program, validation)
+            row["chosen"] = chosen.family
+            # A task with no graded pair has no grade. An empty check would pass every program.
+            row["right_on_graded"] = (
+                count_right(chosen.program, graded, stop_at_first_wrong=True) == len(graded) if graded else None
+            )
+            row["passes_gate"] = failed == 0
+        rows.append(row)
+    return {**gate_tally(rows, gate_pairs), "rows": rows}
+
+
+def gate_tally(rows: list[dict[str, object]], gate_pairs: int) -> dict[str, object]:
+    """Count the gate's effect over the returned programs that have at least one graded pair."""
+
+    returned = [row for row in rows if "chosen" in row]
+    graded = [row for row in returned if row["graded_pairs"] and row["right_on_graded"] is not None]
+    kept = [row for row in graded if row["passes_gate"]]
+    refused = [row for row in graded if not row["passes_gate"]]
+    return {
+        "schema": "scbe.neurogolf-validation-gate.v1",
+        "tasks": len(rows),
+        "gate_pairs_per_task": gate_pairs,
+        "graded_pairs": sum(int(row["graded_pairs"]) for row in rows),
+        "returned_programs": len(returned),
+        "returned_programs_without_a_graded_pair": len(returned) - len(graded),
+        "without_gate": {"returned": len(graded), "right": sum(1 for row in graded if row["right_on_graded"])},
+        "with_gate": {"returned": len(kept), "right": sum(1 for row in kept if row["right_on_graded"])},
+        # A refused program is wrong on a validation pair. "right_on_every_graded_pair" counts the
+        # refused programs whose errors all fell on validation pairs.
+        "refused": {
+            "programs": len(refused),
+            "right_on_every_graded_pair": sum(1 for row in refused if row["right_on_graded"]),
+        },
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tasks", type=Path, required=True, help="folder of task*.json files")
@@ -166,6 +236,12 @@ def main() -> int:
     parser.add_argument(
         "--control", action="store_true", help="also grade each chosen program on the next task's pairs"
     )
+    parser.add_argument(
+        "--gate-pairs",
+        type=int,
+        default=0,
+        help="measure the validation gate instead: use the first N arc-gen pairs as validation pairs",
+    )
     args = parser.parse_args()
 
     paths = sorted(args.tasks.glob("task*.json"))
@@ -174,6 +250,14 @@ def main() -> int:
     if not paths:
         print("no task files found", file=sys.stderr)
         return 2
+
+    if args.gate_pairs > 0:
+        gate_report = gate_effect(paths, args.gate_pairs)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(gate_report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps({key: value for key, value in gate_report.items() if key != "rows"}, indent=2, sort_keys=True))
+        return 0
 
     rows: list[dict[str, object]] = []
     programs: list[object] = []
