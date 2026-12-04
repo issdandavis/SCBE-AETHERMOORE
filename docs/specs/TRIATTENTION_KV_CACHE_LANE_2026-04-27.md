@@ -54,6 +54,7 @@ TriAttention must pass these before any default use:
 - Citation recall delta: proposal/research citation recall drops by no more than 1 percentage point.
 - Agent-bus replay: long bus transcripts replay to the same final decision class.
 - Security holdout: hidden or late safety constraints cannot be dropped.
+- Simple-control margin: at the same KV budget, TriAttention must beat the two simplest eviction rules (keep the most recent tokens; evict at random) on the same model, prompts and seeds. At least three matched seeds. The gain over the better control must exceed twice the pooled standard deviation. If it does not, the simple rule is the candidate and TriAttention is not promoted.
 
 ## First SCBE Benchmark Set
 

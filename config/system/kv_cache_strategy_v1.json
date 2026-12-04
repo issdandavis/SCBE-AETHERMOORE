@@ -33,7 +33,13 @@
         "executable_benchmark_delta_max": 0.01,
         "citation_recall_delta_max": 0.01,
         "decode_speedup_target_min": 1.5,
-        "kv_cache_budget_target": 0.2
+        "kv_cache_budget_target": 0.2,
+        "control_baselines_at_same_kv_budget": [
+          "recency_window_eviction",
+          "random_eviction"
+        ],
+        "margin_over_best_control_min_pooled_sd": 2.0,
+        "matched_seeds_min": 3
       },
       "implementation_phases": [
         "metadata_only",
