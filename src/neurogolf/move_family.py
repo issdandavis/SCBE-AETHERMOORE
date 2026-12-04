@@ -1013,6 +1013,23 @@ def solve_by_move_algebra(
     The program name will be the composed move name (e.g. "crop+flip_x").
     The steps are already in IR format and can be executed directly.
     """
+    candidates = _move_candidates(task, task_topology_vec, top_k)
+
+    program = search_depth1(task, candidates)
+    if program is not None:
+        return program
+
+    if max_depth >= 2:
+        program = search_depth2(task, candidates)
+        if program is not None:
+            return program
+
+    return None
+
+
+def _move_candidates(task: ARCTask, task_topology_vec: np.ndarray, top_k: int) -> list[Move]:
+    """The moves the search starts from: the prefiltered moves plus the forced ones."""
+
     forced_move_names: tuple[str, ...] = ("crop",)
     if _task_is_shrink_like(task):
         forced_move_names = (
@@ -1029,18 +1046,45 @@ def solve_by_move_algebra(
     if pivot_names:
         forced_move_names = forced_move_names + tuple(pivot_names)
 
-    candidates = prefilter_moves(task_topology_vec, top_k=top_k, forced_move_names=forced_move_names)
+    return prefilter_moves(task_topology_vec, top_k=top_k, forced_move_names=forced_move_names)
 
-    program = search_depth1(task, candidates)
-    if program is not None:
-        return program
 
+def _fits_train(task: ARCTask, move: Move | CompoundMove) -> bool:
+    for ex in task.train:
+        try:
+            predicted = move.apply(ex.input)
+        except Exception:
+            return False
+        if not np.array_equal(predicted, ex.output):
+            return False
+    return True
+
+
+def move_programs_fitting_train(
+    task: ARCTask,
+    task_topology_vec: np.ndarray,
+    top_k: int = 12,
+    max_depth: int = 2,
+) -> list[StraightLineProgram]:
+    """Every move program that fits train, in the order ``solve_by_move_algebra`` searches.
+
+    ``solve_by_move_algebra`` returns the first of these. The others are the programs a
+    different ranking of the same search could return. Use this to measure whether a
+    wrong answer of the move search is a ranking error.
+    """
+
+    candidates = sorted(_move_candidates(task, task_topology_vec, top_k), key=lambda m: m.cost)
+    programs = [move.to_program() for move in candidates if _fits_train(task, move)]
     if max_depth >= 2:
-        program = search_depth2(task, candidates)
-        if program is not None:
-            return program
-
-    return None
+        for first in candidates:
+            for second_name in first.compose_with or tuple(MOVE_REGISTRY.keys()):
+                second = MOVE_REGISTRY.get(second_name)
+                if second is None:
+                    continue
+                compound = CompoundMove(first=first, second=second)
+                if _fits_train(task, compound):
+                    programs.append(compound.to_program())
+    return programs
 
 
 # ---------------------------------------------------------------------------

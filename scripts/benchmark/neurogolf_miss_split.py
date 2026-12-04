@@ -7,15 +7,20 @@ to grade it.
 For each task:
 
     chosen     the program ``synthesize_program`` returns (the first candidate that fits train)
-    pool       every candidate that fits train: each named family, each bespoke solver,
-               and the move-algebra search
+    pool       the candidates that fit train: the program of each bespoke solver, every
+               move program of the move search (depth 1 and 2), and the first fit of
+               each named family
 
     solved     the chosen program is right on every held-out pair
     misranked  the chosen program is wrong, and another program in the pool is right
     missing    no program in the pool is right on every held-out pair
                (either nothing fits train, or programs fit train and none generalizes)
+    ungraded   the task file has no held-out pair, so there is nothing to grade
 
 A misranked task is fixed by changing the order. A missing task needs a new program family.
+
+Limit of the pool: a named family and a bespoke solver each return one program. A second
+parameter choice inside one family that also fits train is not in the pool.
 
 Control: ``--control`` grades each chosen program against the held-out pairs of the next
 task. A grader that can fail must report almost nothing solved there.
@@ -26,7 +31,6 @@ task. A grader that can fail must report almost nothing solved there.
 from __future__ import annotations
 
 import argparse
-import inspect
 import json
 import sys
 import time
@@ -39,9 +43,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from neurogolf import solver as solver_module  # noqa: E402
 from neurogolf.arc_io import load_arc_task  # noqa: E402
-from neurogolf.family_lattice import FLAT_FAMILY_ORDER, rank_families_by_lattice, task_topology  # noqa: E402
-from neurogolf.move_family import solve_by_move_algebra  # noqa: E402
-from neurogolf.pressure_classifier import classify_pressure_axis, reorder_families_by_pressure  # noqa: E402
 
 HELD_OUT_KEYS = ("test", "arc-gen")
 
@@ -72,51 +73,13 @@ def count_right(program, pairs, *, stop_at_first_wrong: bool) -> int:
     return right
 
 
-def family_order(task) -> list[str]:
-    """The order ``synthesize_program`` tries the named families in."""
+def candidate_pool(task) -> list[tuple[str, str, int, object]]:
+    """The solver's own list of candidates that fit train: (route, name, position in its route, program)."""
 
-    ordered = rank_families_by_lattice(task)
-    remaining = [family for family in FLAT_FAMILY_ORDER if family not in ordered]
-    order = solver_module._apply_family_precedence(ordered + remaining)
-    return reorder_families_by_pressure(order, classify_pressure_axis(task))
-
-
-def bespoke_solvers() -> list[tuple[str, object]]:
-    found = []
-    for name, value in vars(solver_module).items():
-        if not name.startswith("_solve_bespoke_") or not callable(value):
-            continue
-        if len(inspect.signature(value).parameters) == 1:
-            found.append((name.removeprefix("_solve_"), value))
-    return found
-
-
-def candidate_pool(task, order: list[str]) -> list[tuple[str, str, int, object]]:
-    """Every program that fits train: (route, name, position in its route, program)."""
-
-    pool: list[tuple[str, str, int, object]] = []
-    for position, (name, function) in enumerate(bespoke_solvers()):
-        try:
-            solution = function(task)
-        except Exception:  # noqa: BLE001
-            solution = None
-        if solution is not None:
-            pool.append(("bespoke", name, position, solution.program))
-    try:
-        move_program = solve_by_move_algebra(task, task_topology(task), top_k=12, max_depth=2)
-    except Exception:  # noqa: BLE001
-        move_program = None
-    if move_program is not None:
-        pool.append(("move", move_program.name, 0, move_program))
-    cache: dict[str, object] = {}
-    for position, family in enumerate(order):
-        try:
-            solution = solver_module._solve_family(task, family, cache)
-        except Exception:  # noqa: BLE001
-            solution = None
-        if solution is not None:
-            pool.append(("family", family, position, solution.program))
-    return pool
+    return [
+        (route, solution.family, position, solution.program)
+        for route, position, solution in solver_module.train_fitting_candidates(task)
+    ]
 
 
 def grade_task(path: Path, limit: int) -> tuple[dict[str, object], object]:
@@ -130,12 +93,17 @@ def grade_task(path: Path, limit: int) -> tuple[dict[str, object], object]:
         chosen = solver_module.synthesize_program(task)
     except ValueError:
         chosen = None
-    order = family_order(task)
-    pool = candidate_pool(task, order)
+    pool = candidate_pool(task)
     row["pool_size"] = len(pool)
     if chosen is not None:
-        right = count_right(chosen.program, pairs, stop_at_first_wrong=False)
         row["chosen"] = chosen.family
+    if not pairs:
+        # An empty check would pass every program.
+        row["class"] = "ungraded"
+        row["seconds"] = round(time.perf_counter() - started, 3)
+        return row, (chosen.program if chosen is not None else None)
+    if chosen is not None:
+        right = count_right(chosen.program, pairs, stop_at_first_wrong=False)
         row["chosen_right"] = right
         if right == len(pairs):
             row["class"] = "solved"
@@ -167,6 +135,10 @@ def gate_effect(paths: list[Path], gate_pairs: int) -> dict[str, object]:
     The first ``gate_pairs`` arc-gen pairs of a task are the validation pairs. The
     test pairs and the remaining arc-gen pairs grade the result. A graded pair whose
     input repeats a train or validation input is dropped.
+
+    Three results per task: the program without the gate, whether the gate refuses
+    it, and the program the gate returns in its place (another train-fitting
+    candidate that is right on every validation pair), if there is one.
     """
 
     rows: list[dict[str, object]] = []
@@ -175,6 +147,7 @@ def gate_effect(paths: list[Path], gate_pairs: int) -> dict[str, object]:
         generated = [
             (np.asarray(example["input"], dtype=np.int64), np.asarray(example["output"], dtype=np.int64))
             for example in raw.get("arc-gen", [])
+            if "output" in example
         ]
         validation = generated[:gate_pairs]
         seen = {_grid_key(grid) for grid, _ in validation}
@@ -186,44 +159,67 @@ def gate_effect(paths: list[Path], gate_pairs: int) -> dict[str, object]:
         ] + generated[gate_pairs:]
         graded = [pair for pair in graded if _grid_key(pair[0]) not in seen]
         row: dict[str, object] = {"task": path.stem, "validation_pairs": len(validation), "graded_pairs": len(graded)}
+        task = load_arc_task(path)
         try:
-            chosen = solver_module.synthesize_program(load_arc_task(path))
+            chosen = solver_module.synthesize_program(task)
         except ValueError:
             chosen = None
         if chosen is not None:
             failed, _ = solver_module.failed_validation_pairs(chosen.program, validation)
             row["chosen"] = chosen.family
-            # A task with no graded pair has no grade. An empty check would pass every program.
+            # A task with no graded pair has no grade, and a task with no validation pair has
+            # no gate. An empty check would pass every program.
             row["right_on_graded"] = (
                 count_right(chosen.program, graded, stop_at_first_wrong=True) == len(graded) if graded else None
             )
-            row["passes_gate"] = failed == 0
+            row["passes_gate"] = failed == 0 if validation else None
+            if validation and failed:
+                try:
+                    replacement = solver_module.synthesize_program(task, validation_pairs=validation)
+                except ValueError:
+                    replacement = None
+                if replacement is not None:
+                    row["replacement"] = replacement.family
+                    row["replacement_right_on_graded"] = (
+                        count_right(replacement.program, graded, stop_at_first_wrong=True) == len(graded)
+                        if graded
+                        else None
+                    )
         rows.append(row)
     return {**gate_tally(rows, gate_pairs), "rows": rows}
 
 
 def gate_tally(rows: list[dict[str, object]], gate_pairs: int) -> dict[str, object]:
-    """Count the gate's effect over the returned programs that have at least one graded pair."""
+    """Count the gate's effect over the returned programs that have a validation pair and a graded pair."""
 
     returned = [row for row in rows if "chosen" in row]
-    graded = [row for row in returned if row["graded_pairs"] and row["right_on_graded"] is not None]
+    gated = [row for row in returned if row["passes_gate"] is not None]
+    graded = [row for row in gated if row["graded_pairs"] and row["right_on_graded"] is not None]
     kept = [row for row in graded if row["passes_gate"]]
     refused = [row for row in graded if not row["passes_gate"]]
+    replaced = [row for row in refused if "replacement" in row]
+    replaced_right = sum(1 for row in replaced if row["replacement_right_on_graded"])
+    kept_right = sum(1 for row in kept if row["right_on_graded"])
     return {
         "schema": "scbe.neurogolf-validation-gate.v1",
         "tasks": len(rows),
         "gate_pairs_per_task": gate_pairs,
         "graded_pairs": sum(int(row["graded_pairs"]) for row in rows),
         "returned_programs": len(returned),
-        "returned_programs_without_a_graded_pair": len(returned) - len(graded),
+        "returned_programs_without_a_validation_pair": len(returned) - len(gated),
+        "returned_programs_without_a_graded_pair": len(gated) - len(graded),
         "without_gate": {"returned": len(graded), "right": sum(1 for row in graded if row["right_on_graded"])},
-        "with_gate": {"returned": len(kept), "right": sum(1 for row in kept if row["right_on_graded"])},
+        # "gate_refuse_only": the gate keeps or refuses the first candidate. "with_gate": what
+        # synthesize_program returns, which is the first candidate or its replacement.
+        "gate_refuse_only": {"returned": len(kept), "right": kept_right},
+        "with_gate": {"returned": len(kept) + len(replaced), "right": kept_right + replaced_right},
         # A refused program is wrong on a validation pair. "right_on_every_graded_pair" counts the
         # refused programs whose errors all fell on validation pairs.
         "refused": {
             "programs": len(refused),
             "right_on_every_graded_pair": sum(1 for row in refused if row["right_on_graded"]),
         },
+        "replaced": {"programs": len(replaced), "right_on_every_graded_pair": replaced_right},
     }
 
 
@@ -274,7 +270,7 @@ def main() -> int:
     counts: dict[str, int] = {}
     for row in rows:
         counts[str(row["class"])] = counts.get(str(row["class"]), 0) + 1
-    misses = len(rows) - counts.get("solved", 0)
+    misses = len(rows) - counts.get("solved", 0) - counts.get("ungraded", 0)
     report: dict[str, object] = {
         "schema": "scbe.neurogolf-miss-split.v1",
         "tasks": len(rows),
@@ -285,14 +281,18 @@ def main() -> int:
         "misranked_share_of_misses": (counts.get("misranked", 0) / misses) if misses else None,
         "seconds": round(time.perf_counter() - started, 1),
     }
-    if args.control:
+    if args.control and len(paths) < 2:
+        # With one task the next task is the same task.
+        report["control_next_task"] = None
+        print("control skipped: it needs at least two tasks", file=sys.stderr)
+    elif args.control:
         shifted = 0
         graded_programs = 0
         for index, program in enumerate(programs):
-            if program is None:
+            other = held_out_pairs(paths[(index + 1) % len(paths)], args.max_held_out)
+            if program is None or not other:
                 continue
             graded_programs += 1
-            other = held_out_pairs(paths[(index + 1) % len(paths)], args.max_held_out)
             if count_right(program, other, stop_at_first_wrong=True) == len(other):
                 shifted += 1
         report["control_next_task"] = {"programs": graded_programs, "solved_on_wrong_task": shifted}

@@ -1,12 +1,21 @@
 {
  "gate_pairs_per_task": 20,
+ "gate_refuse_only": {
+  "returned": 56,
+  "right": 55
+ },
  "graded_pairs": 92375,
  "refused": {
   "programs": 75,
   "right_on_every_graded_pair": 0
  },
+ "replaced": {
+  "programs": 1,
+  "right_on_every_graded_pair": 1
+ },
  "returned_programs": 135,
  "returned_programs_without_a_graded_pair": 4,
+ "returned_programs_without_a_validation_pair": 0,
  "rows": [
   {
    "chosen": "tile_self",
@@ -232,6 +241,8 @@
    "chosen": "cc_unique_size_crop",
    "graded_pairs": 243,
    "passes_gate": false,
+   "replacement": "select_largest_cc+crop",
+   "replacement_right_on_graded": true,
    "right_on_graded": false,
    "task": "task036",
    "validation_pairs": 20
@@ -2417,14 +2428,14 @@
  "run": {
   "command": "python scripts/benchmark/neurogolf_miss_split.py --tasks <task folder> --gate-pairs 20 --out <report>",
   "date": "2026-12-04",
-  "solver_commit": "f098c8122 plus the validation gate",
-  "tasks": "400 NeuroGolf task files; not in this repository"
+  "solver": "branch bench/miss-split-resample-arm-20261204: f098c8122 plus the validation gate and the candidate list",
+  "tasks": "400 NeuroGolf task files (train, test and arc-gen pairs); not in this repository"
  },
  "schema": "scbe.neurogolf-validation-gate.v1",
  "tasks": 400,
  "with_gate": {
-  "returned": 56,
-  "right": 55
+  "returned": 57,
+  "right": 56
  },
  "without_gate": {
   "returned": 131,

@@ -4,7 +4,8 @@
   "solved_on_wrong_task": 0
  },
  "counts": {
-  "missing_fits_train_only": 80,
+  "misranked": 1,
+  "missing_fits_train_only": 79,
   "missing_nothing_fits_train": 265,
   "solved": 55
  },
@@ -13,7 +14,7 @@
   "arc-gen"
  ],
  "held_out_pairs": 100416,
- "misranked_share_of_misses": 0.0,
+ "misranked_share_of_misses": 0.002898550724637681,
  "misses": 345,
  "rows": [
   {
@@ -120,7 +121,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
    "task": "task014",
    "train_pairs": 3
   },
@@ -253,7 +254,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 7,
+   "pool_size": 14,
    "task": "task031",
    "train_pairs": 3
   },
@@ -294,9 +295,16 @@
   {
    "chosen": "cc_unique_size_crop",
    "chosen_right": 159,
-   "class": "missing_fits_train_only",
+   "class": "misranked",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
+   "right_candidates": [
+    {
+     "name": "select_largest_cc+crop",
+     "position": 1,
+     "route": "move"
+    }
+   ],
    "task": "task036",
    "train_pairs": 2
   },
@@ -399,7 +407,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
    "task": "task049",
    "train_pairs": 5
   },
@@ -667,7 +675,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 3,
+   "pool_size": 17,
    "task": "task083",
    "train_pairs": 3
   },
@@ -699,7 +707,7 @@
    "chosen_right": 262,
    "class": "solved",
    "held_out_pairs": 262,
-   "pool_size": 6,
+   "pool_size": 8,
    "task": "task087",
    "train_pairs": 4
   },
@@ -1100,7 +1108,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 5,
+   "pool_size": 6,
    "task": "task140",
    "train_pairs": 2
   },
@@ -1116,7 +1124,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 3,
+   "pool_size": 16,
    "task": "task142",
    "train_pairs": 3
   },
@@ -1180,7 +1188,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 5,
+   "pool_size": 6,
    "task": "task150",
    "train_pairs": 3
   },
@@ -1198,7 +1206,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 3,
+   "pool_size": 20,
    "task": "task152",
    "train_pairs": 4
   },
@@ -1221,7 +1229,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 6,
+   "pool_size": 7,
    "task": "task155",
    "train_pairs": 3
   },
@@ -1407,7 +1415,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 6,
+   "pool_size": 7,
    "task": "task179",
    "train_pairs": 4
   },
@@ -1875,7 +1883,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 4,
+   "pool_size": 5,
    "task": "task241",
    "train_pairs": 3
   },
@@ -2091,7 +2099,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
    "task": "task269",
    "train_pairs": 3
   },
@@ -2243,7 +2251,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
    "task": "task289",
    "train_pairs": 5
   },
@@ -2330,7 +2338,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 2,
+   "pool_size": 3,
    "task": "task300",
    "train_pairs": 4
   },
@@ -2934,7 +2942,7 @@
    "chosen_right": 263,
    "class": "solved",
    "held_out_pairs": 263,
-   "pool_size": 5,
+   "pool_size": 8,
    "task": "task380",
    "train_pairs": 4
   },
@@ -3090,7 +3098,7 @@
  "run": {
   "command": "python scripts/benchmark/neurogolf_miss_split.py --tasks <task folder> --control --out <report>",
   "date": "2026-12-04",
-  "solver_commit": "f098c8122",
+  "solver": "branch bench/miss-split-resample-arm-20261204: f098c8122 plus the validation gate and the candidate list",
   "tasks": "400 NeuroGolf task files (train, test and arc-gen pairs); not in this repository"
  },
  "schema": "scbe.neurogolf-miss-split.v1",

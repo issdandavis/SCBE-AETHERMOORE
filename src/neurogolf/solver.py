@@ -4003,6 +4003,60 @@ def failed_validation_pairs(
     return failed, total
 
 
+def _family_order(task: ARCTask) -> list[str]:
+    """The order the named families are tried in."""
+
+    from .pressure_classifier import classify_pressure_axis, reorder_families_by_pressure  # noqa: PLC0415
+
+    ordered_families = rank_families_by_lattice(task)
+    remaining = [family for family in FLAT_FAMILY_ORDER if family not in ordered_families]
+    candidate_order = _apply_family_precedence(ordered_families + remaining)
+    return reorder_families_by_pressure(candidate_order, classify_pressure_axis(task))
+
+
+def train_fitting_candidates(task: ARCTask) -> list[tuple[str, int, SynthesizedSolution]]:
+    """The candidates that fit train, as (route, position in its route, solution).
+
+    Routes: ``bespoke`` holds the program of each bespoke solver, ``move`` holds every
+    move program of the move search (depth 1 and 2), ``family`` holds the first fit of
+    each named family. The program ``_synthesize_from_train`` returns is one of them.
+
+    A named family and a bespoke solver each give one program. A second parameter
+    choice inside one family that also fits train is not listed.
+    """
+
+    from .move_family import move_programs_fitting_train  # noqa: PLC0415
+
+    candidates: list[tuple[str, int, SynthesizedSolution]] = []
+    bespoke = [
+        function
+        for name, function in globals().items()
+        if name.startswith("_solve_bespoke_") and callable(function) and function.__code__.co_argcount == 1
+    ]
+    for position, function in enumerate(bespoke):
+        try:
+            solution = function(task)
+        except Exception:  # noqa: BLE001 - a solver that raises has no candidate
+            solution = None
+        if solution is not None:
+            candidates.append(("bespoke", position, solution))
+    try:
+        move_programs = move_programs_fitting_train(task, task_topology(task), top_k=12, max_depth=2)
+    except Exception:  # noqa: BLE001
+        move_programs = []
+    for position, program in enumerate(move_programs):
+        candidates.append(("move", position, SynthesizedSolution(program=program, family=program.name)))
+    cache: dict[str, object] = {}
+    for position, family in enumerate(_family_order(task)):
+        try:
+            solution = _solve_family(task, family, cache)
+        except Exception:  # noqa: BLE001
+            solution = None
+        if solution is not None:
+            candidates.append(("family", position, solution))
+    return candidates
+
+
 def synthesize_program(
     task: ARCTask, *, validation_pairs: Iterable[tuple[np.ndarray, np.ndarray]] | None = None
 ) -> SynthesizedSolution:
@@ -4010,24 +4064,37 @@ def synthesize_program(
 
     ``validation_pairs`` are labelled (input, output) pairs that the synthesis does
     not read, such as the ``arc-gen`` pairs of a NeuroGolf task file. Never pass the
-    pairs a result is graded on. When they are given, a program that fits train and
-    fails one of them is refused with ValueError.
+    pairs a result is graded on. When they are given:
 
-    The gate refuses. It does not try the next candidate. Measured on 400 NeuroGolf
-    tasks (docs/benchmarks/NEUROGOLF_MISS_SPLIT_2026-12-04.md): 80 of the 135 returned
-    programs fail held-out pairs, and in none of those tasks is another train-fitting
-    candidate right.
+    - The first candidate is returned if it is right on every validation pair.
+    - If it fails one, the first of ``train_fitting_candidates`` that is right on
+      every validation pair is returned in its place.
+    - If no candidate passes, ValueError is raised. A wrong program is not returned.
+    - An empty ``validation_pairs`` raises ValueError: an empty check would pass
+      every program.
+
+    Measured on 400 NeuroGolf tasks: docs/benchmarks/NEUROGOLF_MISS_SPLIT_2026-12-04.md.
     """
 
     solution = _synthesize_from_train(task)
-    if validation_pairs is not None:
-        failed, total = failed_validation_pairs(solution.program, validation_pairs)
-        if failed:
-            raise ValueError(
-                f"Program '{solution.family}' fits train and fails {failed} of {total} validation pairs "
-                f"for task '{task.task_id}'"
-            )
-    return solution
+    if validation_pairs is None:
+        return solution
+    pairs = list(validation_pairs)
+    if not pairs:
+        raise ValueError(
+            f"validation_pairs holds no pair for task '{task.task_id}'; "
+            f"program '{solution.family}' was not checked and is refused"
+        )
+    failed, total = failed_validation_pairs(solution.program, pairs)
+    if not failed:
+        return solution
+    for _route, _position, candidate in train_fitting_candidates(task):
+        if failed_validation_pairs(candidate.program, pairs)[0] == 0:
+            return candidate
+    raise ValueError(
+        f"Program '{solution.family}' fits train and fails {failed} of {total} validation pairs "
+        f"for task '{task.task_id}', and no other train-fitting candidate passes them"
+    )
 
 
 def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
@@ -4146,13 +4213,7 @@ def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
         return SynthesizedSolution(program=move_program, family=move_program.name)
 
     # --- Phase 1: named-family inference (original strategy) ---
-    ordered_families = rank_families_by_lattice(task)
-    remaining = [family for family in FLAT_FAMILY_ORDER if family not in ordered_families]
-    candidate_order = _apply_family_precedence(ordered_families + remaining)
-    from .pressure_classifier import classify_pressure_axis, reorder_families_by_pressure  # noqa: PLC0415
-
-    pressure_axis = classify_pressure_axis(task)
-    candidate_order = reorder_families_by_pressure(candidate_order, pressure_axis)
+    candidate_order = _family_order(task)
     cache: dict[str, object] = {}
 
     for family in candidate_order:
