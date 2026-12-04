@@ -62,6 +62,8 @@ FOUR_ARMS: tuple[BenchmarkArm, ...] = (*CORE_ARMS, BenchmarkArm.SIX_VIEW_RESAMPL
 # distribution is misranked. Past the cutoff it is missing. The cutoff is
 # declared here, before any run, and every report repeats it.
 MISS_RANK_CUTOFF = 8
+# Two arms spend the same work when their mean candidate evaluations differ by at most 5%.
+WORK_MATCH_TOLERANCE = 0.05
 
 
 class MaskKind(str, Enum):
@@ -277,6 +279,13 @@ def evaluate_run(
             raise BenchmarkContractError("reconstruction length must match its target")
         if len(observation.candidate_distributions) != len(case.masked_positions):
             raise BenchmarkContractError("one candidate distribution is required per masked byte")
+        # A masked byte counts as recovered only when the run committed it. A byte the
+        # reconstruction holds without a commit was not paid for.
+        committed = {step.position for step in observation.trace}
+        recovered = {
+            position: position in committed and observation.reconstruction[position] == case.target[position]
+            for position in case.masked_positions
+        }
         oracle_rows = observation.oracle_context_distributions
         if oracle_rows:
             if len(oracle_rows) != len(case.masked_positions):
@@ -287,7 +296,7 @@ def evaluate_run(
             ]
             oracle_exact.append(float(all(oracle_right)))
             for position, right in zip(case.masked_positions, oracle_right, strict=True):
-                if observation.reconstruction[position] != case.target[position]:
+                if not recovered[position]:
                     schedule["schedule_miss" if right else "model_miss"] += 1
         if observation.forward_passes < len(observation.trace):
             raise BenchmarkContractError("forward-pass count cannot be smaller than the routing trace")
@@ -295,9 +304,7 @@ def evaluate_run(
         candidate_work = sum(step.candidate_evaluations for step in observation.trace)
         if candidate_work > run.max_candidate_evaluations:
             raise BenchmarkContractError("routing trace exceeds the declared candidate budget")
-        is_exact = float(
-            all(observation.reconstruction[position] == case.target[position] for position in case.masked_positions)
-        )
+        is_exact = float(all(recovered.values()))
         exact.append(is_exact)
         if is_exact:
             exact_work.append(candidate_work)
@@ -326,7 +333,7 @@ def evaluate_run(
                     revision["repaired_positions"] += 1
                 elif history[0] == target and history[-1] != target:
                     revision["broken_positions"] += 1
-            if observation.reconstruction[position] == target:
+            if recovered[position]:
                 continue
             if not history:
                 kind = "unresolved"
@@ -422,7 +429,7 @@ def _compare(
     runs: Iterable[ArmRun],
     arms: tuple[BenchmarkArm, ...],
     parameter_tolerance: float,
-) -> tuple[int, list[dict[str, object]], dict[BenchmarkArm, list[float]]]:
+) -> tuple[int, list[dict[str, object]], dict[BenchmarkArm, list[float]], dict[BenchmarkArm, list[float]]]:
     if not 0.0 <= parameter_tolerance <= 1.0:
         raise BenchmarkContractError("parameter_tolerance must be in [0, 1]")
     by_seed: dict[int, dict[BenchmarkArm, ArmRun]] = {}
@@ -437,6 +444,7 @@ def _compare(
     count_word = {3: "three", 4: "four"}[len(arms)]
     per_run: list[dict[str, object]] = []
     scores: dict[BenchmarkArm, list[float]] = {arm: [] for arm in arms}
+    work: dict[BenchmarkArm, list[float]] = {arm: [] for arm in arms}
     for seed, seed_runs in sorted(by_seed.items()):
         if set(seed_runs) != set(arms):
             if set(arms) < set(seed_runs):
@@ -459,7 +467,8 @@ def _compare(
             metrics = evaluate_run(cases, seed_runs[arm])
             per_run.append(metrics)
             scores[arm].append(float(metrics["exact_recovery"]))
-    return len(by_seed), per_run, scores
+            work[arm].append(float(metrics["mean_candidate_evaluations"]))
+    return len(by_seed), per_run, scores, work
 
 
 def compare_three_arms(
@@ -467,13 +476,17 @@ def compare_three_arms(
 ) -> dict[str, object]:
     """Compare matched multi-seed runs without blending representation and routing gains."""
 
-    seed_count, per_run, scores = _compare(cases, runs, CORE_ARMS, parameter_tolerance)
+    seed_count, per_run, scores, work = _compare(cases, runs, CORE_ARMS, parameter_tolerance)
+
+    def gain(candidate: BenchmarkArm, control: BenchmarkArm) -> dict[str, object]:
+        return _gain(scores[candidate], scores[control], work=(work[candidate], work[control]))
+
     return {
         "schema": SCHEMA,
         "seed_count": seed_count,
         "runs": per_run,
-        "representation_gain": _gain(scores[BenchmarkArm.SIX_VIEW_FIXED], scores[BenchmarkArm.BYTE_BASELINE]),
-        "routing_gain": _gain(scores[BenchmarkArm.SIX_VIEW_ADAPTIVE], scores[BenchmarkArm.SIX_VIEW_FIXED]),
+        "representation_gain": gain(BenchmarkArm.SIX_VIEW_FIXED, BenchmarkArm.BYTE_BASELINE),
+        "routing_gain": gain(BenchmarkArm.SIX_VIEW_ADAPTIVE, BenchmarkArm.SIX_VIEW_FIXED),
     }
 
 
@@ -483,30 +496,45 @@ def compare_four_arms(
     """The three-arm comparison plus the resample arm.
 
     ``revision_gain`` is resample minus fixed: what the freedom to commit a byte
-    again buys at the same candidate budget. ``routing_minus_revision`` is
+    again buys under the same budget ceiling. ``routing_minus_revision`` is
     adaptive minus resample: which of the two buys more.
+
+    The budget is a ceiling. The arms can spend different work under it, so each
+    gain carries ``work_ratio`` and ``work_matched``. A gain between arms that
+    spend different work needs a control that spends the same work.
     """
 
-    seed_count, per_run, scores = _compare(cases, runs, FOUR_ARMS, parameter_tolerance)
+    seed_count, per_run, scores, work = _compare(cases, runs, FOUR_ARMS, parameter_tolerance)
+
+    def gain(candidate: BenchmarkArm, control: BenchmarkArm) -> dict[str, object]:
+        return _gain(scores[candidate], scores[control], work=(work[candidate], work[control]))
+
     return {
         "schema": SCHEMA,
         "seed_count": seed_count,
         "runs": per_run,
-        "representation_gain": _gain(scores[BenchmarkArm.SIX_VIEW_FIXED], scores[BenchmarkArm.BYTE_BASELINE]),
-        "routing_gain": _gain(scores[BenchmarkArm.SIX_VIEW_ADAPTIVE], scores[BenchmarkArm.SIX_VIEW_FIXED]),
-        "revision_gain": _gain(scores[BenchmarkArm.SIX_VIEW_RESAMPLE], scores[BenchmarkArm.SIX_VIEW_FIXED]),
-        "routing_minus_revision": _gain(scores[BenchmarkArm.SIX_VIEW_ADAPTIVE], scores[BenchmarkArm.SIX_VIEW_RESAMPLE]),
+        "representation_gain": gain(BenchmarkArm.SIX_VIEW_FIXED, BenchmarkArm.BYTE_BASELINE),
+        "routing_gain": gain(BenchmarkArm.SIX_VIEW_ADAPTIVE, BenchmarkArm.SIX_VIEW_FIXED),
+        "revision_gain": gain(BenchmarkArm.SIX_VIEW_RESAMPLE, BenchmarkArm.SIX_VIEW_FIXED),
+        "routing_minus_revision": gain(BenchmarkArm.SIX_VIEW_ADAPTIVE, BenchmarkArm.SIX_VIEW_RESAMPLE),
     }
 
 
-def _gain(candidate: Sequence[float], control: Sequence[float]) -> dict[str, object]:
+def _gain(
+    candidate: Sequence[float],
+    control: Sequence[float],
+    *,
+    work: tuple[Sequence[float], Sequence[float]] | None = None,
+) -> dict[str, object]:
+    """Gain of ``candidate`` over ``control``. ``work`` is their candidate evaluations per case, by seed."""
+
     delta = fmean(candidate) - fmean(control)
     pooled_sd = math.sqrt((stdev(candidate) ** 2 + stdev(control) ** 2) / 2.0)
     threshold = 2.0 * pooled_sd
     # Seeds are matched across arms, so the per-seed differences are shown as a
     # diagnostic. The decision rule stays the pooled one declared in the spec.
     per_seed = [after - before for after, before in zip(candidate, control, strict=True)]
-    return {
+    result: dict[str, object] = {
         "exact_recovery_delta": delta,
         "pooled_sd": pooled_sd,
         "required_delta": threshold,
@@ -514,6 +542,15 @@ def _gain(candidate: Sequence[float], control: Sequence[float]) -> dict[str, obj
         "per_seed_delta": per_seed,
         "seeds_with_positive_delta": sum(1 for value in per_seed if value > 0.0),
     }
+    if work is not None:
+        candidate_work, control_work = fmean(work[0]), fmean(work[1])
+        ratio = candidate_work / control_work if control_work else None
+        result["mean_candidate_evaluations"] = {"candidate": candidate_work, "control": control_work}
+        result["work_ratio"] = ratio
+        # "powered_positive_result" is a statement about seeds. It does not say that
+        # the two arms spent the same work.
+        result["work_matched"] = ratio is not None and abs(ratio - 1.0) <= WORK_MATCH_TOLERANCE
+    return result
 
 
 def report_json(report: Mapping[str, object]) -> str:

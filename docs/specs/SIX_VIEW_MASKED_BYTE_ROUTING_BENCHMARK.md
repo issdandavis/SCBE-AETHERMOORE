@@ -58,8 +58,9 @@ Rules for D:
   (first commit wrong, last commit right) and `broken_positions` (the reverse).
 
 D answers a different question from C. C asks whether choosing the order helps.
-D asks whether the freedom to take a byte back helps at the same cost. Do not
-add `D - B` to `C - B`.
+D asks whether the freedom to take a byte back helps under the same budget
+ceiling. D spends more work than B under that ceiling, so read `work_ratio`
+(item 11 below) with `D - B`. Do not add `D - B` to `C - B`.
 
 ## Dataset
 
@@ -91,7 +92,9 @@ budget.
 
 ## Required measurements
 
-1. Exact byte recovery over the full masked region.
+1. Exact byte recovery over the full masked region. A masked byte counts as
+   recovered only when the run committed it. A byte that the reconstruction
+   holds without a commit was not paid for and is `unresolved`.
 2. Per-byte negative log likelihood or calibrated candidate loss.
 3. Work-to-recovery: candidate evaluations and forward passes required to reach
    exact recovery.
@@ -130,6 +133,14 @@ budget.
     reports how many cases mask only template bytes and the exact recovery on
     those cases. In every other case the model must guess at least one byte,
     so full-set exact recovery above the template-only share is luck.
+11. Work spent, for every gain. The candidate budget is a ceiling, and arms can
+    spend different work under it. Each gain reports the mean candidate
+    evaluations of both arms, `work_ratio`, and `work_matched` (the two means
+    differ by at most 5%). `powered_positive_result` is a statement about seeds
+    only. A gain with `work_matched: false` is not a size-matched result. To
+    claim it, also beat a control that spends the work of the better arm
+    without its mechanism. For arm C that control looks at every unresolved
+    byte, as C does, and commits one at random.
 
 The rank split of item 7 cannot tell a ranking error from a byte that is random
 over a small alphabet: a random hex digit has rank 8 or better half of the time.

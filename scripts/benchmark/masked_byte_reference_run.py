@@ -1,17 +1,26 @@
 """Reference run of the masked-byte benchmark with a count model.
 
 There is no neural model here. A back-off byte context model is fitted on the
-train split and fills the masked bytes of the held-out test split under four
-schedules. The run exists to answer three questions with numbers:
+train split and fills the masked bytes of the held-out test split under the
+schedules of arms B, C and D and under two controls. The run exists to answer
+three questions with numbers:
 
 1. What exact recovery can any schedule reach on the generated cases?
 2. Do the adaptive order (arm C) or the resample schedule (arm D) beat the
-   fixed order (arm B) at the same candidate budget?
+   fixed order (arm B) under the same budget ceiling, and does arm C beat a
+   control that spends the same work?
 3. Are the wrong bytes schedule misses or model misses?
 
+Controls for arm C:
+
+    fixed outside-in   another fixed order, one evaluation per byte like arm B
+    random pick        looks at every unresolved byte like arm C and commits one
+                       at random: the same work as arm C without its choice
+
 The six views are bijective relabels of one byte. A count table is the same
-table under each relabel, so arm B equals arm A by construction and the
-representation gain of this run is zero. It says nothing about a neural model.
+table under each relabel, so this script runs one schedule for arm A and arm B.
+The representation gain of this run is zero by construction. It says nothing
+about a neural model.
 
     python scripts/benchmark/masked_byte_reference_run.py --out report.json
 """
@@ -21,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -226,6 +236,28 @@ def run_adaptive(model: ContextModel, case: MaskedByteCase) -> CaseObservation:
     return _observation(model, case, known, rows, trace)
 
 
+def run_random_pick(model: ContextModel, case: MaskedByteCase, seed: int) -> CaseObservation:
+    """Control for arm C at the same work: look at every unresolved byte, commit one at random.
+
+    The difference between arm C and this control is the choice of the byte and nothing else.
+    """
+
+    rng = random.Random(f"{seed}:{case.case_id}")
+    known, rows, trace = _visible(case), {}, []
+    unresolved = list(case.masked_positions)
+    while unresolved:
+        scored = {position: model.predict(len(case.target), known, position) for position in unresolved}
+        position = rng.choice(unresolved)
+        row = scored[position]
+        byte = _argmax(row)
+        known[position] = byte
+        rows[position] = row
+        reason = "random unresolved position, same evaluations as the adaptive arm"
+        trace.append(RoutingStep(len(trace), position, row[byte], len(unresolved), byte, reason))
+        unresolved.remove(position)
+    return _observation(model, case, known, rows, trace)
+
+
 def run_resample(model: ContextModel, case: MaskedByteCase) -> CaseObservation:
     known, rows, trace = _visible(case), {}, []
     _fixed_sweep(model, case, known, rows, trace)
@@ -280,39 +312,81 @@ def generator_ceiling(cases: Sequence[MaskedByteCase]) -> dict[str, object]:
     }
 
 
-def main() -> int:
+def _mean_or_none(values) -> float | None:
+    kept = [value for value in values if value is not None]
+    return fmean(kept) if kept else None
+
+
+def _control_report(
+    order: str, rows: list[dict[str, object]], fixed: dict[str, object], adaptive: dict[str, object]
+) -> dict[str, object]:
+    """One control schedule against arm B and against arm C, with the work each one spent."""
+
+    scores = [float(row["exact_recovery"]) for row in rows]
+    work = [float(row["mean_candidate_evaluations"]) for row in rows]
+    return {
+        "order": order,
+        "exact_recovery_by_seed": scores,
+        "exact_recovery_mean": fmean(scores),
+        "mean_candidate_evaluations": fmean(work),
+        "template_only_exact_recovery_mean": _mean_or_none(row["template_only"]["exact_recovery"] for row in rows),
+        "schedule_miss": sum(row["schedule_split"]["schedule_miss"] for row in rows),
+        "model_miss": sum(row["schedule_split"]["model_miss"] for row in rows),
+        "control_minus_fixed": _gain(
+            scores, fixed["exact_recovery_by_seed"], work=(work, fixed["candidate_evaluations_by_seed"])
+        ),
+        "adaptive_minus_control": _gain(
+            adaptive["exact_recovery_by_seed"], scores, work=(adaptive["candidate_evaluations_by_seed"], work)
+        ),
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seeds", type=int, default=5, help="number of train seeds (at least 3)")
     parser.add_argument("--train-records", type=int, default=2000)
     parser.add_argument("--test-cases", type=int, default=3000)
     parser.add_argument("--test-seed", type=int, default=2026)
     parser.add_argument("--out", type=Path, default=None)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.seeds < 3:
+        parser.error("--seeds must be at least 3")
+    if args.train_records < 1 or args.test_cases < 1:
+        parser.error("--train-records and --test-cases must be positive")
 
     cases = generate_structured_cases(split="test", seed=args.test_seed, count=args.test_cases)
     test_targets = {case.target for case in cases}
     runs: list[ArmRun] = []
     train_overlap: dict[int, int] = {}
-    outside_in_rows: list[dict[str, object]] = []
+    control_rows: dict[str, list[dict[str, object]]] = {"fixed_outside_in": [], "random_pick": []}
     for seed in range(1, args.seeds + 1):
         records = [
             case.target for case in generate_structured_cases(split="train", seed=seed, count=args.train_records)
         ]
         train_overlap[seed] = len(test_targets & set(records))
+        if train_overlap[seed]:
+            # A test record that is also a train record is not held out.
+            print(f"train seed {seed}: {train_overlap[seed]} test records are also train records", file=sys.stderr)
+            return 2
         model = ContextModel(records)
-        outside_in_rows.append(
-            evaluate_run(
-                cases,
-                ArmRun(
-                    arm=BenchmarkArm.SIX_VIEW_FIXED,
-                    seed=seed,
-                    model_parameters=model.parameters,
-                    training_updates=model.records,
-                    max_candidate_evaluations=BUDGET,
-                    observations=tuple(run_fixed_outside_in(model, case) for case in cases),
-                ),
+        controls = {
+            "fixed_outside_in": tuple(run_fixed_outside_in(model, case) for case in cases),
+            "random_pick": tuple(run_random_pick(model, case, seed) for case in cases),
+        }
+        for name, observations in controls.items():
+            control_rows[name].append(
+                evaluate_run(
+                    cases,
+                    ArmRun(
+                        arm=BenchmarkArm.SIX_VIEW_FIXED,
+                        seed=seed,
+                        model_parameters=model.parameters,
+                        training_updates=model.records,
+                        max_candidate_evaluations=BUDGET,
+                        observations=observations,
+                    ),
+                )
             )
-        )
         for arm, schedule in SCHEDULES.items():
             runs.append(
                 ArmRun(
@@ -335,8 +409,9 @@ def main() -> int:
             "exact_recovery_by_seed": [row["exact_recovery"] for row in rows],
             "exact_recovery_mean": fmean(row["exact_recovery"] for row in rows),
             "exact_by_mask_kind_mean": {kind: fmean(row["exact_by_mask_kind"][kind] for row in rows) for kind in kinds},
+            "candidate_evaluations_by_seed": [row["mean_candidate_evaluations"] for row in rows],
             "mean_candidate_evaluations": fmean(row["mean_candidate_evaluations"] for row in rows),
-            "template_only_exact_recovery_mean": fmean(row["template_only"]["exact_recovery"] for row in rows),
+            "template_only_exact_recovery_mean": _mean_or_none(row["template_only"]["exact_recovery"] for row in rows),
             "oracle_context_exact_recovery_mean": fmean(
                 row["schedule_split"]["oracle_context_exact_recovery"] for row in rows
             ),
@@ -348,25 +423,15 @@ def main() -> int:
             "repaired_positions": sum(row["revision"]["repaired_positions"] for row in rows),
             "broken_positions": sum(row["revision"]["broken_positions"] for row in rows),
         }
-    outside_in_scores = [float(row["exact_recovery"]) for row in outside_in_rows]
-    control = {
-        "order": "fixed outside-in, one evaluation per masked byte",
-        "exact_recovery_by_seed": outside_in_scores,
-        "exact_recovery_mean": fmean(outside_in_scores),
-        "mean_candidate_evaluations": fmean(row["mean_candidate_evaluations"] for row in outside_in_rows),
-        "template_only_exact_recovery_mean": fmean(row["template_only"]["exact_recovery"] for row in outside_in_rows),
-        "schedule_miss": sum(row["schedule_split"]["schedule_miss"] for row in outside_in_rows),
-        "model_miss": sum(row["schedule_split"]["model_miss"] for row in outside_in_rows),
-        "outside_in_minus_left_to_right": _gain(
-            outside_in_scores, per_arm[BenchmarkArm.SIX_VIEW_FIXED.value]["exact_recovery_by_seed"]
-        ),
-        "adaptive_minus_outside_in": _gain(
-            per_arm[BenchmarkArm.SIX_VIEW_ADAPTIVE.value]["exact_recovery_by_seed"], outside_in_scores
-        ),
+    fixed = per_arm[BenchmarkArm.SIX_VIEW_FIXED.value]
+    adaptive = per_arm[BenchmarkArm.SIX_VIEW_ADAPTIVE.value]
+    orders = {
+        "fixed_outside_in": "fixed outside-in, one evaluation per masked byte",
+        "random_pick": "random unresolved byte, every unresolved byte evaluated at each step like arm C",
     }
     report = {
-        "schema": "scbe.masked-byte-reference-run.v1",
-        "fixed_outside_in_control": control,
+        "schema": "scbe.masked-byte-reference-run.v2",
+        "controls": {name: _control_report(orders[name], rows, fixed, adaptive) for name, rows in control_rows.items()},
         "model": "back-off byte context counts, up to 3 known bytes on each side",
         "note": "arm B equals arm A by construction for a count model; representation gain is not measured here",
         "seeds": args.seeds,

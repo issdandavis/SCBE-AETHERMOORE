@@ -424,3 +424,53 @@ def test_four_arm_comparison_rejects_a_larger_resample_budget() -> None:
 
     with pytest.raises(BenchmarkContractError, match="resample candidate budgets"):
         compare_four_arms(cases, runs)
+
+
+def test_a_masked_byte_without_a_commit_is_not_recovered() -> None:
+    case = generate_structured_cases(split="test", seed=31, count=1)[0]
+    rows = tuple(
+        _ranked_row(case.target[position], case.target[position], target_rank=1) for position in case.masked_positions
+    )
+    # The reconstruction equals the target, and the run committed nothing and paid nothing.
+    free = CaseObservation(
+        case_id=case.case_id, reconstruction=case.target, candidate_distributions=rows, trace=(), forward_passes=0
+    )
+
+    report = evaluate_run((case,), _single_arm_run(BenchmarkArm.SIX_VIEW_FIXED, free))
+
+    assert report["mean_candidate_evaluations"] == 0
+    assert report["exact_recovery"] == 0.0
+    assert report["miss_split"]["unresolved"] == len(case.masked_positions)
+    assert report["miss_split"]["wrong_bytes"] == len(case.masked_positions)
+
+    # Control: the same reconstruction with a commit for every masked byte is exact.
+    trace = tuple(_step(index, position, case.target[position]) for index, position in enumerate(case.masked_positions))
+    paid = replace(free, trace=trace, forward_passes=len(trace))
+    assert evaluate_run((case,), _single_arm_run(BenchmarkArm.SIX_VIEW_FIXED, paid))["exact_recovery"] == 1.0
+
+
+def test_every_gain_reports_the_work_each_arm_spent() -> None:
+    cases = generate_structured_cases(split="test", seed=41, count=3)
+    runs = []
+    for seed in (1, 2, 3):
+        costly = tuple(_observation(case, extra_work=3) for case in cases)
+        runs.extend(
+            [
+                _run(cases, BenchmarkArm.BYTE_BASELINE, seed, exact=False),
+                _run(cases, BenchmarkArm.SIX_VIEW_FIXED, seed, exact=False),
+                replace(_run(cases, BenchmarkArm.SIX_VIEW_ADAPTIVE, seed), observations=costly),
+            ]
+        )
+
+    report = compare_three_arms(cases, runs)
+
+    same = report["representation_gain"]
+    assert same["work_ratio"] == 1.0
+    assert same["work_matched"] is True
+    routing = report["routing_gain"]
+    work = routing["mean_candidate_evaluations"]
+    assert work["candidate"] == work["control"] + 3
+    # The gain clears the seed rule, and it was bought with more work. The report says both.
+    assert routing["powered_positive_result"] is True
+    assert routing["work_ratio"] > 1.05
+    assert routing["work_matched"] is False
