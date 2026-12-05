@@ -1,0 +1,3311 @@
+{
+ "arms": {
+  "fit": {
+   "returned": 155,
+   "right": 124
+  },
+  "fit_then_validate": {
+   "returned": 130,
+   "right": 120
+  },
+  "train_only": {
+   "returned": 206,
+   "right": 105
+  },
+  "validate": {
+   "returned": 114,
+   "right": 108
+  }
+ },
+ "extra_pairs_offset": 0,
+ "extra_pairs_per_task": 20,
+ "graded_pairs": 92375,
+ "right_in_fit_and_lost_by_fit_then_validate": [
+  "task004",
+  "task043",
+  "task127",
+  "task151"
+ ],
+ "right_in_fit_only": [
+  "task004",
+  "task015",
+  "task035",
+  "task043",
+  "task063",
+  "task108",
+  "task127",
+  "task151",
+  "task207",
+  "task212",
+  "task230",
+  "task272",
+  "task290",
+  "task338",
+  "task350",
+  "task358"
+ ],
+ "right_in_validate_only": [],
+ "rows": [
+  {
+   "extra_pairs": 20,
+   "fit": "tile_self",
+   "fit_right": true,
+   "fit_then_validate": "tile_self",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task001",
+   "train_only": "tile_self",
+   "train_only_right": true,
+   "validate": "tile_self",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "fill_enclosed",
+   "fit_right": true,
+   "fit_then_validate": "fill_enclosed",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task002",
+   "train_only": "fill_enclosed",
+   "train_only_right": true,
+   "validate": "fill_enclosed",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 239,
+   "task": "task003"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "graded_pairs": 243,
+   "task": "task004",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task005"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task006",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task007",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task008"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task009"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task010",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task011"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task012"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task013"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "select_second_color+crop",
+   "fit_right": true,
+   "fit_then_validate": "select_second_color+crop",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task014",
+   "train_only": "select_second_color+crop",
+   "train_only_right": true,
+   "validate": "select_second_color+crop",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task015",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "color_remap",
+   "fit_right": true,
+   "fit_then_validate": "color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 239,
+   "task": "task016",
+   "train_only": "color_remap",
+   "train_only_right": true,
+   "validate": "color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task017",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task018"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task019"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task020",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task021"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task022"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task023"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task024",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task025"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task026",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task027",
+   "train_only": "flip_x+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task028"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task029"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task030",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "cc_unique_size_crop",
+   "fit_right": true,
+   "fit_then_validate": "cc_unique_size_crop",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task031",
+   "train_only": "cc_unique_size_crop",
+   "train_only_right": true,
+   "validate": "cc_unique_size_crop",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "gravity_down",
+   "fit_right": true,
+   "fit_then_validate": "gravity_down",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task032",
+   "train_only": "gravity_down",
+   "train_only_right": true,
+   "validate": "gravity_down",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task033",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task034",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task035",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "select_largest_cc+crop",
+   "fit_right": true,
+   "fit_then_validate": "select_largest_cc+crop",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task036",
+   "train_only": "cc_unique_size_crop",
+   "train_only_right": false,
+   "validate": "select_largest_cc+crop",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task037",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task038"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task039"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task040",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task041",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 240,
+   "task": "task042"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "graded_pairs": 243,
+   "task": "task043",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task044",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "connect_aligned_pairs",
+   "fit_right": true,
+   "fit_then_validate": "connect_aligned_pairs",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task045",
+   "train_only": "connect_aligned_pairs",
+   "train_only_right": true,
+   "validate": "connect_aligned_pairs",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task046"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task047",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 244,
+   "task": "task048"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "select_minority_color+crop",
+   "fit_right": true,
+   "fit_then_validate": "select_minority_color+crop",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task049",
+   "train_only": "select_minority_color+crop",
+   "train_only_right": true,
+   "validate": "select_minority_color+crop",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task050",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task051",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task052",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "shift_then_color_remap",
+   "fit_right": true,
+   "fit_then_validate": "shift_then_color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 33,
+   "task": "task053",
+   "train_only": "shift_then_color_remap",
+   "train_only_right": true,
+   "validate": "shift_then_color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task054"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task055",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 12,
+   "task": "task056",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task057"
+  },
+  {
+   "extra_pairs": 16,
+   "graded_pairs": 0,
+   "task": "task058"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task059",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 241,
+   "task": "task060",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task061",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task062",
+   "train_only": "flip_y+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task063",
+   "train_only": "worm_sight",
+   "train_only_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task064"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task065",
+   "train_only": "worm_sight_fold",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task066"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "extract_panel",
+   "fit_right": true,
+   "fit_then_validate": "extract_panel",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task067",
+   "train_only": "extract_panel",
+   "train_only_right": true,
+   "validate": "extract_panel",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "select_minority_color+worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "select_minority_color+worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task068",
+   "train_only": "select_minority_color+worm_sight",
+   "train_only_right": true,
+   "validate": "select_minority_color+worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task069",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task070",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task071",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 244,
+   "task": "task072",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 11,
+   "fit": "worm_sight",
+   "fit_right": null,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": null,
+   "graded_pairs": 0,
+   "task": "task073",
+   "train_only": "worm_sight",
+   "train_only_right": null,
+   "validate": "worm_sight",
+   "validate_right": null
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task074",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task075"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task076"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task077",
+   "train_only": "local_rule_3x3",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "gravity_up",
+   "fit_right": true,
+   "fit_then_validate": "gravity_up",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task078",
+   "train_only": "gravity_up",
+   "train_only_right": true,
+   "validate": "gravity_up",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task079"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task080"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 242,
+   "task": "task081",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task082",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile_mirror_2x2",
+   "fit_right": true,
+   "fit_then_validate": "tile_mirror_2x2",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task083",
+   "train_only": "tile_mirror_2x2",
+   "train_only_right": true,
+   "validate": "tile_mirror_2x2",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "sym_complete_x+worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "sym_complete_x+worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 149,
+   "task": "task084",
+   "train_only": "sym_complete_x+worm_sight",
+   "train_only_right": false,
+   "validate": "sym_complete_x+worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task085",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task086",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "flip_x+flip_y",
+   "fit_right": true,
+   "fit_then_validate": "flip_x+flip_y",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task087",
+   "train_only": "flip_x+flip_y",
+   "train_only_right": true,
+   "validate": "flip_x+flip_y",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task088"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task089"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task090"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task091"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "connect_aligned_pairs",
+   "fit_right": true,
+   "fit_then_validate": "connect_aligned_pairs",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task092",
+   "train_only": "connect_aligned_pairs",
+   "train_only_right": true,
+   "validate": "connect_aligned_pairs",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task093",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task094"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task095",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task096"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task097",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task098",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 240,
+   "task": "task099"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task100"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task101"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task102",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": false,
+   "graded_pairs": 195,
+   "task": "task103",
+   "train_only": "worm_sight_fold",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 4,
+   "graded_pairs": 0,
+   "task": "task104"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task105"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile_rotate_2x2",
+   "fit_right": true,
+   "fit_then_validate": "tile_rotate_2x2",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task106",
+   "train_only": "tile_rotate_2x2",
+   "train_only_right": true,
+   "validate": "tile_rotate_2x2",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task107"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_scaled",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_scaled",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task108"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task109"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task110",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task111"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task112"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "sym_complete_y",
+   "fit_right": true,
+   "fit_then_validate": "sym_complete_y",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task113",
+   "train_only": "sym_complete_y",
+   "train_only_right": true,
+   "validate": "sym_complete_y",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task114"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task115"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_scaled",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_scaled",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task116",
+   "train_only": "worm_sight_scaled",
+   "train_only_right": true,
+   "validate": "worm_sight_scaled",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task117"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task118"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task119"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task120",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "local_rule_3x3",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task121"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task122"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task123"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task124"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task125",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task126",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_3x3",
+   "fit_right": true,
+   "graded_pairs": 240,
+   "task": "task127",
+   "train_only": "local_rule_3x3",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task128"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_3x3",
+   "fit_right": false,
+   "graded_pairs": 242,
+   "task": "task129",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "downscale_all_nonzero",
+   "fit_right": true,
+   "fit_then_validate": "downscale_all_nonzero",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task130",
+   "train_only": "downscale_all_nonzero",
+   "train_only_right": true,
+   "validate": "downscale_all_nonzero",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task131"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task132"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task133"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task134"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "extract_panel",
+   "fit_right": true,
+   "fit_then_validate": "extract_panel",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task135",
+   "train_only": "extract_panel",
+   "train_only_right": true,
+   "validate": "extract_panel",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task136"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task137"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task138"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task139",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "flip_x+flip_y",
+   "fit_right": true,
+   "fit_then_validate": "flip_x+flip_y",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task140",
+   "train_only": "flip_x+flip_y",
+   "train_only_right": true,
+   "validate": "flip_x+flip_y",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_moves",
+   "fit_right": true,
+   "fit_then_validate": "worm_moves",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task141",
+   "train_only": "worm_moves",
+   "train_only_right": true,
+   "validate": "worm_moves",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile_mirror_2x2",
+   "fit_right": true,
+   "fit_then_validate": "tile_mirror_2x2",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task142",
+   "train_only": "tile_mirror_2x2",
+   "train_only_right": true,
+   "validate": "tile_mirror_2x2",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task143",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task144",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task145"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task146",
+   "train_only": "worm_sight_fold",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task147",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task148"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task149"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "flip_x",
+   "fit_right": true,
+   "fit_then_validate": "flip_x",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task150",
+   "train_only": "flip_x",
+   "train_only_right": true,
+   "validate": "flip_x",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "graded_pairs": 243,
+   "task": "task151",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile_mirror_2x2",
+   "fit_right": true,
+   "fit_then_validate": "tile_mirror_2x2",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task152",
+   "train_only": "tile_mirror_2x2",
+   "train_only_right": true,
+   "validate": "tile_mirror_2x2",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task153"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task154"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "flip_y",
+   "fit_right": true,
+   "fit_then_validate": "flip_y",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task155",
+   "train_only": "flip_y",
+   "train_only_right": true,
+   "validate": "flip_y",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task156",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task157"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task158"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task159"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task160",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "select_minority_color+worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "select_minority_color+worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task161",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task162"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task163",
+   "train_only": "local_rule_3x3",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "h_concat_flip",
+   "fit_right": true,
+   "fit_then_validate": "h_concat_flip",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task164",
+   "train_only": "h_concat_flip",
+   "train_only_right": true,
+   "validate": "h_concat_flip",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task165"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task166",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task167",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task168"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task169",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task170"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "paint_border",
+   "fit_right": true,
+   "fit_then_validate": "paint_border",
+   "fit_then_validate_right": true,
+   "graded_pairs": 25,
+   "task": "task171",
+   "train_only": "paint_border",
+   "train_only_right": true,
+   "validate": "paint_border",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "v_concat_flip",
+   "fit_right": true,
+   "fit_then_validate": "v_concat_flip",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task172",
+   "train_only": "v_concat_flip",
+   "train_only_right": true,
+   "validate": "v_concat_flip",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task173"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task174"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task175",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 1,
+   "task": "task176"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "crop+flip_x",
+   "fit_right": true,
+   "fit_then_validate": "crop+flip_x",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task177",
+   "train_only": "crop+flip_x",
+   "train_only_right": true,
+   "validate": "crop+flip_x",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task178"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "transpose",
+   "fit_right": true,
+   "fit_then_validate": "transpose",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task179",
+   "train_only": "transpose",
+   "train_only_right": true,
+   "validate": "transpose",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task180",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task181"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task182",
+   "train_only": "flip_x+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task183"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task184"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task185"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "gravity_down+worm_sight",
+   "fit_right": false,
+   "graded_pairs": 227,
+   "task": "task186",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task187",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "extract_half_longer",
+   "fit_right": true,
+   "fit_then_validate": "extract_half_longer",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task188",
+   "train_only": "extract_half_longer",
+   "train_only_right": true,
+   "validate": "extract_half_longer",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task189"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task190"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task191"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task192",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task193",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile_rotate_2x2",
+   "fit_right": true,
+   "fit_then_validate": "tile_rotate_2x2",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task194",
+   "train_only": "tile_rotate_2x2",
+   "train_only_right": true,
+   "validate": "tile_rotate_2x2",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task195"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task196",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task197",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task198"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task199"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 59,
+   "task": "task200"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task201"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task202"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task203",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task204",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task205"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task206"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 241,
+   "task": "task207",
+   "train_only": "worm_sight_fold",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task208"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task209"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "v_concat_flip",
+   "fit_right": true,
+   "fit_then_validate": "v_concat_flip",
+   "fit_then_validate_right": true,
+   "graded_pairs": 240,
+   "task": "task210",
+   "train_only": "v_concat_flip",
+   "train_only_right": true,
+   "validate": "v_concat_flip",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task211"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task212",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task213"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task214"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task215",
+   "train_only": "paste_tile+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task216"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task217"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task218"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task219"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task220",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task221"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "select_largest_cc+worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task222",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "upscale",
+   "fit_right": true,
+   "fit_then_validate": "upscale",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task223",
+   "train_only": "upscale",
+   "train_only_right": true,
+   "validate": "upscale",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task224"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task225",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 108,
+   "task": "task226"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task227",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task228",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task229",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task230",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task231"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task232",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task233"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task234"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 43,
+   "task": "task235"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task236",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task237",
+   "train_only": "gravity_right+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task238"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task239"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task240"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "transpose",
+   "fit_right": true,
+   "fit_then_validate": "transpose",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task241",
+   "train_only": "transpose",
+   "train_only_right": true,
+   "validate": "transpose",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task242"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task243",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task244"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task245"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task246"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task247"
+  },
+  {
+   "extra_pairs": 9,
+   "graded_pairs": 0,
+   "task": "task248"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "tile",
+   "fit_right": true,
+   "fit_then_validate": "tile",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task249",
+   "train_only": "tile",
+   "train_only_right": true,
+   "validate": "tile",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task250",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "fill_enclosed",
+   "fit_right": true,
+   "fit_then_validate": "fill_enclosed",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task251",
+   "train_only": "fill_enclosed",
+   "train_only_right": true,
+   "validate": "fill_enclosed",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task252",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task253"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task254",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task255"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task256",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task257",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task258",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task259"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task260"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "shift_then_color_remap",
+   "fit_right": true,
+   "fit_then_validate": "shift_then_color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 241,
+   "task": "task261",
+   "train_only": "shift_then_color_remap",
+   "train_only_right": true,
+   "validate": "shift_then_color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 6,
+   "fit": "worm_sight",
+   "fit_right": null,
+   "graded_pairs": 0,
+   "task": "task262",
+   "train_only": "worm_sight",
+   "train_only_right": null,
+   "validate": "worm_sight",
+   "validate_right": null
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task263",
+   "train_only": "select_dominant_color+crop",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task264"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task265"
+  },
+  {
+   "extra_pairs": 15,
+   "fit": "worm_sight",
+   "fit_right": null,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": null,
+   "graded_pairs": 0,
+   "task": "task266",
+   "train_only": "worm_sight",
+   "train_only_right": null,
+   "validate": "worm_sight",
+   "validate_right": null
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task267",
+   "train_only": "shift_then_color_remap",
+   "train_only_right": false,
+   "validate": "flip_x+worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task268"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "upscale_color_count",
+   "fit_right": true,
+   "fit_then_validate": "upscale_color_count",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task269",
+   "train_only": "upscale_color_count",
+   "train_only_right": true,
+   "validate": "upscale_color_count",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task270",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task271"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task272",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task273"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task274"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task275"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "color_remap",
+   "fit_right": true,
+   "fit_then_validate": "color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task276",
+   "train_only": "color_remap",
+   "train_only_right": true,
+   "validate": "color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task277",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task278"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task279"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task280"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task281"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task282",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task283",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task284"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task285"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task286"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 243,
+   "task": "task287",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "worm_sight",
+   "validate_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 240,
+   "task": "task288",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "upscale_color_count",
+   "fit_right": true,
+   "fit_then_validate": "upscale_color_count",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task289",
+   "train_only": "upscale_color_count",
+   "train_only_right": true,
+   "validate": "upscale_color_count",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "crop+worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "crop+worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task290",
+   "train_only": "crop+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task291"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 1,
+   "task": "task292",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task293",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task294",
+   "train_only": "worm_sight",
+   "train_only_right": false,
+   "validate": "local_rule_3x3",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 240,
+   "task": "task295"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task296"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task297"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 244,
+   "task": "task298",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 18,
+   "fit": "worm_sight",
+   "fit_right": null,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": null,
+   "graded_pairs": 0,
+   "task": "task299",
+   "train_only": "worm_sight",
+   "train_only_right": null,
+   "validate": "worm_sight",
+   "validate_right": null
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "cc_min_minority_crop",
+   "fit_right": true,
+   "fit_then_validate": "cc_min_minority_crop",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task300",
+   "train_only": "cc_min_minority_crop",
+   "train_only_right": true,
+   "validate": "cc_min_minority_crop",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task301"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task302",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 242,
+   "task": "task303",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_scaled",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_scaled",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task304",
+   "train_only": "worm_sight_scaled",
+   "train_only_right": true,
+   "validate": "worm_sight_scaled",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task305",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task306"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "upscale",
+   "fit_right": true,
+   "fit_then_validate": "upscale",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task307",
+   "train_only": "upscale",
+   "train_only_right": true,
+   "validate": "upscale",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task308"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "color_remap",
+   "fit_right": true,
+   "fit_then_validate": "color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task309",
+   "train_only": "color_remap",
+   "train_only_right": true,
+   "validate": "color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task310"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "h_concat_flip",
+   "fit_right": true,
+   "fit_then_validate": "h_concat_flip",
+   "fit_then_validate_right": true,
+   "graded_pairs": 241,
+   "task": "task311",
+   "train_only": "h_concat_flip",
+   "train_only_right": true,
+   "validate": "h_concat_flip",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task312"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task313",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task314",
+   "train_only": "select_dominant_color+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_scaled",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_scaled",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task315",
+   "train_only": "worm_sight_scaled",
+   "train_only_right": true,
+   "validate": "worm_sight_scaled",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task316"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task317",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task318",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task319"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task320",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task321",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_moves",
+   "fit_right": true,
+   "fit_then_validate": "worm_moves",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task322",
+   "train_only": "worm_moves",
+   "train_only_right": true,
+   "validate": "worm_moves",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 148,
+   "task": "task323"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task324"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task325"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task326"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task327",
+   "train_only": "tile_mirror_2x2+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task328"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_3x3",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task329",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task330",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task331",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task332"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 242,
+   "task": "task333",
+   "train_only": "local_rule_crossdist",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 244,
+   "task": "task334"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task335"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 8,
+   "task": "task336",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "color_remap",
+   "fit_right": true,
+   "fit_then_validate": "color_remap",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task337",
+   "train_only": "color_remap",
+   "train_only_right": true,
+   "validate": "color_remap",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 244,
+   "task": "task338",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task339"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_crossdist",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task340",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task341",
+   "train_only": "transpose+worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task342",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task343"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task344",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task345"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task346",
+   "train_only": "select_smallest_cc+crop",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 244,
+   "task": "task347",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task348",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task349"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task350",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task351"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_3x3",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task352",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 244,
+   "task": "task353",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task354",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task355"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task356",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 9,
+   "graded_pairs": 0,
+   "task": "task357"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task358"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "local_rule_3x3",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task359",
+   "train_only": "local_rule_3x3",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task360"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task361"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task362"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task363"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task364"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task365"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task366"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task367",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task368",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task369",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task370"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 244,
+   "task": "task371"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task372",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 52,
+   "task": "task373",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task374",
+   "train_only": "worm_sight",
+   "train_only_right": true,
+   "validate": "worm_sight",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_moves",
+   "fit_right": true,
+   "fit_then_validate": "worm_moves",
+   "fit_then_validate_right": true,
+   "graded_pairs": 33,
+   "task": "task375",
+   "train_only": "worm_moves",
+   "train_only_right": true,
+   "validate": "worm_moves",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 15,
+   "task": "task376"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task377"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task378"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task379"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "rotate_ccw",
+   "fit_right": true,
+   "fit_then_validate": "rotate_ccw",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task380",
+   "train_only": "rotate_ccw",
+   "train_only_right": true,
+   "validate": "rotate_ccw",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "fit_then_validate": "worm_sight",
+   "fit_then_validate_right": false,
+   "graded_pairs": 242,
+   "task": "task381"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task382"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task383"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task384"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_sym_complete_y",
+   "fit_right": true,
+   "fit_then_validate": "panel_sym_complete_y",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task385",
+   "train_only": "sym_complete_y",
+   "train_only_right": true,
+   "validate": "sym_complete_y",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "panel_boolean_op",
+   "fit_right": true,
+   "fit_then_validate": "panel_boolean_op",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task386",
+   "train_only": "panel_boolean_op",
+   "train_only_right": true,
+   "validate": "panel_boolean_op",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task387"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_scaled",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_scaled",
+   "fit_then_validate_right": true,
+   "graded_pairs": 242,
+   "task": "task388",
+   "train_only": "worm_sight_scaled",
+   "train_only_right": true,
+   "validate": "worm_sight_scaled",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight",
+   "fit_right": false,
+   "graded_pairs": 243,
+   "task": "task389",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task390"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task391"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task392"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 242,
+   "task": "task393"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task394"
+  },
+  {
+   "extra_pairs": 20,
+   "fit": "worm_sight_fold",
+   "fit_right": true,
+   "fit_then_validate": "worm_sight_fold",
+   "fit_then_validate_right": true,
+   "graded_pairs": 243,
+   "task": "task395",
+   "train_only": "worm_sight_fold",
+   "train_only_right": true,
+   "validate": "worm_sight_fold",
+   "validate_right": true
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task396"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task397",
+   "train_only": "worm_sight",
+   "train_only_right": false
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 241,
+   "task": "task398"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task399"
+  },
+  {
+   "extra_pairs": 20,
+   "graded_pairs": 243,
+   "task": "task400"
+  }
+ ],
+ "run": {
+  "command": "python scripts/benchmark/neurogolf_miss_split.py --tasks <task folder> --fit-pairs 20 --out <report>",
+  "date": "2026-12-04",
+  "solver": "commit 63265f186 on branch bench/miss-split-resample-arm-20261204: f1f56c24e with the families worm_sight_scaled (outputs that are the input times a whole factor) and worm_sight_fold (outputs the size of one of the equal parts of the input)",
+  "tasks": "400 NeuroGolf task files (train, test and arc-gen pairs); not in this repository"
+ },
+ "schema": "scbe.neurogolf-fit-pairs.v1",
+ "tasks": 400,
+ "tasks_with_an_extra_pair_and_a_graded_pair": 392,
+ "wrong_programs_of_fit_then_validate": [
+  "task081",
+  "task084",
+  "task160",
+  "task161",
+  "task175",
+  "task204",
+  "task222",
+  "task287",
+  "task303",
+  "task381"
+ ]
+}

@@ -1,8 +1,9 @@
 # NeuroGolf solver: worm moves and worm sight
 
 **Status:** MEASURED, 2026-12-04.
-**Code:** `src/neurogolf/worm_moves.py`, `src/neurogolf/worm_sight.py`, five
-solver families in `src/neurogolf/solver.py`.
+**Code:** `src/neurogolf/worm_moves.py`, `src/neurogolf/worm_sight.py`,
+`src/neurogolf/worm_stamp.py`, six solver families in
+`src/neurogolf/solver.py`.
 **Tools:** `scripts/benchmark/neurogolf_miss_split.py`,
 `scripts/benchmark/neurogolf_wide_move_probe.py`,
 `scripts/benchmark/neurogolf_worm_sight_probe.py`,
@@ -14,25 +15,25 @@ before these families: 55 of 400 tasks solved).
 
 ## Result
 
-| | Before | Worm families | Wider sight | Other sizes |
-|---|---:|---:|---:|---:|
-| Commit | | `36e4772d2` | `f1f56c24e` | `63265f186` |
-| NeuroGolf tasks solved on every held-out pair (of 400) | 55 | 87 | 96 | 108 |
-| NeuroGolf tasks right with the validation gate (20 pairs) | 56 | 88 | 96 | 108 |
-| Fresh ARC tasks right on every test pair (of 600) | 48 | 63 | 65 | 81 |
+| | Before | Worm families | Wider sight | Other sizes | Stamp |
+|---|---:|---:|---:|---:|---:|
+| Commit | | `36e4772d2` | `f1f56c24e` | `63265f186` | `b43b05b66` |
+| NeuroGolf tasks solved on every held-out pair (of 400) | 55 | 87 | 96 | 108 | 111 |
+| NeuroGolf tasks right with the validation gate (20 pairs) | 56 | 88 | 96 | 108 | 111 |
+| Fresh ARC tasks right on every test pair (of 600) | 48 | 63 | 65 | 81 | 82 |
 
-- NeuroGolf, last column against the first: 55 tasks gained, 2 lost
+- NeuroGolf, last column against the first: 58 tasks gained, 2 lost
   (`task120`, `task294`).
-- Fresh tasks, last column against the first: 33 gained, 0 lost. From the
+- Fresh tasks, last column against the first: 34 gained, 0 lost. From the
   second column to the third, 2 were lost (`37ce87bb`, `e7dd8335`).
 - The fresh tasks are 600 ARC-AGI-2 training tasks that share no train input
   with a NeuroGolf task. They were used once to reject a rule (step 4). No
   feature, limit or order was chosen on them.
-- On the 120 public ARC-AGI-2 evaluation tasks the solver at `63265f186`
+- On the 120 public ARC-AGI-2 evaluation tasks the solver at `b43b05b66`
   returns 10 programs. 0 are right. These families do not reach that set.
 
-The sections up to "Fresh tasks" describe `36e4772d2`. Steps 4 and 5 describe
-the two later commits.
+The sections up to "Fresh tasks" describe `36e4772d2`. Steps 4, 5 and 6
+describe the three later commits.
 
 ## Question
 
@@ -233,6 +234,22 @@ have an extra pair and a pair to grade.
 - `geoseal arc` has both options: `--fit-pairs N` and `--validation-pairs N`.
 
 Report: `docs/benchmarks/data/neurogolf_fit_pairs_worm_2026-12-04.json`.
+
+The same four uses at `63265f186` (step 5), on the same pairs:
+
+| Use of the 20 pairs | Returned at `36e4772d2` | Right at `36e4772d2` | Returned at `63265f186` | Right at `63265f186` |
+|---|---:|---:|---:|---:|
+| None: the solver reads `train` only | 187 | 85 | 206 | 105 |
+| 20 validation pairs | 93 | 88 | 114 | 108 |
+| 10 fit pairs, then 10 validation pairs | 106 | 98 | 130 | 120 |
+| 20 fit pairs | 135 | 102 | 155 | 124 |
+
+- With 20 fit pairs 124 tasks are right, 16 more than with 20 validation
+  pairs. No task is right the other way round.
+- From `36e4772d2` to `63265f186` the count of right tasks rises by 20 from
+  `train` alone and by 22 with 20 fit pairs.
+
+Report: `docs/benchmarks/data/neurogolf_fit_pairs_shapes_2026-12-04.json`.
 
 ## Fresh tasks
 
@@ -513,6 +530,125 @@ outputs). None shares a train input with a NeuroGolf task.
 The solver was run on this set once. Nothing was chosen on it.
 Report: `docs/benchmarks/data/neurogolf_fresh_task_check_arc_eval_2026-12-04.json`.
 
+## Step 6: a stamp at every anchor
+
+After step 5, four more probes gave 1 new task each or none: an object crop,
+leaving one train pair out, same-color values and tip values (see "What was
+tried and did not help"). The five families so far decide each cell from what
+that cell sees. `worm_stamp` is a different kind of rule: some
+cells are anchors, and every anchor paints the same stamp around itself. A
+stamp cell that is not on the anchor's row, column or diagonals is out of a
+sight tree's reach.
+
+Code: `src/neurogolf/worm_stamp.py`. The method is the one image morphology
+uses to find a structuring element:
+
+1. **Learn.** Keep the offsets that are painted beside every anchor that could
+   show them. At least 2 anchors must be able to show an offset.
+2. **Drop.** Remove the offsets the train pairs do not need, the farthest
+   first. Anchors on a lattice show each other's stamps at far offsets.
+3. **Verify.** Paint the stamp at every anchor of every train pair. The stamp
+   is kept only if that gives the train outputs.
+
+17 anchor rules are tried in order: every cell that is not background, every
+cell of one color (10 rules), a cell with no neighbour, and the 4 corners and
+the middle of the bounding box of an object. An offset paints the anchor's
+color or one fixed color, on background cells only. Only tasks that add cells
+on the background and change nothing else are fitted.
+
+### The stamp on the probe
+
+122 NeuroGolf tasks only add cells in their train pairs. Fit on `train`,
+graded on `dev`:
+
+| | Tasks |
+|---|---:|
+| A stamp fits `train` | 9 |
+| The stamp is right on `dev` | 7 |
+| Right on `dev` without the drop step | 6 |
+| Control: right on the `dev` pairs of the next task | 0 |
+
+- The drop step: the stamp of `task095` has 19 offsets before it and is wrong
+  on `dev`. After it the stamp has 8 offsets and is right.
+- In 7 of the 9 tasks a sight tree fits `train` too. The tree is right in 4 of
+  the 7. The stamp is right in 7 of the 7.
+- The rule in the solver: the stamp is returned if it has fewer offsets than
+  the tree has nodes, or if no tree fits and the stamp has at most 25 offsets.
+  On the 7 tasks the rule returns the stamp 5 times and the tree 2 times, and
+  it is right 7 times.
+- The 2 tasks with no tree get a stamp that is wrong on `dev` (`task215`,
+  `task306`).
+- A second fit that keeps offsets only 1 anchor could show: on the 113 tasks
+  with no stamp, 13 stamps fit `train` and 1 is right on `dev`. Not added.
+
+### The solver with the stamp
+
+Order: `worm_moves`, then `worm_stamp`, then `worm_sight`.
+
+| Class | `63265f186` | `b43b05b66` |
+|---|---:|---:|
+| Solved on every held-out pair | 108 | 111 |
+| Misranked (a right program is in the pool, another is returned) | 4 | 4 |
+| A program fits `train` and fails held-out | 98 | 96 |
+| Nothing fits `train` | 190 | 189 |
+| Programs returned | 210 | 211 |
+
+- 3 tasks gained, 0 lost. Each of the 3 had a wrong sight tree: `task082` (11
+  nodes, now a stamp of 8 offsets), `task230` (9 nodes, 4 offsets), `task352`
+  (19 nodes, 8 offsets).
+- 6 programs change. `worm_stamp` is returned 6 times and is right 4 times.
+  `task331` goes from a right tree to a right stamp. `task215` had a wrong
+  program and `task306` had none; both get a wrong stamp.
+- Control: 0 of 211 programs pass on the held-out pairs of the next task.
+
+With the validation gate (20 pairs, 92,375 graded pairs):
+
+| | Returned at `63265f186` | Right at `63265f186` | Returned at `b43b05b66` | Right at `b43b05b66` |
+|---|---:|---:|---:|---:|
+| Without the gate | 206 | 105 | 207 | 108 |
+| Gate that only refuses | 110 | 104 | 113 | 107 |
+| Gate as built (refuse or replace) | 114 | 108 | 117 | 111 |
+
+- The 2 wrong stamps fail a validation pair and are refused.
+- The 6 programs that pass the gate and fail a later pair are the same 6.
+
+Fresh tasks:
+
+| Solver | Programs returned | Right on every test pair |
+|---|---:|---:|
+| Without the worm families | 121 | 48 |
+| `63265f186` | 209 | 81 |
+| `b43b05b66` | 210 | 82 |
+
+- 1 task gained (`f0df5ff0`, a wrong `local_rule_3x3` program before), 0 lost.
+  `worm_stamp`: 2 returned, 1 right.
+- The stamp, its limits and its place were chosen on NeuroGolf pairs. This is
+  its first run on the fresh tasks.
+
+The 120 public ARC-AGI-2 evaluation tasks: 10 programs returned, 0 right, the
+same programs as at `63265f186`. No stamp is returned there.
+
+Reports: `docs/benchmarks/data/neurogolf_miss_split_stamp_2026-12-04.json`,
+`docs/benchmarks/data/neurogolf_validation_gate_stamp_2026-12-04.json`,
+`docs/benchmarks/data/neurogolf_fresh_task_check_stamp_2026-12-04.json`,
+`docs/benchmarks/data/neurogolf_fresh_task_check_arc_eval_stamp_2026-12-04.json`.
+
+### Where the stamp stops
+
+On the 113 add-only tasks with no stamp, the stamp of the best anchor rule
+gives a share of the added cells of the train pairs:
+
+| Share of the added cells | Tasks |
+|---|---:|
+| 90% or more | 7 |
+| 70% to 90% | 15 |
+| 50% to 70% | 14 |
+| Less than 50% | 77 |
+
+None of these stamps paints a cell the output does not have. The 22 tasks of
+the first two rows are the nearest ones for a next anchor rule or a next kind
+of offset.
+
 ## What was tried and did not help
 
 - **A worm rule read off the examples.** For each seed color, which headings it
@@ -545,6 +681,17 @@ Report: `docs/benchmarks/data/neurogolf_fresh_task_check_arc_eval_2026-12-04.jso
   with none, 3 of 44. As a way to choose the feature set it adds 1 task. As a
   refusal it returns 87 trees with 58 right, in place of 131 with 61. It is a
   sign of trust. It does not add solved tasks. Not added.
+- **Same-color values.** 25 more values per cell: whether the next cell along
+  a heading has the cell's color, whether the color in sight has it, and
+  whether two colors in sight are the same. With the 55 values: 53 trees right
+  on `dev` against 52 (1 task gained, 0 lost). With the 80 values: 58 against
+  58 (1 gained, 1 lost). Not added.
+- **Tip values.** 4 more values per cell: the color of an end cell that points
+  at the cell, and the color of a run that points at it, along the straight and
+  along the diagonal headings. With the 55 values: 53 trees right on `dev`
+  against 52. With the 80 values: 59 against 58. Each time 1 task gained
+  (`task190`), 0 lost. 10 trees of the first set use a tip value, and 1 of them
+  is right. Not added.
 
 All of these were measured with probes that are not in the repository.
 
@@ -560,8 +707,10 @@ All of these were measured with probes that are not in the repository.
   `final` pairs were shown a second time, for the sets. The run of the rule did
   not show them.
 - Step 5: the two trees and their limit were chosen on `dev`.
-- The fresh tasks were run 5 times (62, 63, 63, 65 and 81 right). One choice
-  was made on them: the first rule of step 4 was rejected.
+- Step 6: the anchor rules and their order, the support of 2 anchors, the drop
+  step and the rule against the sight tree were chosen on `dev`.
+- The fresh tasks were run 6 times (62, 63, 63, 65, 81 and 82 right). One
+  choice was made on them: the first rule of step 4 was rejected.
 - The solver table grades on all held-out pairs, so it includes the `dev`
   pairs. The fresh-task check does not have this weakness.
 - All procedures are deterministic. There is one run for each state of the
@@ -569,10 +718,13 @@ All of these were measured with probes that are not in the repository.
 
 ## Limits
 
-- From `train` alone a returned sight tree is right in 39 of 109 cases (30 of
+- From `train` alone a returned sight tree is right in 38 of 105 cases (30 of
   101 before step 4). When labelled pairs exist, use the validation gate.
 - The solver is right on 0 of the 120 public ARC-AGI-2 evaluation tasks.
-- The five families run in the Python solver. They have no ONNX form in
+- A stamp offset is lost where two stamps of different colors meet in a train
+  pair. The drop step keeps the smallest stamp: when every train object has
+  one shape, it can drop an offset that another shape needs.
+- The six families run in the Python solver. They have no ONNX form in
   `onnx_emit.py`.
 - This is one solver. It is not ranked against other solvers. The NeuroGolf
   competition is closed.

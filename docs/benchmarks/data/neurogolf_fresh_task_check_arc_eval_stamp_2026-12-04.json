@@ -1,0 +1,878 @@
+{
+ "after": {
+  "returned": 10,
+  "right": 0
+ },
+ "before": {
+  "returned": 8,
+  "right": 0
+ },
+ "dropped_as_shared_with_known_tasks": 0,
+ "fresh_tasks_run": 120,
+ "gained": [],
+ "lost": [],
+ "programs_of_switched_off_families": {
+  "worm_sight": {
+   "returned": 7,
+   "right": 0
+  }
+ },
+ "rows": [
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0934a4d8"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "135a2760"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "136b0064"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "13e47133"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "142ca369"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "16b78196"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "16de56c4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1818057f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "195c6913"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1ae2feb7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "20270e3b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "20a9e565"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "21897d95"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "221dfab4"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "247ef758"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "269e22fb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "271d71e2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "28a6681f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "291dc1e1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2b83f449"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2ba387bc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2c181942"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2d0172a1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "31f7f899"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "332f06d7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "35ab12c3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "36a08778"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "38007db0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3a25b0d8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3dc255db"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3e6067c3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "409aa875"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "446ef5d2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "45a5af55"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4a21e3da"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4c3d4a41"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4c416de3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4c7dc4dd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4e34c42c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "53fb4810"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5545f144"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "581f7754"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "58490d8a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "58f5dbd5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5961cc34"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5dbc8537"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "62593bfd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "64efde09"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "65b59efc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "67e490f4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6e453dd6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6e4f6532"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6ffbe589"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "71e489b6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7491f3cf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7666fa5d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "78332cb0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7b0280bc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7b3084d4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7b5033c1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7b80bb43"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7c66cb00"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7ed72f31"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "800d221b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "80a900e0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8698868d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "88bcf3b4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "88e364bc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "89565ca0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "898e7135"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8b7bacbf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8b9c3697"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "8e5c0c38"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8f215267"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8f3a5a89"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9385bd28"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "97d7923e"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "981571dc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9aaea919"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9bbf930d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a251c730"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a25697e4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a32d8b75"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a395ee82"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a47bf94d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a6f40cea"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "aa4ec2a5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "abc82100"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b0039139"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b10624e5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b5ca7ac4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b6f77b65"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b99e7126"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b9e38dc0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bf45cf4b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c4d067a0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c7f57c3e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cb2d8a2c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cbebaa4b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "d35bdbdc"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "d59b0160"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d8e07eb2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "da515329"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "db0c5428"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "db695cfb"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dbff022c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dd6b8c4b"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "de809cff"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dfadab01"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e12f9a14"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e3721c99"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e376de54"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e8686506"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e87109e9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "edb79dae"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "eee78d87"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f560132c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f931b4a8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "faa9f03d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fc7cae8d"
+  }
+ ],
+ "run": {
+  "command": "python scripts/benchmark/neurogolf_fresh_task_check.py --challenges <arc-agi_evaluation_challenges.json> --solutions <arc-agi_evaluation_solutions.json> --known-tasks <task folder> --out <report>",
+  "date": "2026-12-04",
+  "solver": "commit b43b05b66 on branch bench/miss-split-resample-arm-20261204: 63265f186 with the family worm_stamp (one learned stamp painted at every anchor), tried before worm_sight and returned when it is the shorter description",
+  "tasks": "the 120 public ARC-AGI-2 evaluation challenges (172 test outputs); not in this repository"
+ },
+ "schema": "scbe.neurogolf-fresh-task-check.v1",
+ "switched_off_for_before": [
+  "move_then_worm_sight",
+  "worm_moves",
+  "worm_sight",
+  "worm_sight_fold",
+  "worm_sight_scaled",
+  "worm_stamp"
+ ],
+ "tasks_in_file": 120
+}
