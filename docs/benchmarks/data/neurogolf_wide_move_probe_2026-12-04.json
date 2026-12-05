@@ -1,0 +1,2124 @@
+{
+ "first_right_path": {
+  "task036": "select_largest_cc+crop"
+ },
+ "fits_by_depth": {
+  "1": 0,
+  "2": 3,
+  "3": 0
+ },
+ "max_depth": 3,
+ "moves": 35,
+ "of_those_the_pruned_search_also_fits_train": 3,
+ "rows": [
+  {
+   "held_out_pairs": 262,
+   "states": 960,
+   "task": "task003",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2547,
+   "task": "task004",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2492,
+   "task": "task005",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2712,
+   "task": "task007",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2692,
+   "task": "task008",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1156,
+   "task": "task009",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1111,
+   "task": "task010",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2128,
+   "task": "task011",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1932,
+   "task": "task012",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1418,
+   "task": "task013",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2567,
+   "task": "task015",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1495,
+   "task": "task017",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2657,
+   "task": "task018",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 876,
+   "task": "task019",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2908,
+   "task": "task020",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 351,
+   "task": "task021",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3148,
+   "task": "task022",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1237,
+   "task": "task023",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2643,
+   "task": "task024",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3737,
+   "task": "task025",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1078,
+   "task": "task027",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1493,
+   "task": "task028",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1787,
+   "task": "task029",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2512,
+   "task": "task030",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1397,
+   "task": "task033",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2167,
+   "task": "task034",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2129,
+   "task": "task035",
+   "timed_out": false
+  },
+  {
+   "fits_train_depth": 2,
+   "held_out_pairs": 263,
+   "paths_fitting_train": 14,
+   "pruned_search_fits_train": true,
+   "right": true,
+   "right_needs_a_worm": false,
+   "right_paths": [
+    "select_largest_cc+crop",
+    "crop+select_largest_cc+crop",
+    "paste_stamp+select_largest_cc+crop",
+    "paste_tile+select_largest_cc+crop",
+    "select_largest_cc+paste_center+crop"
+   ],
+   "states": 2203,
+   "task": "task036",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1411,
+   "task": "task037",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2498,
+   "task": "task038",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2206,
+   "task": "task039",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1941,
+   "task": "task040",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3055,
+   "task": "task041",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1150,
+   "task": "task042",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1830,
+   "task": "task043",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2308,
+   "task": "task044",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2554,
+   "task": "task046",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1313,
+   "task": "task047",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 2766,
+   "task": "task048",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1831,
+   "task": "task050",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2143,
+   "task": "task051",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 994,
+   "task": "task052",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 559,
+   "task": "task054",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 96,
+   "task": "task055",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 39,
+   "states": 1078,
+   "task": "task056",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1521,
+   "task": "task057",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 17,
+   "states": 2,
+   "task": "task058",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2030,
+   "task": "task059",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 712,
+   "task": "task060",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2247,
+   "task": "task061",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2600,
+   "task": "task062",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1608,
+   "task": "task063",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 416,
+   "task": "task064",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 329,
+   "task": "task065",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1590,
+   "task": "task066",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2154,
+   "task": "task068",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3092,
+   "task": "task069",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2584,
+   "task": "task070",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2085,
+   "task": "task071",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 12,
+   "states": 1314,
+   "task": "task073",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2002,
+   "task": "task074",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2406,
+   "task": "task075",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3095,
+   "task": "task076",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1716,
+   "task": "task077",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3557,
+   "task": "task079",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1046,
+   "task": "task080",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1442,
+   "task": "task081",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 873,
+   "task": "task082",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 172,
+   "states": 46,
+   "task": "task084",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1508,
+   "task": "task085",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 913,
+   "task": "task086",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1958,
+   "task": "task088",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3657,
+   "task": "task089",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1874,
+   "task": "task090",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3068,
+   "task": "task091",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3713,
+   "task": "task093",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 531,
+   "task": "task094",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1135,
+   "task": "task095",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 785,
+   "task": "task096",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1132,
+   "task": "task097",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1935,
+   "task": "task098",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2329,
+   "task": "task099",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2164,
+   "task": "task100",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3423,
+   "task": "task101",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1728,
+   "task": "task102",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 217,
+   "states": 1649,
+   "task": "task103",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 5,
+   "states": 682,
+   "task": "task104",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1732,
+   "task": "task105",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2258,
+   "task": "task107",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2259,
+   "task": "task108",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1465,
+   "task": "task109",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1423,
+   "task": "task110",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2808,
+   "task": "task111",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1856,
+   "task": "task112",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1044,
+   "task": "task114",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 692,
+   "task": "task115",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1097,
+   "task": "task116",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3653,
+   "task": "task117",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1844,
+   "task": "task118",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3428,
+   "task": "task119",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2882,
+   "task": "task121",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2806,
+   "task": "task122",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1025,
+   "task": "task123",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 1639,
+   "task": "task124",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 627,
+   "task": "task125",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2506,
+   "task": "task126",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1944,
+   "task": "task127",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1811,
+   "task": "task128",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1148,
+   "task": "task129",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2590,
+   "task": "task131",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2301,
+   "task": "task132",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2796,
+   "task": "task133",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1749,
+   "task": "task134",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1787,
+   "task": "task136",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 632,
+   "task": "task137",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1964,
+   "task": "task138",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1325,
+   "task": "task139",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 345,
+   "task": "task141",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2858,
+   "task": "task143",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 645,
+   "task": "task145",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 901,
+   "task": "task146",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1676,
+   "task": "task147",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1784,
+   "task": "task148",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2049,
+   "task": "task149",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1806,
+   "task": "task151",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2200,
+   "task": "task153",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2945,
+   "task": "task154",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1143,
+   "task": "task156",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1531,
+   "task": "task157",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 627,
+   "task": "task158",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1890,
+   "task": "task159",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1321,
+   "task": "task160",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1915,
+   "task": "task161",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 712,
+   "task": "task162",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2036,
+   "task": "task163",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2471,
+   "task": "task165",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 952,
+   "task": "task166",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 659,
+   "task": "task167",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1305,
+   "task": "task168",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1752,
+   "task": "task169",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2962,
+   "task": "task170",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2808,
+   "task": "task173",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3033,
+   "task": "task174",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1173,
+   "task": "task175",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 22,
+   "states": 330,
+   "task": "task176",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 754,
+   "task": "task178",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2444,
+   "task": "task180",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2342,
+   "task": "task181",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2787,
+   "task": "task182",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1032,
+   "task": "task183",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2090,
+   "task": "task184",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1002,
+   "task": "task185",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 257,
+   "states": 2256,
+   "task": "task186",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1069,
+   "task": "task187",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1001,
+   "task": "task188",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2552,
+   "task": "task189",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1551,
+   "task": "task190",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2550,
+   "task": "task191",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2293,
+   "task": "task192",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1491,
+   "task": "task193",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1350,
+   "task": "task195",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1664,
+   "task": "task196",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2487,
+   "task": "task197",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 705,
+   "task": "task198",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 329,
+   "task": "task199",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 81,
+   "states": 261,
+   "task": "task200",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3325,
+   "task": "task201",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1383,
+   "task": "task202",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 107,
+   "task": "task203",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1398,
+   "task": "task204",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1567,
+   "task": "task205",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2756,
+   "task": "task206",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1134,
+   "task": "task207",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1765,
+   "task": "task208",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2879,
+   "task": "task209",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 924,
+   "task": "task211",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2564,
+   "task": "task212",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3234,
+   "task": "task213",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 881,
+   "task": "task214",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 608,
+   "task": "task215",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2186,
+   "task": "task216",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1506,
+   "task": "task217",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1302,
+   "task": "task218",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1898,
+   "task": "task219",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1273,
+   "task": "task220",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1406,
+   "task": "task221",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1910,
+   "task": "task222",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2491,
+   "task": "task224",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1438,
+   "task": "task225",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 130,
+   "states": 183,
+   "task": "task226",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2857,
+   "task": "task227",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2085,
+   "task": "task228",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 593,
+   "task": "task229",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1274,
+   "task": "task230",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1508,
+   "task": "task231",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1416,
+   "task": "task232",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2769,
+   "task": "task233",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1836,
+   "task": "task234",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 65,
+   "states": 934,
+   "task": "task235",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2056,
+   "task": "task237",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2193,
+   "task": "task238",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 502,
+   "task": "task239",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1718,
+   "task": "task240",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 972,
+   "task": "task242",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2043,
+   "task": "task243",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1092,
+   "task": "task244",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2693,
+   "task": "task245",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1309,
+   "task": "task246",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3422,
+   "task": "task247",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 10,
+   "states": 252,
+   "task": "task248",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2746,
+   "task": "task250",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 560,
+   "task": "task252",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2121,
+   "task": "task253",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1240,
+   "task": "task254",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 751,
+   "task": "task255",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 323,
+   "task": "task256",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2398,
+   "task": "task257",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1565,
+   "task": "task258",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 628,
+   "task": "task259",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3713,
+   "task": "task260",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 7,
+   "states": 893,
+   "task": "task262",
+   "timed_out": false
+  },
+  {
+   "fits_train_depth": 2,
+   "held_out_pairs": 263,
+   "paths_fitting_train": 2,
+   "pruned_search_fits_train": true,
+   "right": false,
+   "right_needs_a_worm": false,
+   "right_paths": [],
+   "states": 2997,
+   "task": "task263",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2338,
+   "task": "task264",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 691,
+   "task": "task265",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 16,
+   "states": 401,
+   "task": "task266",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1511,
+   "task": "task267",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1069,
+   "task": "task268",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2285,
+   "task": "task270",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2908,
+   "task": "task271",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1123,
+   "task": "task272",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1327,
+   "task": "task273",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1100,
+   "task": "task274",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2492,
+   "task": "task275",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1644,
+   "task": "task277",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1098,
+   "task": "task278",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 736,
+   "task": "task279",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2479,
+   "task": "task280",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2382,
+   "task": "task281",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1479,
+   "task": "task282",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1424,
+   "task": "task283",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1389,
+   "task": "task284",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2512,
+   "task": "task285",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2064,
+   "task": "task286",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 568,
+   "task": "task287",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1210,
+   "task": "task288",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 949,
+   "task": "task290",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2347,
+   "task": "task291",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 23,
+   "states": 159,
+   "task": "task292",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2450,
+   "task": "task293",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 68,
+   "task": "task295",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1313,
+   "task": "task296",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 500,
+   "task": "task297",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 939,
+   "task": "task298",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 19,
+   "states": 1716,
+   "task": "task299",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1422,
+   "task": "task301",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 787,
+   "task": "task303",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 892,
+   "task": "task304",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1144,
+   "task": "task305",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2392,
+   "task": "task306",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 581,
+   "task": "task308",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2109,
+   "task": "task310",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2657,
+   "task": "task312",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 545,
+   "task": "task313",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1594,
+   "task": "task314",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1839,
+   "task": "task315",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2042,
+   "task": "task316",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1256,
+   "task": "task317",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 619,
+   "task": "task319",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 940,
+   "task": "task320",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2522,
+   "task": "task321",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1785,
+   "task": "task322",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 170,
+   "states": 345,
+   "task": "task323",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 625,
+   "task": "task324",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1288,
+   "task": "task325",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1821,
+   "task": "task326",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2081,
+   "task": "task327",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1981,
+   "task": "task328",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2279,
+   "task": "task329",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1716,
+   "task": "task330",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1207,
+   "task": "task331",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 565,
+   "task": "task332",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3388,
+   "task": "task333",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 2405,
+   "task": "task334",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1814,
+   "task": "task335",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 29,
+   "states": 730,
+   "task": "task336",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 1672,
+   "task": "task338",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1152,
+   "task": "task339",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2183,
+   "task": "task340",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2535,
+   "task": "task341",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2042,
+   "task": "task342",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2017,
+   "task": "task343",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3011,
+   "task": "task344",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2529,
+   "task": "task345",
+   "timed_out": false
+  },
+  {
+   "fits_train_depth": 2,
+   "held_out_pairs": 263,
+   "paths_fitting_train": 17,
+   "pruned_search_fits_train": true,
+   "right": false,
+   "right_needs_a_worm": false,
+   "right_paths": [],
+   "states": 2871,
+   "task": "task346",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 3483,
+   "task": "task347",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 272,
+   "task": "task348",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1613,
+   "task": "task349",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1264,
+   "task": "task350",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 521,
+   "task": "task351",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2150,
+   "task": "task352",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 2593,
+   "task": "task353",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2477,
+   "task": "task354",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 996,
+   "task": "task355",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1608,
+   "task": "task356",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 10,
+   "states": 252,
+   "task": "task357",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2252,
+   "task": "task358",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 866,
+   "task": "task359",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3271,
+   "task": "task360",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2983,
+   "task": "task361",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1190,
+   "task": "task362",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 2218,
+   "task": "task363",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1358,
+   "task": "task364",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3490,
+   "task": "task365",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1902,
+   "task": "task366",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 410,
+   "task": "task367",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3672,
+   "task": "task368",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1055,
+   "task": "task369",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1060,
+   "task": "task370",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 264,
+   "states": 857,
+   "task": "task371",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2519,
+   "task": "task372",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 73,
+   "states": 78,
+   "task": "task373",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1643,
+   "task": "task374",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 55,
+   "states": 49,
+   "task": "task375",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 37,
+   "states": 365,
+   "task": "task376",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 238,
+   "task": "task377",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2525,
+   "task": "task378",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2547,
+   "task": "task379",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1476,
+   "task": "task381",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1717,
+   "task": "task382",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 976,
+   "task": "task383",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1404,
+   "task": "task384",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 1427,
+   "task": "task387",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1029,
+   "task": "task388",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 808,
+   "task": "task389",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2486,
+   "task": "task390",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1426,
+   "task": "task391",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1343,
+   "task": "task392",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 262,
+   "states": 3254,
+   "task": "task393",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2073,
+   "task": "task394",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3256,
+   "task": "task395",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 2174,
+   "task": "task396",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 3090,
+   "task": "task397",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 851,
+   "task": "task398",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 265,
+   "states": 1674,
+   "task": "task399",
+   "timed_out": false
+  },
+  {
+   "held_out_pairs": 263,
+   "states": 1672,
+   "task": "task400",
+   "timed_out": false
+  }
+ ],
+ "run": {
+  "command": "python scripts/benchmark/neurogolf_wide_move_probe.py --tasks <task folder> --report <baseline report> --max-depth 3 --out <report>",
+  "date": "2026-12-04",
+  "solver": "the 35 registry moves alone, depth 3",
+  "tasks": "the unsolved tasks of docs/benchmarks/data/neurogolf_miss_split_2026-12-04.json (the solver before the worm families)"
+ },
+ "schema": "scbe.neurogolf-wide-move-probe.v2",
+ "tasks_probed": 345,
+ "tasks_right_only_with_a_worm_move": [],
+ "tasks_where_a_move_path_fits_train": 3,
+ "tasks_where_a_move_path_is_right_on_every_held_out_pair": [
+  "task036"
+ ],
+ "timed_out": 0,
+ "worm_moves": 0
+}

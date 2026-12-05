@@ -1,0 +1,4279 @@
+{
+ "after": {
+  "returned": 209,
+  "right": 81
+ },
+ "before": {
+  "returned": 121,
+  "right": 48
+ },
+ "dropped_as_shared_with_known_tasks": 400,
+ "fresh_tasks_run": 600,
+ "gained": [
+  "00576224",
+  "00dbd492",
+  "12eac192",
+  "140c817e",
+  "15696249",
+  "1c0d0a4b",
+  "1d61978c",
+  "27f8ce4f",
+  "281123b4",
+  "31d5ba1a",
+  "396d80d7",
+  "3d31c5b3",
+  "48f8583b",
+  "4f537728",
+  "59341089",
+  "66f2d22f",
+  "6a11f6da",
+  "8ee62060",
+  "a8610ef7",
+  "aa18de87",
+  "ad38a9d0",
+  "ae58858e",
+  "bae5c565",
+  "bc4146bd",
+  "bf32578f",
+  "ce039d91",
+  "d19f7514",
+  "d47aa2ff",
+  "e345f17b",
+  "e729b7be",
+  "e99362f0",
+  "e9c9d9a1",
+  "ea9794b1"
+ ],
+ "lost": [],
+ "programs_of_switched_off_families": {
+  "worm_sight": {
+   "returned": 108,
+   "right": 18
+  },
+  "worm_sight_fold": {
+   "returned": 10,
+   "right": 10
+  },
+  "worm_sight_scaled": {
+   "returned": 8,
+   "right": 6
+  }
+ },
+ "rows": [
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "00576224"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "009d5c81"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "00dbd492"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "03560426"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "05a7bcf2"
+  },
+  {
+   "after": "panel_consensus_tile",
+   "after_right": true,
+   "before": "panel_consensus_tile",
+   "before_right": true,
+   "task": "0607ce86"
+  },
+  {
+   "after": "tile_self_complement",
+   "after_right": true,
+   "before": "tile_self_complement",
+   "before_right": true,
+   "task": "0692e18c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "09c534e7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0a1d4ef5"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0a2355a6"
+  },
+  {
+   "after": "diagonal_project",
+   "after_right": true,
+   "before": "diagonal_project",
+   "before_right": true,
+   "task": "0b17323b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0bb8deee"
+  },
+  {
+   "after": "corner_legend_row_swap",
+   "after_right": true,
+   "before": "corner_legend_row_swap",
+   "before_right": true,
+   "task": "0becf7df"
+  },
+  {
+   "after": "tile_mirror_2x2_v2",
+   "after_right": true,
+   "before": "tile_mirror_2x2_v2",
+   "before_right": true,
+   "task": "0c786b71"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "0c9aba6e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0d87d2a6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0e671a1a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "0f63c0b9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "103eff5b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1190bc91"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "11dc524f"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "11e1fe23"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "12422b43"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "12997ef3"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "12eac192"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "13713586"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "137f0df0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "13f06aa5"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "140c817e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "14754a24"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1478ab18"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "14b8e18c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "15113be4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "15660dd6"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "15663ba9"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "15696249"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "17829a00"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "17b80ad2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "17b866bd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "17cae0c1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "18286ef8"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "182e5d0f"
+  },
+  {
+   "after": "sym_complete_180_frames",
+   "after_right": true,
+   "before": "sym_complete_180_frames",
+   "before_right": true,
+   "task": "18419cfa"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "18447a8d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "184a9768"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "195ba7dc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1990f7a8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "19bb5feb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1a244afd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1a2e2828"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1a6449f1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1acc24af"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1b59e163"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1b8318e3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1be83260"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1c02dbbe"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "1c0d0a4b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1c56ad9f"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "1d0a4b61"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1d398264"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "1d61978c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1da012fc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1e5d6875"
+  },
+  {
+   "after": "marker_erase_outside",
+   "after_right": true,
+   "before": "marker_erase_outside",
+   "before_right": true,
+   "task": "1e81d6f9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "1efba499"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2037f2c7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "20818e16"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "20981f0e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "20fb2937"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "212895b5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "21f83797"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "22208ba4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "22425bda"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "22806e14"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "22a4bbc2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "230f2e48"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "25094a63"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "252143c9"
+  },
+  {
+   "after": "panel_dihedral_complete",
+   "after_right": true,
+   "before": "panel_dihedral_complete",
+   "before_right": true,
+   "task": "2546ccf6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "256b0a75"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "25c199f5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "25e02866"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2601afb7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2685904e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2697da3f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2753e76c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "278e5215"
+  },
+  {
+   "after": "majority_color_indicator",
+   "after_right": true,
+   "before": "majority_color_indicator",
+   "before_right": true,
+   "task": "27a77e38"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "27f8ce4f"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "281123b4"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "292dd178"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "29700607"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "2a28add5"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2a5f8217"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2b01abd0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2b9ef948"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2c0b0aff"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2c737e39"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2ccd9fef"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "2de01db2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2e65ae53"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2f0c5170"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2f767503"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "2faf500b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "305b1341"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "30f42897"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "310f3251"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3194b014"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "319f2597"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "31adaf00"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "31d5ba1a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "320afe60"
+  },
+  {
+   "after": "shift_then_color_remap",
+   "after_right": true,
+   "before": "shift_then_color_remap",
+   "before_right": true,
+   "task": "32e9702f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "33067df9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "332202d5"
+  },
+  {
+   "after": "checkerboard_fill",
+   "after_right": true,
+   "before": "checkerboard_fill",
+   "before_right": true,
+   "task": "332efdb3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "337b420f"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "3391f8c0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "33b52de3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "342ae2ed"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "342dd610"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3490cc26"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "34b99a2b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "34cfa167"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "351d6448"
+  },
+  {
+   "after": "cc_unique_size_crop",
+   "after_right": true,
+   "before": "cc_unique_size_crop",
+   "before_right": true,
+   "task": "358ba94e"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "37ce87bb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "37d3e8b2"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "396d80d7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3979b1a8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3a301edc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3ad05f52"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3b4c2228"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3bd292e8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3cd86f4f"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "3d31c5b3"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3d588dc9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3d6c6e23"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3ee1011a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "3f23242b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "40f6cd08"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "412b6263"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "414297c0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "41ace6b5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "423a55dc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "42918530"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "42a15761"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "42f14c03"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "42f83767"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4364c1c4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "456873bc"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "45737921"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "458e3a53"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "45bbe264"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "465b7d93"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "46c35fc7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "470c91de"
+  },
+  {
+   "after": "invert_tile_2x2",
+   "after_right": true,
+   "before": "invert_tile_2x2",
+   "before_right": true,
+   "task": "48131b3c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4852f2fa"
+  },
+  {
+   "after": "flip_x+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "48634b99"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "48f8583b"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "494ef9d7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4a1cacc2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4acc7107"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "4b6b68e5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4c177718"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "4cd1b7b2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4df5b0ae"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4e45f183"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4e469f39"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4e7e0eb9"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "4f537728"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "4ff4c9da"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "5034a0b5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "505fff84"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "506d28a5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "50a16a69"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "50aad11f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "50c07299"
+  },
+  {
+   "after": "dihedral_template_match",
+   "after_right": true,
+   "before": "dihedral_template_match",
+   "before_right": true,
+   "task": "50f325b5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "516b51b7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5207a7b5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "522fdd07"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "52364a65"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5289ad53"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "52df9849"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "52fd389e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "538b439f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "54db823b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "54dc2872"
+  },
+  {
+   "after": "diagonal_cross_connect",
+   "after_right": true,
+   "before": "diagonal_cross_connect",
+   "before_right": true,
+   "task": "55059096"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "551d5bf1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5587a8d0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5623160b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "5751f35e"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "575b1a71"
+  },
+  {
+   "after": "downscale_max",
+   "after_right": true,
+   "before": "downscale_max",
+   "before_right": true,
+   "task": "5783df64"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "5792cb4d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "57edb29d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5833af48"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "58743b76"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "58c02a16"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "58e15b12"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "59341089"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5a5a2103"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5a719d11"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5ad8a7c0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5adee1b2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5af49b42"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5b37cb25"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "5b526a93"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5b692c0f"
+  },
+  {
+   "after": "tile_self",
+   "after_right": true,
+   "before": "tile_self",
+   "before_right": true,
+   "task": "5b6cbef5"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "5d2a5c43"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5d588b4d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5e6bbc0b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5ecac7f7"
+  },
+  {
+   "after": "gravity_right+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "5ffb2104"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "60a26a3e"
+  },
+  {
+   "after": "upscale_color_count",
+   "after_right": true,
+   "before": "upscale_color_count",
+   "before_right": true,
+   "task": "60c09cac"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "60d73be6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6165ea8f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "626c0bcc"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "62ab2642"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "62b74c02"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6350f1f4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "639f5a19"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "642248e4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "642d658d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "64a7c07e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "652646ff"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "668eec9a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "66ac4c3b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "66e6c45b"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "66f2d22f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "67636eac"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "67c52801"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "689c358e"
+  },
+  {
+   "after": "downscale_max",
+   "after_right": true,
+   "before": "downscale_max",
+   "before_right": true,
+   "task": "68b67ca3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "68bc2e87"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "692cd3b6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "696d4842"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "6a11f6da"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6a980be1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6ad5bdfd"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6bcdb01e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6ca952ad"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6cbe9eb8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6d1d5c90"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6df30ad6"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "6ea4a07e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6f473927"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "6ffe8f07"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7039b2d7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "705a3229"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "712bf12e"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "72207abc"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": true,
+   "before": "local_rule_crossdist",
+   "before_right": true,
+   "task": "72a961c9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "73182012"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "73c3b0d8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "73ccf9c2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "753ea09b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "758abdf0"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "759f3fd3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "762cd429"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "770cc55f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "782b5218"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "78e78cff"
+  },
+  {
+   "after": "anchor_fill_brute",
+   "after_right": true,
+   "before": "anchor_fill_brute",
+   "before_right": true,
+   "task": "79369cc6"
+  },
+  {
+   "after": "tile_rotate_ccw_2x2",
+   "after_right": true,
+   "before": "tile_rotate_ccw_2x2",
+   "before_right": true,
+   "task": "7953d61e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "79cce52d"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7acdf6d3"
+  },
+  {
+   "after": "cc_min_minority_crop",
+   "after_right": true,
+   "before": "cc_min_minority_crop",
+   "before_right": true,
+   "task": "7bb29440"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7c8af763"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7c9b52a0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7d18a6fb"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "7d1f7ee8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7d419a02"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7d7772cc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7e02026e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7e2bad24"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7e4d4f7c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7e576d6e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "7ec998c9"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "7ee1c6ea"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "80214e03"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "817e6c09"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "81c0276b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "825aa9e9"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "833966f4"
+  },
+  {
+   "after": "tile_mirror_2x2_v2",
+   "after_right": true,
+   "before": "tile_mirror_2x2_v2",
+   "before_right": true,
+   "task": "833dafe3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "83b6b474"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "83eb0a57"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "84551f4c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "845d6e51"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "84ba50d3"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "84db8fc4"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_3x3",
+   "before_right": true,
+   "task": "84f2aca1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8597cfd7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "85b81ff1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "85fa5666"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8618d23e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "878187ab"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "87ab05b8"
+  },
+  {
+   "after": "flip_y+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "880c1354"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "88207623"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8886d717"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "891232d6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "896d5239"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8a371977"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8a6d367c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8abad3cf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8b28cd80"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8ba14f53"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8cb8642d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8dab14c2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8dae5dfc"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8e2edd66"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8e301a54"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "8ee62060"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8fbca751"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "8fff9e47"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "902510d5"
+  },
+  {
+   "after": "rotate_180_pivot_5",
+   "after_right": true,
+   "before": "rotate_180_pivot_5",
+   "before_right": true,
+   "task": "90347967"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9110e3c5"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "917bccba"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "92e50de0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9344f635"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9356391f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "93b4f4b3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "93c31fbe"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "94133066"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "94414823"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9473c6fb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "94be5b80"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "95755ff2"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "95a58926"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "963c33f8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "963f59bc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "96a8c0cd"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "9720b24f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "97239e3d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "973e499e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9772c176"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "97c75046"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "981add89"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9841fdad"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "984d8a3e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "985ae207"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "98c475bf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "992798f6"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "99306f82"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "9968a131"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "996ec1f3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "99caaf76"
+  },
+  {
+   "after": "cc_max_colors_crop",
+   "after_right": true,
+   "before": "cc_max_colors_crop",
+   "before_right": true,
+   "task": "9a4bb226"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9b2a60aa"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9b30e358"
+  },
+  {
+   "after": "flip_x+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9b365c51"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9b4c17c4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9b5080bb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9ba4a9aa"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9bebae7a"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "9c1e755f"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "9c56f360"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9caba7c3"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "9caf5b84"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9ddd00f0"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "9def23fe"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "9f27f097"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9f41bd9c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9f5f939b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9f669b64"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "9f8de559"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a04b2602"
+  },
+  {
+   "after": "tile_marker_propagate",
+   "after_right": true,
+   "before": "tile_marker_propagate",
+   "before_right": true,
+   "task": "a096bf4d"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a09f6c25"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a1aa0c1e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a2d730bd"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "a3f84088"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "a406ac07"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a416fc5b"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "a57f2f04"
+  },
+  {
+   "after": "tile_by_color_count",
+   "after_right": true,
+   "before": "tile_by_color_count",
+   "before_right": true,
+   "task": "a59b95c0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a644e277"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a680ac02"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a6953f00"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a834deea"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "a8610ef7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "a934301b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "aa18de87"
+  },
+  {
+   "after": "diagonal_fill",
+   "after_right": true,
+   "before": "diagonal_fill",
+   "before_right": true,
+   "task": "aa300dc3"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "aa62e3f4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "aab50785"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "aaecdb9a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "aaef0977"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "abbfd121"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac0c2ac3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac0c5833"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac2e8ecf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac3e2b04"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac605cbb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ac6f9922"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "ad173014"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "ad38a9d0"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ad3b40cf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ad7e01d0"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "ae58858e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "aee291af"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "af24b4cc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "af726779"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "afe3afe9"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b0722778"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b0f4d537"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b15fca0b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b1986d4b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b1fc8b8e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b20f7c8b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b25e450b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b2bc3ffd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b457fec5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b4a43f3b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b5bb5719"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b71a7747"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b7256dcd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b745798f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b74ca5d1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "b7955b3c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b7999b51"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b7cb93ac"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b7f8a4d8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b7fb29bc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b942fd60"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "b9630600"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ba1aa698"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ba9d41b8"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "bae5c565"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "baf41dbf"
+  },
+  {
+   "after": "template_stamp",
+   "after_right": true,
+   "before": "template_stamp",
+   "before_right": true,
+   "task": "bb52a14b"
+  },
+  {
+   "after": "panel_complement_fill",
+   "after_right": true,
+   "before": "panel_complement_fill",
+   "before_right": true,
+   "task": "bbb1b8b6"
+  },
+  {
+   "after": "worm_sight_scaled",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "bc4146bd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bc93ec48"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bcb3040b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bd14c3bf"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bd283c4a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bd5af378"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "be03b35f"
+  },
+  {
+   "after": "sym_complete_x+worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "bf32578f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bf699163"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "bf89d739"
+  },
+  {
+   "after": "rotate_arm_cw",
+   "after_right": true,
+   "before": "rotate_arm_cw",
+   "before_right": true,
+   "task": "c074846d"
+  },
+  {
+   "after": "grid_select_min_colors",
+   "after_right": true,
+   "before": "grid_select_min_colors",
+   "before_right": true,
+   "task": "c3202e5a"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "c35c1b4c"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "c3fa4749"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c48954c1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "c4d1a9ae"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c6141b15"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c61be7dc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c62e2108"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c64f1187"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c658a4bd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c6e1b8da"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "c7d4e6ad"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c803e39c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c87289bb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c8b7cc0f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c920a713"
+  },
+  {
+   "after": "flip_x+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c9680e90"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "c97c0139"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ca8de6ea"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cad67732"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cb227835"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cc9053aa"
+  },
+  {
+   "after": "tile_self_simple",
+   "after_right": true,
+   "before": "tile_self_simple",
+   "before_right": true,
+   "task": "ccd554ac"
+  },
+  {
+   "after": "select_unique_object+crop",
+   "after_right": true,
+   "before": "select_unique_object+crop",
+   "before_right": true,
+   "task": "cd3c21df"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "ce039d91"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ce8d95cc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cf133acc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cf5fd0ad"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "cfb2ce5a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d017b73f"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "d19f7514"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d255d7a7"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d282b262"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "d2acf2cb"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d304284e"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "d37a1ef5"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "d47aa2ff"
+  },
+  {
+   "after": "rotate_180+worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d492a647"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d4c90558"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d56f2372"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d5c634a2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d6542281"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d6e50e54"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d749d46f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d753a70b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d931c21c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d93c6891"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d94c3b52"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "d968ffd4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "da2b0fe3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "da6e95e5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "db118e2a"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "db615bd4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "db7260a4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dc2aa30b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dc2e9a9d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dc46ea44"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dce56571"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "dd2401ed"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "de493100"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "df8cc377"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "df978a02"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "df9fd884"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "e048c9ed"
+  },
+  {
+   "after": "bg_cluster_fill",
+   "after_right": true,
+   "before": "bg_cluster_fill",
+   "before_right": true,
+   "task": "e0fb7511"
+  },
+  {
+   "after": "panel_boolean_op",
+   "after_right": true,
+   "before": "panel_boolean_op",
+   "before_right": true,
+   "task": "e133d23d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e1baa8a4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e1d2900e"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "e2092e0c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e21a174a"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "e345f17b"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e39e9282"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e3f79277"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "e3fe1151"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e4075551"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e41c6fd3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e45ef808"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e4888269"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e4941b18"
+  },
+  {
+   "after": "downscale_all_nonzero",
+   "after_right": true,
+   "before": "downscale_all_nonzero",
+   "before_right": true,
+   "task": "e57337a4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e5790162"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e5c44e8f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e619ca6e"
+  },
+  {
+   "after": "border_repeat_edge",
+   "after_right": true,
+   "before": "border_repeat_edge",
+   "before_right": true,
+   "task": "e633a9e5"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "e681b708"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e69241bd"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e6de6e8f"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "e729b7be"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e734a0e8"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e74e1818"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e760a62e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e7639916"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e78887d1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e7a25a18"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e7b06bea"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e7dd8335"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e84fef15"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e872b94a"
+  },
+  {
+   "after": "largest_zero_rect_fill",
+   "after_right": true,
+   "before": "largest_zero_rect_fill",
+   "before_right": true,
+   "task": "e88171ec"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "e99362f0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e9ac8c9e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e9b4f6fc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e9bb6954"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": true,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "e9c9d9a1"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "e9fc42f2"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ea959feb"
+  },
+  {
+   "after": "worm_sight_fold",
+   "after_right": true,
+   "before": null,
+   "before_right": false,
+   "task": "ea9794b1"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "ecaa0ec1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ecb67b6d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ed74f2f2"
+  },
+  {
+   "after": "tile_rotate_ccw_2x2",
+   "after_right": true,
+   "before": "tile_rotate_ccw_2x2",
+   "before_right": true,
+   "task": "ed98d772"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "edcc2ff0"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ef26cbf6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f0100645"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f0afb749"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "f0df5ff0"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f0f8a26d"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f18ec8cc"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f1bcbc2c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f21745ec"
+  },
+  {
+   "after": "local_rule_3x3",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "f28a3cbb"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f341894c"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f3b10344"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f3cdc58f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f3e14006"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f3e62deb"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "f45f5ca7"
+  },
+  {
+   "after": "cc_min_minority_crop",
+   "after_right": true,
+   "before": "cc_min_minority_crop",
+   "before_right": true,
+   "task": "f5aa3634"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f5c89df1"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_3x3",
+   "before_right": false,
+   "task": "f823c43c"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "f83cb3f6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f8be4b64"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f8cc533f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f8f52ecc"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f9a67cb5"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "f9d67f8b"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "fafd9572"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fb791726"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fbf15a0b"
+  },
+  {
+   "after": "worm_sight",
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fc10701f"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fc4aaf52"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fd02da9e"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fd096ab6"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fd4b2b02"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fe45cba4"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fe9372f3"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "fea12743"
+  },
+  {
+   "after": "local_rule_crossdist",
+   "after_right": false,
+   "before": "local_rule_crossdist",
+   "before_right": false,
+   "task": "ff2825db"
+  },
+  {
+   "after": null,
+   "after_right": false,
+   "before": null,
+   "before_right": false,
+   "task": "ff72ca3e"
+  }
+ ],
+ "run": {
+  "command": "python scripts/benchmark/neurogolf_fresh_task_check.py --challenges <arc-agi_training_challenges.json> --solutions <arc-agi_training_solutions.json> --known-tasks <task folder> --out <report>",
+  "date": "2026-12-04",
+  "solver": "commit 63265f186 on branch bench/miss-split-resample-arm-20261204: f1f56c24e with the families worm_sight_scaled (outputs that are the input times a whole factor) and worm_sight_fold (outputs the size of one of the equal parts of the input)",
+  "tasks": "the 600 ARC-AGI-2 training challenges that share no train input with a NeuroGolf task file; not in this repository"
+ },
+ "schema": "scbe.neurogolf-fresh-task-check.v1",
+ "switched_off_for_before": [
+  "move_then_worm_sight",
+  "worm_moves",
+  "worm_sight",
+  "worm_sight_fold",
+  "worm_sight_scaled"
+ ],
+ "tasks_in_file": 1000
+}

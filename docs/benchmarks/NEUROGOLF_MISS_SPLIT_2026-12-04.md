@@ -5,6 +5,9 @@ first version reported 0 misranked tasks. The correct count is 1.
 **Tool:** `scripts/benchmark/neurogolf_miss_split.py`
 **Tests:** `tests/test_neurogolf_miss_split.py`
 **Report:** `docs/benchmarks/data/neurogolf_miss_split_2026-12-04.json`
+**Follow-up:** `docs/benchmarks/NEUROGOLF_WORM_FAMILIES_2026-12-04.md`. This
+note is the baseline (55 of 400 solved). The follow-up adds five solver
+families and measures 108 of 400.
 
 ## Question
 
