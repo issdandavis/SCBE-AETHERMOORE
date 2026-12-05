@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.2 - 2026-12-05
+
+- Make snapshots recoverable: each new snapshot contains the pad, runs, a
+  validated audit ledger, and a content hash.
+- Add `polly snapshot list`, `show`, and guarded `restore` commands.
+- Preserve the current pad, runs, and raw audit ledger under
+  `.polly/recovery/` before every confirmed restore.
+- Validate complete pad/run/audit schemas before recovery creation and bound
+  snapshot bytes, nesting depth, collection counts, and string sizes.
+
 ## 0.2.1 - 2026-12-05
 
 - Preserve recipe text that follows boolean flags, including the documented

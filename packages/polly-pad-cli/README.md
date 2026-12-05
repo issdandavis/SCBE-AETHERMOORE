@@ -34,6 +34,7 @@ Installs one command: `polly`.
 polly init my-project          # create the workspace
 polly task add "first task"    # add work
 polly ask "what should I start with?"
+polly snapshot                # save a recoverable checkpoint
 polly audit verify             # prove nothing was tampered with
 ```
 
@@ -53,7 +54,8 @@ Everything is under `.polly/` in the current project — plain files, no databas
 |---|---|
 | `.polly/pad.json` | pad metadata, tasks, attached repo |
 | `.polly/runs/` | saved model and recipe runs |
-| `.polly/snapshots/` | exported pad snapshots |
+| `.polly/snapshots/` | validated pad + runs + audit snapshots |
+| `.polly/recovery/` | pre-restore state preserved automatically |
 | `.polly/audit.jsonl` | append-only, hash-chained receipts |
 
 ## Command reference
@@ -65,6 +67,10 @@ Everything is under `.polly/` in the current project — plain files, no databas
 | `polly task submit` | submit a governed run | `polly task submit "verify claim" --wait --json` |
 | `polly ask` | one-shot model question | `polly ask "what next?"` |
 | `polly run` | run a recipe | `polly run plan --dry-run "ship a website"` |
+| `polly snapshot` | create a recoverable checkpoint | `polly snapshot --json` |
+| `polly snapshot list` | list checkpoints and restore readiness | `polly snapshot list --json` |
+| `polly snapshot show` | validate and inspect a checkpoint | `polly snapshot show <id>` |
+| `polly snapshot restore` | restore after preserving current state | `polly snapshot restore <id> --yes` |
 | `polly audit verify` | verify the hash chain | `polly audit verify` |
 | `polly cross pack` | cross-language packet | `polly cross pack --text "def add(x,y): return x+y" --lang python` |
 | `polly shell` | interactive session | `polly shell` |
@@ -74,7 +80,18 @@ Everything is under `.polly/` in the current project — plain files, no databas
 - **Local by default.** State is files in your project; nothing is uploaded unless you route a prompt to a remote model.
 - **`--dry-run` shows the plan without executing it.** Use it before anything destructive.
 - **The audit chain is append-only.** `polly audit verify` fails loudly if history was edited — it cannot be silently rewritten.
+- **Restore is guarded.** Inspect with `polly snapshot show <id>` or preview with
+  `--dry-run`; an actual restore requires `--yes`. Polly first copies the current
+  pad, runs, and raw audit ledger into `.polly/recovery/`.
+- Snapshots created before 0.2.2 remain inspectable but are not restorable because
+  they did not contain the audit ledger needed for a safe recovery.
 - **Model keys** come from your environment, never from `.polly/`. Do not commit keys into the workspace.
+
+Snapshot validation fails before recovery files or workspace state are changed.
+The restore boundary accepts at most an 8 MiB snapshot, JSON depth 16, 4,096
+tasks, 4,096 notes, 1,024 runs, and 16,384 audit events. Individual JSON strings
+are capped at 1 MiB; task text is capped at 64 KiB and run prompts at 256 KiB.
+Pads, tasks, runs, and audit events must also match their declared schemas.
 
 ## For AI agents
 
@@ -90,7 +107,7 @@ Everything is under `.polly/` in the current project — plain files, no databas
 |---|---|---|
 | `Unsupported engine` | Node < 20 | upgrade Node |
 | `no pad found` | not initialised here | `polly init <name>` |
-| `audit chain BROKEN` | `.polly/audit.jsonl` was edited | restore from a snapshot; do not hand-repair |
+| `audit chain BROKEN` | `.polly/audit.jsonl` was edited | `polly snapshot list`, then `polly snapshot restore <id> --yes`; do not hand-repair |
 | model call fails | key not in environment | export the provider key, then retry |
 
 ## License

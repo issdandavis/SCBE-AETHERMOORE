@@ -12,14 +12,192 @@ const { TaskApiClient } = require('../lib/task-api-client');
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const SCHEMA_PAD = 'polly_pad_v1';
 const SCHEMA_RUN = 'polly_run_v1';
 const SCHEMA_AUDIT = 'polly_audit_receipt_v1';
+const SCHEMA_SNAPSHOT = 'polly_snapshot_v2';
 const SCHEMA_CROSS_PACKET = 'polly_cross_packet_v1';
 const SCHEMA_CROSS_PATCH = 'polly_cross_patch_v1';
 const SCHEMA_CROSS_BUNDLE = 'polly_cross_bundle_v1';
 const GENESIS_HASH = '0'.repeat(64);
+const SNAPSHOT_LIMITS = Object.freeze({
+  file_bytes: 8 * 1024 * 1024,
+  depth: 16,
+  nodes: 100000,
+  object_keys: 256,
+  array_items: 32768,
+  string_chars: 1024 * 1024,
+  tasks: 4096,
+  notes: 4096,
+  runs: 1024,
+  audit_events: 16384,
+  task_text_chars: 64 * 1024,
+  run_prompt_chars: 256 * 1024,
+  run_result_chars: 1024 * 1024,
+});
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function requireRecord(value, label) {
+  if (!isRecord(value)) throw new Error(label + ' must be an object');
+  return value;
+}
+
+function requireString(value, label, maxChars) {
+  if (typeof value !== 'string') throw new Error(label + ' must be a string');
+  const limit = maxChars || SNAPSHOT_LIMITS.string_chars;
+  if (value.length > limit) throw new Error(label + ' exceeds ' + limit + ' characters');
+  return value;
+}
+
+function validateJsonBounds(value, label, depth, state) {
+  const currentDepth = depth || 0;
+  const currentState = state || { nodes: 0 };
+  if (currentDepth > SNAPSHOT_LIMITS.depth) {
+    throw new Error(label + ' exceeds maximum JSON depth ' + SNAPSHOT_LIMITS.depth);
+  }
+  currentState.nodes += 1;
+  if (currentState.nodes > SNAPSHOT_LIMITS.nodes) {
+    throw new Error(label + ' exceeds maximum JSON node count ' + SNAPSHOT_LIMITS.nodes);
+  }
+  if (value === null || typeof value === 'boolean') return currentState;
+  if (typeof value === 'string') {
+    requireString(value, label, SNAPSHOT_LIMITS.string_chars);
+    return currentState;
+  }
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error(label + ' contains a non-finite number');
+    return currentState;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > SNAPSHOT_LIMITS.array_items) {
+      throw new Error(label + ' exceeds maximum array length ' + SNAPSHOT_LIMITS.array_items);
+    }
+    value.forEach((entry, index) => validateJsonBounds(entry, label + '[' + index + ']', currentDepth + 1, currentState));
+    return currentState;
+  }
+  if (!isRecord(value)) throw new Error(label + ' contains an unsupported JSON value');
+  const keys = Object.keys(value);
+  if (keys.length > SNAPSHOT_LIMITS.object_keys) {
+    throw new Error(label + ' exceeds maximum object key count ' + SNAPSHOT_LIMITS.object_keys);
+  }
+  for (const key of keys) {
+    requireString(key, label + ' key', SNAPSHOT_LIMITS.string_chars);
+    validateJsonBounds(value[key], label + '.' + key, currentDepth + 1, currentState);
+  }
+  return currentState;
+}
+
+function validateTaskSchema(task, index) {
+  const label = 'pad.tasks[' + index + ']';
+  requireRecord(task, label);
+  validateJsonBounds(task, label);
+  requireString(task.id, label + '.id', 128);
+  requireString(task.text, label + '.text', SNAPSHOT_LIMITS.task_text_chars);
+  requireString(task.state, label + '.state', 32);
+  if (!['pending', 'done'].includes(task.state)) throw new Error(label + '.state is unsupported');
+  requireString(task.created_at, label + '.created_at', 64);
+  if (task.updated_at !== undefined) requireString(task.updated_at, label + '.updated_at', 64);
+  for (const key of ['remote_run_id', 'interaction_id', 'remote_status', 'remote_disposition']) {
+    if (task[key] !== undefined) requireString(task[key], label + '.' + key, 256);
+  }
+  for (const key of ['negative_example', 'do_not_promote_to_fact']) {
+    if (task[key] !== undefined && typeof task[key] !== 'boolean') {
+      throw new Error(label + '.' + key + ' must be boolean');
+    }
+  }
+  return task;
+}
+
+function validatePadSchema(pad, label) {
+  const padLabel = label || 'pad';
+  requireRecord(pad, padLabel);
+  validateJsonBounds(pad, padLabel);
+  if (pad.schema_version !== SCHEMA_PAD) throw new Error(padLabel + '.schema_version must be ' + SCHEMA_PAD);
+  requireString(pad.pad_id, padLabel + '.pad_id', 128);
+  requireString(pad.name, padLabel + '.name', 512);
+  requireString(pad.created_at, padLabel + '.created_at', 64);
+  requireString(pad.updated_at, padLabel + '.updated_at', 64);
+  if (pad.attached_repo !== null) requireString(pad.attached_repo, padLabel + '.attached_repo', 4096);
+  if (!Array.isArray(pad.tasks)) throw new Error(padLabel + '.tasks must be an array');
+  if (pad.tasks.length > SNAPSHOT_LIMITS.tasks) {
+    throw new Error(padLabel + '.tasks exceeds maximum count ' + SNAPSHOT_LIMITS.tasks);
+  }
+  pad.tasks.forEach(validateTaskSchema);
+  if (!Array.isArray(pad.notes)) throw new Error(padLabel + '.notes must be an array');
+  if (pad.notes.length > SNAPSHOT_LIMITS.notes) {
+    throw new Error(padLabel + '.notes exceeds maximum count ' + SNAPSHOT_LIMITS.notes);
+  }
+  for (let index = 0; index < pad.notes.length; index++) {
+    const note = pad.notes[index];
+    if (typeof note !== 'string' && !isRecord(note)) {
+      throw new Error(padLabel + '.notes[' + index + '] must be a string or object');
+    }
+  }
+  requireRecord(pad.config, padLabel + '.config');
+  if (!Number.isSafeInteger(pad.run_counter) || pad.run_counter < 0) {
+    throw new Error(padLabel + '.run_counter must be a non-negative safe integer');
+  }
+  return pad;
+}
+
+function validateRunSchema(run, label) {
+  const runLabel = label || 'run';
+  requireRecord(run, runLabel);
+  validateJsonBounds(run, runLabel);
+  if (run.schema_version !== SCHEMA_RUN) throw new Error(runLabel + '.schema_version must be ' + SCHEMA_RUN);
+  requireString(run.run_id, runLabel + '.run_id', 128);
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(run.run_id) || run.run_id === '.' || run.run_id === '..') {
+    throw new Error(runLabel + '.run_id is unsafe');
+  }
+  requireString(run.command, runLabel + '.command', 32);
+  if (!['ask', 'run'].includes(run.command)) throw new Error(runLabel + '.command is unsupported');
+  requireString(run.prompt, runLabel + '.prompt', SNAPSHOT_LIMITS.run_prompt_chars);
+  requireString(run.result, runLabel + '.result', SNAPSHOT_LIMITS.run_result_chars);
+  requireString(run.model_used, runLabel + '.model_used', 256);
+  requireString(run.source, runLabel + '.source', 128);
+  requireString(run.started_at, runLabel + '.started_at', 64);
+  requireString(run.finished_at, runLabel + '.finished_at', 64);
+  if (run.command === 'run') {
+    requireString(run.recipe, runLabel + '.recipe', 128);
+    if (typeof run.dry_run !== 'boolean') throw new Error(runLabel + '.dry_run must be boolean');
+  } else {
+    if (run.recipe !== undefined) requireString(run.recipe, runLabel + '.recipe', 128);
+    if (run.dry_run !== undefined && typeof run.dry_run !== 'boolean') {
+      throw new Error(runLabel + '.dry_run must be boolean');
+    }
+  }
+  return run;
+}
+
+function validateAuditEventSchema(event, index, state) {
+  const label = 'audit.events[' + index + ']';
+  requireRecord(event, label);
+  validateJsonBounds(event, label, 0, state);
+  if (event.schema_version !== SCHEMA_AUDIT) throw new Error(label + '.schema_version must be ' + SCHEMA_AUDIT);
+  requireString(event.event_id, label + '.event_id', 128);
+  requireString(event.ts, label + '.ts', 64);
+  requireString(event.actor, label + '.actor', 128);
+  requireString(event.action, label + '.action', 128);
+  requireString(event.subject, label + '.subject', 4096);
+  requireRecord(event.payload, label + '.payload');
+  if (!/^[a-f0-9]{64}$/.test(String(event.prev_hash || ''))) throw new Error(label + '.prev_hash is invalid');
+  if (!/^[a-f0-9]{64}$/.test(String(event.event_hash || ''))) throw new Error(label + '.event_hash is invalid');
+  return event;
+}
+
+function validateAuditEventsSchema(events) {
+  if (!Array.isArray(events)) throw new Error('audit.events must be an array');
+  if (events.length > SNAPSHOT_LIMITS.audit_events) {
+    throw new Error('audit.events exceeds maximum count ' + SNAPSHOT_LIMITS.audit_events);
+  }
+  const state = { nodes: 0 };
+  events.forEach((event, index) => validateAuditEventSchema(event, index, state));
+  return events;
+}
 
 // ---------------------------------------------------------------------------
 // Workspace management
@@ -51,7 +229,8 @@ function readPad(ws) {
   const padPath = path.join(ws, '.polly', 'pad.json');
   if (!fs.existsSync(padPath)) return null;
   try {
-    return JSON.parse(fs.readFileSync(padPath, 'utf8'));
+    const pad = JSON.parse(fs.readFileSync(padPath, 'utf8'));
+    return validatePadSchema(pad, 'pad');
   } catch (_) {
     return null;
   }
@@ -59,6 +238,7 @@ function readPad(ws) {
 
 function writePad(ws, pad) {
   pad.updated_at = new Date().toISOString();
+  validatePadSchema(pad, 'pad');
   const padPath = path.join(ws, '.polly', 'pad.json');
   const tmpPath = padPath + '.tmp.' + Date.now();
   fs.writeFileSync(tmpPath, JSON.stringify(pad, null, 2), 'utf8');
@@ -111,6 +291,22 @@ function computeAuditHash(receipt) {
   return crypto.createHash('sha256').update(canonicalJson(material), 'utf8').digest('hex');
 }
 
+function makeAuditReceipt(events, action, subject, payload) {
+  const prevHash = events.length ? events[events.length - 1].event_hash : GENESIS_HASH;
+  const receipt = {
+    schema_version: SCHEMA_AUDIT,
+    event_id: 'evt-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex'),
+    ts: new Date().toISOString(),
+    actor: 'polly',
+    action,
+    subject,
+    payload: payload || {},
+    prev_hash: prevHash,
+  };
+  receipt.event_hash = computeAuditHash(receipt);
+  return receipt;
+}
+
 function readAuditEvents(ws) {
   const filePath = auditPath(ws);
   if (!fs.existsSync(filePath)) return [];
@@ -128,38 +324,26 @@ function readAuditEvents(ws) {
 
 function appendAudit(ws, action, subject, payload) {
   const events = readAuditEvents(ws);
-  const prevHash = events.length ? events[events.length - 1].event_hash : GENESIS_HASH;
-  const receipt = {
-    schema_version: SCHEMA_AUDIT,
-    event_id: 'evt-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex'),
-    ts: new Date().toISOString(),
-    actor: 'polly',
-    action,
-    subject,
-    payload: payload || {},
-    prev_hash: prevHash,
-  };
-  receipt.event_hash = computeAuditHash(receipt);
+  const receipt = makeAuditReceipt(events, action, subject, payload);
+  validateAuditEventSchema(receipt, events.length);
   const filePath = auditPath(ws);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.appendFileSync(filePath, canonicalJson(receipt) + '\n', 'utf8');
   return receipt;
 }
 
-function verifyAudit(ws) {
-  let events;
+function verifyAuditEvents(events) {
   try {
-    events = readAuditEvents(ws);
+    validateAuditEventsSchema(events);
   } catch (err) {
     return {
       ok: false,
-      count: 0,
+      count: Array.isArray(events) ? events.length : 0,
       head_hash: GENESIS_HASH,
-      broken_at: err.auditLine || 1,
+      broken_at: 1,
       reason: err.message,
     };
   }
-
   let prevHash = GENESIS_HASH;
   for (let i = 0; i < events.length; i++) {
     const event = events[i];
@@ -193,6 +377,22 @@ function verifyAudit(ws) {
   };
 }
 
+function verifyAudit(ws) {
+  let events;
+  try {
+    events = readAuditEvents(ws);
+  } catch (err) {
+    return {
+      ok: false,
+      count: 0,
+      head_hash: GENESIS_HASH,
+      broken_at: err.auditLine || 1,
+      reason: err.message,
+    };
+  }
+  return verifyAuditEvents(events);
+}
+
 function exportAudit(ws) {
   const verified = verifyAudit(ws);
   return Object.assign(
@@ -202,6 +402,323 @@ function exportAudit(ws) {
     },
     verified
   );
+}
+
+// ---------------------------------------------------------------------------
+// Recoverable snapshots
+// ---------------------------------------------------------------------------
+
+function snapshotRoot(ws) {
+  return path.join(ws, '.polly', 'snapshots');
+}
+
+function safeDirectChild(root, name, label) {
+  const resolvedRoot = path.resolve(root);
+  if (!fs.existsSync(resolvedRoot)) {
+    throw new Error((label || 'path') + ' root does not exist: ' + resolvedRoot);
+  }
+  const rootStat = fs.lstatSync(resolvedRoot);
+  if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
+    throw new Error((label || 'path') + ' root must be a real directory: ' + resolvedRoot);
+  }
+  const resolved = path.resolve(resolvedRoot, String(name));
+  if (path.dirname(resolved) !== resolvedRoot) {
+    throw new Error((label || 'path') + ' must stay inside ' + resolvedRoot);
+  }
+  return resolved;
+}
+
+function normalizeSnapshotId(value) {
+  const id = String(value || '').trim();
+  if (!/^snap-[a-z0-9]+(?:-[a-f0-9]{8})?$/.test(id)) {
+    throw new Error('invalid snapshot id: ' + (id || '(missing)'));
+  }
+  return id;
+}
+
+function snapshotFilePath(ws, snapshotId) {
+  const id = normalizeSnapshotId(snapshotId);
+  return safeDirectChild(snapshotRoot(ws), id + '.json', 'snapshot path');
+}
+
+function snapshotContentHash(snapshot) {
+  const material = Object.assign({}, snapshot);
+  delete material.integrity;
+  return crypto.createHash('sha256').update(canonicalJson(material), 'utf8').digest('hex');
+}
+
+function validateRunForRestore(run, index) {
+  validateRunSchema(run, 'snapshot.runs[' + index + ']');
+  return run.run_id;
+}
+
+function inspectSnapshot(snapshot, expectedId) {
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+    throw new Error('snapshot must contain a JSON object');
+  }
+  validateJsonBounds(snapshot, 'snapshot');
+  const id = normalizeSnapshotId(snapshot.snap_id);
+  if (expectedId && id !== expectedId) {
+    throw new Error('snapshot id does not match its filename');
+  }
+  requireString(snapshot.created_at, 'snapshot.created_at', 64);
+  validatePadSchema(snapshot.pad, 'snapshot.pad');
+  if (!Array.isArray(snapshot.runs)) throw new Error('snapshot runs must be an array');
+  if (snapshot.runs.length > SNAPSHOT_LIMITS.runs) {
+    throw new Error('snapshot.runs exceeds maximum count ' + SNAPSHOT_LIMITS.runs);
+  }
+  const seenRunIds = new Set();
+  for (let index = 0; index < snapshot.runs.length; index++) {
+    const runId = validateRunForRestore(snapshot.runs[index], index);
+    if (seenRunIds.has(runId)) throw new Error('snapshot contains duplicate run id: ' + runId);
+    seenRunIds.add(runId);
+  }
+
+  if (snapshot.schema_version === 'polly_snapshot_v1') {
+    return {
+      snapshot,
+      restorable: false,
+      restore_reason: 'legacy snapshot does not contain an audit ledger; create a new snapshot with Polly 0.2.2+',
+    };
+  }
+  if (snapshot.schema_version !== SCHEMA_SNAPSHOT) {
+    throw new Error('unsupported snapshot schema: ' + String(snapshot.schema_version || '(missing)'));
+  }
+  if (!snapshot.audit || !Array.isArray(snapshot.audit.events)) {
+    throw new Error('snapshot audit ledger is missing');
+  }
+  validateAuditEventsSchema(snapshot.audit.events);
+  const audit = verifyAuditEvents(snapshot.audit.events);
+  if (!audit.ok) {
+    throw new Error('snapshot audit ledger is broken at receipt ' + audit.broken_at + ': ' + audit.reason);
+  }
+  if (snapshot.audit.head_hash !== audit.head_hash) {
+    throw new Error('snapshot audit head does not match its embedded ledger');
+  }
+  if (
+    !snapshot.integrity ||
+    snapshot.integrity.algorithm !== 'sha256' ||
+    !/^[a-f0-9]{64}$/.test(String(snapshot.integrity.content_hash || ''))
+  ) {
+    throw new Error('snapshot integrity record is missing or malformed');
+  }
+  const expectedHash = snapshotContentHash(snapshot);
+  if (snapshot.integrity.content_hash !== expectedHash) {
+    throw new Error('snapshot content hash mismatch');
+  }
+  return { snapshot, restorable: true, restore_reason: null };
+}
+
+function readSnapshotTextBounded(filePath, expectedSize, snapshotId) {
+  const descriptor = fs.openSync(filePath, 'r');
+  try {
+    const openedStat = fs.fstatSync(descriptor);
+    if (!openedStat.isFile()) throw new Error('snapshot must remain a regular file: ' + snapshotId);
+    if (openedStat.size > SNAPSHOT_LIMITS.file_bytes) {
+      throw new Error(
+        'snapshot ' + snapshotId + ' exceeds file size limit ' + SNAPSHOT_LIMITS.file_bytes + ' bytes'
+      );
+    }
+    if (openedStat.size !== expectedSize) throw new Error('snapshot changed while being opened: ' + snapshotId);
+    const buffer = Buffer.alloc(openedStat.size + 1);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const bytesRead = fs.readSync(descriptor, buffer, offset, buffer.length - offset, offset);
+      if (bytesRead === 0) break;
+      offset += bytesRead;
+    }
+    if (offset !== openedStat.size || fs.fstatSync(descriptor).size !== openedStat.size) {
+      throw new Error('snapshot changed while being read: ' + snapshotId);
+    }
+    return buffer.subarray(0, offset).toString('utf8');
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
+function readSnapshot(ws, snapshotId) {
+  const id = normalizeSnapshotId(snapshotId);
+  const filePath = snapshotFilePath(ws, id);
+  if (!fs.existsSync(filePath)) throw new Error('snapshot not found: ' + id);
+  const fileStat = fs.lstatSync(filePath);
+  if (!fileStat.isFile() || fileStat.isSymbolicLink()) {
+    throw new Error('snapshot must be a regular file: ' + id);
+  }
+  if (fileStat.size > SNAPSHOT_LIMITS.file_bytes) {
+    throw new Error(
+      'snapshot ' + id + ' exceeds file size limit ' + SNAPSHOT_LIMITS.file_bytes + ' bytes'
+    );
+  }
+  let snapshot;
+  try {
+    snapshot = JSON.parse(readSnapshotTextBounded(filePath, fileStat.size, id));
+  } catch (err) {
+    if (/^snapshot /.test(err.message)) throw err;
+    throw new Error('snapshot ' + id + ' is not valid JSON: ' + err.message);
+  }
+  return Object.assign({ id, path: filePath }, inspectSnapshot(snapshot, id));
+}
+
+function snapshotSummary(inspected) {
+  const snapshot = inspected.snapshot;
+  return {
+    snap_id: inspected.id || snapshot.snap_id,
+    schema_version: snapshot.schema_version,
+    created_at: snapshot.created_at,
+    pad_name: snapshot.pad && snapshot.pad.name,
+    task_count: snapshot.pad && Array.isArray(snapshot.pad.tasks) ? snapshot.pad.tasks.length : 0,
+    run_count: Array.isArray(snapshot.runs) ? snapshot.runs.length : 0,
+    audit_count: snapshot.audit && Array.isArray(snapshot.audit.events) ? snapshot.audit.events.length : 0,
+    restorable: inspected.restorable,
+    restore_reason: inspected.restore_reason || null,
+  };
+}
+
+function listSnapshots(ws) {
+  const root = snapshotRoot(ws);
+  if (!fs.existsSync(root)) return [];
+  return fs
+    .readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^snap-[a-z0-9]+(?:-[a-f0-9]{8})?\.json$/.test(entry.name))
+    .map((entry) => {
+      const id = entry.name.slice(0, -'.json'.length);
+      try {
+        return Object.assign({ valid: true }, snapshotSummary(readSnapshot(ws, id)));
+      } catch (err) {
+        return {
+          snap_id: id,
+          valid: false,
+          restorable: false,
+          restore_reason: err.message,
+        };
+      }
+    })
+    .sort((left, right) => String(right.created_at || '').localeCompare(String(left.created_at || '')));
+}
+
+function fileSha256(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function createRecoveryBundle(ws, snapshotId) {
+  const pollyRoot = path.join(ws, '.polly');
+  const recoveryRoot = path.join(pollyRoot, 'recovery');
+  fs.mkdirSync(recoveryRoot, { recursive: true });
+  const recoveryId = 'restore-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex');
+  const recoveryPath = safeDirectChild(recoveryRoot, recoveryId, 'recovery path');
+  fs.mkdirSync(recoveryPath);
+  const files = [];
+
+  function preserve(source, relativeName) {
+    if (!fs.existsSync(source)) return;
+    const destination = path.join(recoveryPath, relativeName);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(source, destination);
+    files.push({ path: relativeName.replace(/\\/g, '/'), sha256: fileSha256(destination) });
+  }
+
+  try {
+    preserve(path.join(pollyRoot, 'pad.json'), 'pad.json');
+    preserve(path.join(pollyRoot, 'audit.jsonl'), 'audit.jsonl');
+    const runsDir = path.join(pollyRoot, 'runs');
+    if (fs.existsSync(runsDir)) {
+      for (const entry of fs.readdirSync(runsDir, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith('.json')) {
+          preserve(path.join(runsDir, entry.name), path.join('runs', entry.name));
+        }
+      }
+    }
+    const manifest = {
+      schema_version: 'polly_restore_recovery_v1',
+      recovery_id: recoveryId,
+      created_at: new Date().toISOString(),
+      workspace: ws,
+      requested_snapshot: snapshotId,
+      files,
+    };
+    fs.writeFileSync(path.join(recoveryPath, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+    return {
+      recovery_id: recoveryId,
+      path: recoveryPath,
+      relative_path: path.relative(ws, recoveryPath).replace(/\\/g, '/'),
+      files,
+    };
+  } catch (err) {
+    fs.rmSync(recoveryPath, { recursive: true, force: true });
+    throw err;
+  }
+}
+
+function restoreSnapshotState(ws, inspected, recovery) {
+  const snapshot = inspected.snapshot;
+  const pollyRoot = path.join(ws, '.polly');
+  const nonce = Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex');
+  const stagePath = safeDirectChild(pollyRoot, '.restore-stage-' + nonce, 'restore staging path');
+  const oldPath = safeDirectChild(pollyRoot, '.restore-old-' + nonce, 'restore rollback path');
+  fs.mkdirSync(path.join(stagePath, 'runs'), { recursive: true });
+  fs.mkdirSync(oldPath);
+
+  const restoredPad = JSON.parse(JSON.stringify(snapshot.pad));
+  restoredPad.updated_at = new Date().toISOString();
+  const restoredAudit = snapshot.audit.events.map((event) => JSON.parse(JSON.stringify(event)));
+  const restoreReceipt = makeAuditReceipt(restoredAudit, 'snapshot.restore', snapshot.snap_id, {
+    snapshot_sha256: snapshot.integrity.content_hash,
+    recovery_id: recovery.recovery_id,
+    recovery_path: recovery.relative_path,
+    restored_run_count: snapshot.runs.length,
+  });
+  restoredAudit.push(restoreReceipt);
+
+  try {
+    fs.writeFileSync(path.join(stagePath, 'pad.json'), JSON.stringify(restoredPad, null, 2), 'utf8');
+    fs.writeFileSync(
+      path.join(stagePath, 'audit.jsonl'),
+      restoredAudit.map((event) => canonicalJson(event)).join('\n') + '\n',
+      'utf8'
+    );
+    for (let index = 0; index < snapshot.runs.length; index++) {
+      const run = snapshot.runs[index];
+      const runId = validateRunForRestore(run, index);
+      const runPath = safeDirectChild(path.join(stagePath, 'runs'), runId + '.json', 'restored run path');
+      fs.writeFileSync(runPath, JSON.stringify(run, null, 2), 'utf8');
+    }
+  } catch (err) {
+    fs.rmSync(stagePath, { recursive: true, force: true });
+    fs.rmSync(oldPath, { recursive: true, force: true });
+    throw err;
+  }
+
+  const targets = ['pad.json', 'audit.jsonl', 'runs'];
+  const movedOld = [];
+  const movedNew = [];
+  try {
+    for (const target of targets) {
+      const current = path.join(pollyRoot, target);
+      if (fs.existsSync(current)) {
+        fs.renameSync(current, path.join(oldPath, target));
+        movedOld.push(target);
+      }
+    }
+    for (const target of targets) {
+      fs.renameSync(path.join(stagePath, target), path.join(pollyRoot, target));
+      movedNew.push(target);
+    }
+  } catch (err) {
+    for (const target of movedNew.reverse()) {
+      const current = path.join(pollyRoot, target);
+      if (fs.existsSync(current)) fs.renameSync(current, path.join(stagePath, target));
+    }
+    for (const target of movedOld.reverse()) {
+      const previous = path.join(oldPath, target);
+      if (fs.existsSync(previous)) fs.renameSync(previous, path.join(pollyRoot, target));
+    }
+    fs.rmSync(stagePath, { recursive: true, force: true });
+    fs.rmSync(oldPath, { recursive: true, force: true });
+    throw err;
+  }
+  fs.rmSync(stagePath, { recursive: true, force: true });
+  fs.rmSync(oldPath, { recursive: true, force: true });
+  return { pad: restoredPad, audit: verifyAuditEvents(restoredAudit), receipt: restoreReceipt };
 }
 
 // ---------------------------------------------------------------------------
@@ -1331,6 +1848,7 @@ function nextRunId(pad) {
 }
 
 function saveRun(ws, run) {
+  validateRunSchema(run, 'run');
   const runsDir = path.join(ws, '.polly', 'runs');
   if (!fs.existsSync(runsDir)) fs.mkdirSync(runsDir, { recursive: true });
   fs.writeFileSync(path.join(runsDir, run.run_id + '.json'), JSON.stringify(run, null, 2), 'utf8');
@@ -1346,7 +1864,8 @@ function loadRun(ws, runId) {
   }
 }
 
-function listRuns(ws) {
+function listRuns(ws, options) {
+  const strict = Boolean(options && options.strict);
   const runsDir = path.join(ws, '.polly', 'runs');
   if (!fs.existsSync(runsDir)) return [];
   return fs
@@ -1354,8 +1873,10 @@ function listRuns(ws) {
     .filter((f) => f.endsWith('.json'))
     .map((f) => {
       try {
-        return JSON.parse(fs.readFileSync(path.join(runsDir, f), 'utf8'));
-      } catch (_) {
+        const run = JSON.parse(fs.readFileSync(path.join(runsDir, f), 'utf8'));
+        return validateRunSchema(run, 'runs.' + f);
+      } catch (err) {
+        if (strict) throw new Error('invalid run receipt ' + f + ': ' + err.message);
         return null;
       }
     })
@@ -2135,7 +2656,7 @@ const COMMANDS = {
 
   async runs(args, flags) {
     const ws = requireWorkspace();
-    const allRuns = listRuns(ws);
+    const allRuns = listRuns(ws, { strict: true });
 
     if (flags.json) {
       out(allRuns, true);
@@ -2203,25 +2724,151 @@ const COMMANDS = {
 
   async snapshot(args, flags) {
     const ws = requireWorkspace();
+    const [sub, snapshotId] = args;
+
+    if (sub === 'list') {
+      const snapshots = listSnapshots(ws);
+      if (flags.json) {
+        out(snapshots, true);
+        return;
+      }
+      if (!snapshots.length) {
+        console.log('No snapshots yet. Use `polly snapshot` to create one.');
+        return;
+      }
+      const col = (value, width) => String(value || '').padEnd(width).slice(0, width);
+      console.log(col('snapshot', 28) + '  ' + col('created', 24) + '  ' + col('tasks', 7) + '  ' + col('runs', 6) + '  restorable');
+      console.log('-'.repeat(88));
+      for (const snapshot of snapshots) {
+        console.log(
+          col(snapshot.snap_id, 28) +
+            '  ' +
+            col(snapshot.created_at || '-', 24) +
+            '  ' +
+            col(snapshot.task_count == null ? '-' : snapshot.task_count, 7) +
+            '  ' +
+            col(snapshot.run_count == null ? '-' : snapshot.run_count, 6) +
+            '  ' +
+            (snapshot.restorable ? 'yes' : 'no')
+        );
+        if (!snapshot.restorable && snapshot.restore_reason) console.log('  ' + snapshot.restore_reason);
+      }
+      return;
+    }
+
+    if (sub === 'show') {
+      if (!snapshotId) {
+        console.error('Usage: polly snapshot show <snapshot-id>');
+        process.exit(1);
+      }
+      const inspected = readSnapshot(ws, snapshotId);
+      out(
+        Object.assign({}, inspected.snapshot, {
+          restore: { restorable: inspected.restorable, reason: inspected.restore_reason },
+        }),
+        true
+      );
+      return;
+    }
+
+    if (sub === 'restore') {
+      if (!snapshotId) {
+        console.error('Usage: polly snapshot restore <snapshot-id> --yes');
+        process.exit(1);
+      }
+      const inspected = readSnapshot(ws, snapshotId);
+      if (!inspected.restorable) {
+        console.error('Snapshot cannot be restored: ' + inspected.restore_reason);
+        process.exit(1);
+      }
+      const plan = {
+        status: 'restore-plan',
+        snap_id: inspected.id,
+        pad_name: inspected.snapshot.pad.name,
+        task_count: Array.isArray(inspected.snapshot.pad.tasks) ? inspected.snapshot.pad.tasks.length : 0,
+        run_count: inspected.snapshot.runs.length,
+        snapshot_sha256: inspected.snapshot.integrity.content_hash,
+      };
+      if (flags['dry-run']) {
+        out(plan, flags.json);
+        return;
+      }
+      if (flags.yes !== true) {
+        console.error('Restore replaces the current pad, runs, and audit ledger. Re-run with --yes after reviewing `polly snapshot show ' + inspected.id + '`.');
+        process.exit(1);
+      }
+      const recovery = createRecoveryBundle(ws, inspected.id);
+      const restored = restoreSnapshotState(ws, inspected, recovery);
+      const result = {
+        status: 'restored',
+        snap_id: inspected.id,
+        snapshot_sha256: inspected.snapshot.integrity.content_hash,
+        recovery_id: recovery.recovery_id,
+        recovery_path: recovery.path,
+        audit: restored.audit,
+      };
+      if (flags.json) {
+        out(result, true);
+      } else {
+        console.log('Snapshot restored: ' + inspected.id);
+        console.log('Previous state preserved: ' + recovery.path);
+        console.log('Audit head: ' + restored.audit.head_hash);
+      }
+      return;
+    }
+
+    if (sub && sub !== 'create') {
+      console.error('Unknown snapshot subcommand: ' + sub + '. Use: create, list, show, restore');
+      process.exit(1);
+    }
+
+    const audit = verifyAudit(ws);
+    if (!audit.ok) {
+      console.error('Refusing to snapshot a broken audit ledger at receipt ' + audit.broken_at + ': ' + audit.reason);
+      process.exit(2);
+    }
     const pad = readPad(ws);
-    const allRuns = listRuns(ws);
-    const snapsDir = path.join(ws, '.polly', 'snapshots');
+    if (!pad) throw new Error('pad.json is missing or invalid');
+    const allRuns = listRuns(ws, { strict: true });
+    const auditEvents = readAuditEvents(ws);
+    const snapsDir = snapshotRoot(ws);
     if (!fs.existsSync(snapsDir)) fs.mkdirSync(snapsDir, { recursive: true });
-    const snapId = 'snap-' + Date.now().toString(36);
-    const snapPath = path.join(snapsDir, snapId + '.json');
+    const snapId = 'snap-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex');
+    const snapPath = snapshotFilePath(ws, snapId);
     const snap = {
-      schema_version: 'polly_snapshot_v1',
+      schema_version: SCHEMA_SNAPSHOT,
       snap_id: snapId,
       created_at: new Date().toISOString(),
       pad,
       runs: allRuns,
+      audit: {
+        events: auditEvents,
+        head_hash: audit.head_hash,
+      },
     };
-    fs.writeFileSync(snapPath, JSON.stringify(snap, null, 2), 'utf8');
-    appendAudit(ws, 'snapshot.create', snapId, { path: snapPath, run_count: allRuns.length });
+    snap.integrity = { algorithm: 'sha256', content_hash: snapshotContentHash(snap) };
+    inspectSnapshot(snap, snapId);
+    const serializedSnapshot = JSON.stringify(snap, null, 2);
+    const snapshotBytes = Buffer.byteLength(serializedSnapshot, 'utf8');
+    if (snapshotBytes > SNAPSHOT_LIMITS.file_bytes) {
+      throw new Error(
+        'snapshot exceeds file size limit ' + SNAPSHOT_LIMITS.file_bytes + ' bytes (got ' + snapshotBytes + ')'
+      );
+    }
+    const tempPath = safeDirectChild(snapsDir, '.' + snapId + '.tmp-' + process.pid, 'snapshot temporary path');
+    fs.writeFileSync(tempPath, serializedSnapshot, 'utf8');
+    fs.renameSync(tempPath, snapPath);
+    appendAudit(ws, 'snapshot.create', snapId, {
+      path: path.relative(ws, snapPath).replace(/\\/g, '/'),
+      run_count: allRuns.length,
+      audit_count: auditEvents.length,
+      snapshot_sha256: snap.integrity.content_hash,
+    });
     if (flags.json) {
-      out({ status: 'saved', snap_id: snapId, path: snapPath }, true);
+      out({ status: 'saved', snap_id: snapId, path: snapPath, snapshot_sha256: snap.integrity.content_hash }, true);
     } else {
       console.log('Snapshot saved: ' + snapPath);
+      console.log('Snapshot SHA-256: ' + snap.integrity.content_hash);
     }
   },
 
@@ -3287,7 +3934,10 @@ Commands:
   runs                     List all run receipts
   show <run-id>            Show full run details
   export <run-id>          Export run as JSON
-  snapshot                 Save pad + runs snapshot to .polly/snapshots/
+  snapshot                 Save a restorable pad + runs + audit snapshot
+  snapshot list            List snapshots and restore readiness
+  snapshot show <id>       Show and validate a snapshot
+  snapshot restore <id>    Restore snapshot after --dry-run/inspection; requires --yes
   attach [path]            Attach workspace to a git repo
   detach                   Detach from git repo
   handoff                  Export handoff packet (always JSON)
@@ -3355,6 +4005,8 @@ Examples:
   polly run research "hyperbolic geometry in AI safety"
   polly run review src/index.ts
   polly run plan --dry-run "migrate to new API"
+  polly snapshot list
+  polly snapshot restore snap-example --dry-run --json
   polly audit verify
   polly cross pack --text "def add(x, y): return x + y" --lang python
   polly cross op add --json

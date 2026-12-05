@@ -130,6 +130,35 @@ async function main() {
   const doctor = runInstalled(installedBin, ['doctor'], 'installed polly doctor');
   assert.match(doctor.stdout, /Node >= 20/);
 
+  runInstalled(installedBin, ['init', 'release-gate', '--json'], 'installed polly init');
+  runInstalled(installedBin, ['task', 'add', 'checkpoint task', '--json'], 'installed polly task add');
+  const snapshotResult = runInstalled(installedBin, ['snapshot', '--json'], 'installed polly snapshot');
+  const snapshot = JSON.parse(snapshotResult.stdout);
+  assert.match(snapshot.snap_id, /^snap-[a-z0-9]+-[a-f0-9]{8}$/);
+  const listed = JSON.parse(
+    runInstalled(installedBin, ['snapshot', 'list', '--json'], 'installed polly snapshot list').stdout
+  );
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].restorable, true);
+  const shown = JSON.parse(
+    runInstalled(installedBin, ['snapshot', 'show', snapshot.snap_id], 'installed polly snapshot show').stdout
+  );
+  assert.equal(shown.restore.restorable, true);
+  runInstalled(installedBin, ['task', 'add', 'later task', '--json'], 'installed polly later task');
+  runInstalled(
+    installedBin,
+    ['snapshot', 'restore', snapshot.snap_id, '--yes', '--json'],
+    'installed polly snapshot restore'
+  );
+  const restoredStatus = JSON.parse(
+    runInstalled(installedBin, ['status', '--json'], 'installed polly restored status').stdout
+  );
+  assert.deepEqual(restoredStatus.tasks.map((task) => task.text), ['checkpoint task']);
+  const restoredAudit = JSON.parse(
+    runInstalled(installedBin, ['audit', 'verify', '--json'], 'installed polly restored audit').stdout
+  );
+  assert.equal(restoredAudit.ok, true);
+
   process.stdout.write(
     `${JSON.stringify(
       {
@@ -142,6 +171,8 @@ async function main() {
           'installed --version',
           'installed --help',
           'installed doctor',
+          'installed snapshot create/list/show/restore',
+          'restored audit verification',
         ],
       },
       null,
