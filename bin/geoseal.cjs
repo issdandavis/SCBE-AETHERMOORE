@@ -48,11 +48,14 @@ Modes:
        python -m src.geoseal_cli
      Use SCBE_GEOSEAL_PYTHON to pin the Python executable.
 
-  3. Source-checkout commands
-     spine, bits, hex, trits, inc, templates, map, substrate, systems,
-     and code-systems require the repository's scbe.py. The npm package does
-     not ship that source-only entry point. Run geoseal doctor --json for the
-     machine-readable support matrix.
+  3. Byte-exact spine commands
+     bits, hex, trits, plus spine encode/decode run locally with Node.js and
+     use the same fixed-width six-trits-per-byte format as SCBE Python.
+
+  4. Source-checkout commands
+     inc, templates, map, substrate, systems, code-systems, and the remaining
+     spine actions require the repository's scbe.py. Run geoseal doctor --json
+     for the machine-readable support matrix.
 
 Hosted run path:
   Local/npm/Ollama-first use stays free under the open-source license.
@@ -126,6 +129,7 @@ Flags:
   --api-key <key>        API key for authenticated /runtime/* routes
   --runtime              Force authenticated runtime path for portal-box/stream-wheel
   --json                 Print JSON when the command supports it
+  --                     Stop option parsing; remaining values are literal input
   --help                 Show this help
   version                Print package version
 `;
@@ -163,11 +167,13 @@ const COMMAND_MAP = {
 };
 
 const LOCAL_PASSTHROUGH_COMMANDS = new Set(["portal-box", "stream-wheel", "shell"]);
-const SCBE_SPINE_COMMANDS = new Set([
-  "spine",
+const NODE_SPINE_COMMANDS = new Set([
   "bits",
   "hex",
   "trits",
+]);
+const SCBE_SOURCE_COMMANDS = new Set([
+  "spine",
   "inc",
   "templates",
   "map",
@@ -197,6 +203,9 @@ const NODE_NATIVE_COMMANDS = Object.freeze([
   "tokenizer-code-lanes",
   "verify-code-lanes",
   "decode-code-lanes",
+  ...NODE_SPINE_COMMANDS,
+  "spine encode",
+  "spine decode",
   "service-status",
   "service-stop",
 ]);
@@ -388,6 +397,10 @@ function parseArgs(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
+    if (token === "--") {
+      positionals.push(...argv.slice(i + 1));
+      break;
+    }
     if (!token.startsWith("--")) {
       positionals.push(token);
       continue;
@@ -1399,6 +1412,159 @@ function sha256Hex(text) {
   return crypto.createHash("sha256").update(String(text), "utf8").digest("hex");
 }
 
+const TRITS_PER_BYTE = 6;
+
+function bytesToBits(data) {
+  return [...data].map((byte) => byte.toString(2).padStart(8, "0")).join("");
+}
+
+function bitsToBytes(bits) {
+  const compact = String(bits).replace(/\s+/g, "");
+  if (compact.length % 8 !== 0) throw new Error("bit string length must be a multiple of 8");
+  if (/[^01]/.test(compact)) throw new Error("bit string may only contain 0 and 1");
+  return Buffer.from(
+    Array.from({ length: compact.length / 8 }, (_, index) =>
+      Number.parseInt(compact.slice(index * 8, index * 8 + 8), 2)
+    )
+  );
+}
+
+function hexToBytes(hexText) {
+  let compact = String(hexText).replace(/\s+/g, "").toLowerCase();
+  if (compact.startsWith("0x")) compact = compact.slice(2);
+  if (compact.length % 2 !== 0) throw new Error("hex string length must be even");
+  if (/[^0-9a-f]/.test(compact)) throw new Error("invalid hex string");
+  return Buffer.from(compact, "hex");
+}
+
+function bytesToTrits(data) {
+  const trits = [];
+  for (const byte of data) {
+    const digits = Array(TRITS_PER_BYTE).fill(0);
+    let value = byte;
+    for (let index = TRITS_PER_BYTE - 1; index >= 0; index -= 1) {
+      digits[index] = value % 3;
+      value = Math.floor(value / 3);
+    }
+    trits.push(...digits.map((digit) => digit - 1));
+  }
+  return trits;
+}
+
+function parseTrits(text) {
+  const parts = String(text).trim().split(/[\s,]+/).filter(Boolean);
+  return parts.map((part) => {
+    if (part === "+" || part === "+1") return 1;
+    if (part === "-") return -1;
+    const value = Number(part);
+    if (value === -1 || value === 0 || value === 1) return value;
+    throw new Error(`invalid trit: ${JSON.stringify(part)}`);
+  });
+}
+
+function tritsToBytes(trits) {
+  if (trits.length % TRITS_PER_BYTE !== 0) {
+    throw new Error("trit sequence length must be a multiple of 6");
+  }
+  const out = [];
+  for (let offset = 0; offset < trits.length; offset += TRITS_PER_BYTE) {
+    let value = 0;
+    for (const trit of trits.slice(offset, offset + TRITS_PER_BYTE)) {
+      value = value * 3 + trit + 1;
+    }
+    if (value > 0xff) throw new Error(`invalid byte trit cell: ${value} > 255`);
+    out.push(value);
+  }
+  return Buffer.from(out);
+}
+
+function spinePacket(data, text = data.toString("utf8")) {
+  const binary = bytesToBits(data);
+  const hex = data.toString("hex");
+  const trits = bytesToTrits(data);
+  return {
+    schema: "scbe_bit_spine_packet_v1",
+    byte_len: data.length,
+    sha256: crypto.createHash("sha256").update(data).digest("hex"),
+    text,
+    binary,
+    hex,
+    trits,
+    views: { bits: binary, binary, hex, trits },
+  };
+}
+
+function positionalOrStdin(positionals, start) {
+  const supplied = positionals.slice(start).join(" ");
+  if (supplied) return supplied;
+  if (!process.stdin.isTTY) return fs.readFileSync(0, "utf8").replace(/[\r\n]+$/, "");
+  return "";
+}
+
+function writeSpineError(flags, command, error) {
+  const payload = {
+    schema_version: "geoseal_spine_error_v1",
+    ok: false,
+    command,
+    error: "invalid_spine_input",
+    message: error instanceof Error ? error.message : String(error),
+  };
+  writeJsonOrText(flags, payload, payload.message);
+  process.exitCode = 2;
+}
+
+function runNativeSpineView(command, positionals, flags) {
+  const text = positionalOrStdin(positionals, 1);
+  if (!text) {
+    writeSpineError(flags, command, new Error(`usage: geoseal ${command} <text>`));
+    return;
+  }
+  const packet = { ...spinePacket(Buffer.from(text, "utf8"), text), action: command };
+  const value = command === "bits" ? packet.binary : packet[command];
+  writeJsonOrText(flags, packet, command === "trits" ? value.join(" ") : value);
+}
+
+function runNativeSpine(positionals, flags) {
+  const action = String(positionals[1] || "").toLowerCase();
+  try {
+    if (action === "encode") {
+      const text = positionalOrStdin(positionals, 2);
+      if (!text) throw new Error("usage: geoseal spine encode <text>");
+      const packet = { ...spinePacket(Buffer.from(text, "utf8"), text), action: "encode" };
+      writeJsonOrText(
+        flags,
+        packet,
+        `bits  ${packet.binary}\nhex   ${packet.hex}\ntrits ${packet.trits.join(" ")}`
+      );
+      return true;
+    }
+    if (action === "decode") {
+      const source = String(flags.from || "hex").toLowerCase();
+      const encoded = positionalOrStdin(positionals, 2);
+      if (!encoded) throw new Error("usage: geoseal spine decode --from bits|hex|trits <data>");
+      let data;
+      if (source === "bits") data = bitsToBytes(encoded);
+      else if (source === "hex") data = hexToBytes(encoded);
+      else if (source === "trits") data = tritsToBytes(parseTrits(encoded));
+      else throw new Error("--from must be bits, hex, or trits");
+      const packet = {
+        schema: "scbe_bit_spine_decode_v1",
+        from: source,
+        byte_len: data.length,
+        sha256: crypto.createHash("sha256").update(data).digest("hex"),
+        text: data.toString("utf8"),
+        hex: data.toString("hex"),
+      };
+      writeJsonOrText(flags, packet, packet.text);
+      return true;
+    }
+  } catch (error) {
+    writeSpineError(flags, `spine ${action || "<action>"}`, error);
+    return true;
+  }
+  return false;
+}
+
 function parseTongues(flags) {
   const raw = String(flags.tongues || flags.tongue || "KO");
   return raw
@@ -1833,7 +1999,7 @@ function runDoctor(flags) {
       ...NODE_NATIVE_COMMANDS,
       ...SERVICE_BACKED_COMMANDS,
       ...OPTIONAL_PYTHON_COMMANDS,
-      ...SCBE_SPINE_COMMANDS,
+      ...SCBE_SOURCE_COMMANDS,
       "service",
     ]),
   ].sort();
@@ -1896,7 +2062,7 @@ function runDoctor(flags) {
         available_now: sourceEntryAvailable,
         requirement: "Run from a SCBE-AETHERMOORE source checkout containing scbe.py.",
         required_file: "scbe.py",
-        commands: [...SCBE_SPINE_COMMANDS].sort(),
+        commands: [...SCBE_SOURCE_COMMANDS].sort(),
       },
     },
     python_modules: pythonModules,
@@ -1904,7 +2070,8 @@ function runDoctor(flags) {
     notes: [
       "API commands require --api-base/SCBE_API_BASE or a live autodetected service.",
       "Python passthrough commands are limited to the installed geoseal_cli parser.",
-      "SCBE spine commands require scbe.py and are intentionally source-checkout only; scbe.py is not shipped in the npm package.",
+      "Byte-exact bits, hex, trits, and spine encode/decode run locally with Node.js.",
+      "Higher-level SCBE spine commands require scbe.py and remain source-checkout only.",
     ],
   };
   const text = [
@@ -2380,7 +2547,14 @@ async function main() {
     process.stdout.write(`${PACKAGE_JSON.version}\n`);
     return;
   }
-  if (SCBE_SPINE_COMMANDS.has(command)) {
+  if (NODE_SPINE_COMMANDS.has(command)) {
+    runNativeSpineView(command, positionals, flags);
+    return;
+  }
+  if (command === "spine" && runNativeSpine(positionals, flags)) {
+    return;
+  }
+  if (SCBE_SOURCE_COMMANDS.has(command)) {
     runScbePassthrough(argv, flags, command);
     return;
   }

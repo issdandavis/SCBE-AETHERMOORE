@@ -1,11 +1,12 @@
 {
   "name": "scbe-aethermoore",
-  "version": "4.3.5",
+  "version": "4.3.6",
   "description": "SCBE-AETHERMOORE: Hyperbolic Geometry-Based Security with 14-Layer Architecture",
   "author": "Issac Daniel Davis <issdandavis@gmail.com>",
   "license": "MIT OR Apache-2.0",
   "type": "commonjs",
   "bin": {
+    "scbe-aethermoore": "bin/geoseal.cjs",
     "geoseal": "bin/geoseal.cjs",
     "scbe-geoseal": "bin/geoseal.cjs",
     "scbe-patent": "bin/scbe-patent.cjs",

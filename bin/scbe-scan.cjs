@@ -23,8 +23,11 @@ Usage:
   scbe-scan --batch prompts.txt
 
 Options:
-  --json   Emit full JSON records.
-  --batch  Read one prompt per line from a UTF-8 file.
+  --json     Emit full JSON records.
+  --scores   Emit the numeric score line (default; accepted for Python CLI parity).
+  --batch    Read one prompt per line from a UTF-8 file.
+  --version  Print the installed package version.
+  --         Stop option parsing; remaining values are literal prompt text.
 
 Note: this Node CLI prints the numeric score line and uses the npm scorer,
 which does not yet include the L13 intent screen. The Python scbe-scan
@@ -35,15 +38,26 @@ its decisions can be stricter for the same input.
 }
 
 function parse(argv) {
-  const args = { json: false, batch: '', text: [], help: false };
+  const args = { json: false, batch: '', text: [], help: false, version: false };
   for (let i = 2; i < argv.length; i += 1) {
     const token = argv[i];
-    if (token === '--help' || token === '-h') {
+    if (token === '--') {
+      args.text.push(...argv.slice(i + 1));
+      break;
+    } else if (token === '--help' || token === '-h') {
       args.help = true;
     } else if (token === '--json') {
       args.json = true;
+    } else if (token === '--scores') {
+      // The Node CLI already prints scores by default. Accept the shared flag
+      // explicitly so it cannot silently become part of the scanned prompt.
+    } else if (token === '--version' || token === '-V') {
+      args.version = true;
     } else if (token === '--batch') {
       args.batch = argv[++i] || '';
+      if (!args.batch) throw new Error('--batch requires a UTF-8 file path');
+    } else if (token.startsWith('-')) {
+      throw new Error(`unknown option: ${token}`);
     } else {
       args.text.push(token);
     }
@@ -71,9 +85,21 @@ function printRecord(record, json) {
 }
 
 function main() {
-  const args = parse(process.argv);
+  let args;
+  try {
+    args = parse(process.argv);
+  } catch (error) {
+    process.stderr.write(`${error.message}\nRun scbe-scan --help for supported options.\n`);
+    process.exitCode = 2;
+    return;
+  }
   if (args.help) {
     help();
+    return;
+  }
+  if (args.version) {
+    const packageJson = require(path.resolve(__dirname, '..', 'package.json'));
+    process.stdout.write(`${packageJson.version}\n`);
     return;
   }
   const api = loadApi();

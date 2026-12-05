@@ -34,7 +34,7 @@ describe('GeoSeal package-only capability boundary', () => {
     for (const fixture of fixtures.splice(0)) rmSync(fixture, { recursive: true, force: true });
   });
 
-  it('fails a source-only spine command immediately with structured JSON', () => {
+  it('runs byte-exact spine views without Python or source files', () => {
     const root = packageOnlyFixture();
     fixtures.push(root);
 
@@ -45,17 +45,77 @@ describe('GeoSeal package-only capability boundary', () => {
     );
 
     expect(result.error).toBeUndefined();
-    expect(result.status).toBe(2);
+    expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
     expect(JSON.parse(result.stdout)).toMatchObject({
-      schema_version: 'geoseal_command_support_v1',
-      ok: false,
-      error: 'source_only_command_unavailable',
-      command: 'bits',
-      support_mode: 'source_only',
-      availability: 'not_shipped_in_npm',
-      required_file: 'scbe.py',
+      schema: 'scbe_bit_spine_packet_v1',
+      action: 'bits',
+      text: 'hello',
+      byte_len: 5,
+      binary: '0110100001100101011011000110110001101111',
+      hex: '68656c6c6f',
     });
+  });
+
+  it('round-trips text through fixed-width trits in a package-only layout', () => {
+    const root = packageOnlyFixture();
+    fixtures.push(root);
+    const encode = spawnSync(
+      process.execPath,
+      [join(root, 'bin', 'geoseal.cjs'), 'spine', 'encode', 'Clay', '--json'],
+      { cwd: root, encoding: 'utf8', env: pathlessEnvironment(), timeout: 3000 }
+    );
+    expect(encode.status).toBe(0);
+    const encoded = JSON.parse(encode.stdout);
+    expect(encoded.trits).toHaveLength(24);
+    const decode = spawnSync(
+      process.execPath,
+      [
+        join(root, 'bin', 'geoseal.cjs'),
+        'spine',
+        'decode',
+        encoded.trits.join(','),
+        '--from',
+        'trits',
+        '--json',
+      ],
+      { cwd: root, encoding: 'utf8', env: pathlessEnvironment(), timeout: 3000 }
+    );
+    expect(decode.status).toBe(0);
+    expect(JSON.parse(decode.stdout)).toMatchObject({
+      schema: 'scbe_bit_spine_decode_v1',
+      from: 'trits',
+      text: 'Clay',
+      hex: '436c6179',
+    });
+  });
+
+  it('rejects malformed trits instead of returning partial bytes', () => {
+    const root = packageOnlyFixture();
+    fixtures.push(root);
+    const result = spawnSync(
+      process.execPath,
+      [join(root, 'bin', 'geoseal.cjs'), 'spine', 'decode', '0,0,0', '--from', 'trits', '--json'],
+      { cwd: root, encoding: 'utf8', env: pathlessEnvironment(), timeout: 3000 }
+    );
+    expect(result.status).toBe(2);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      ok: false,
+      error: 'invalid_spine_input',
+      command: 'spine decode',
+    });
+  });
+
+  it('encodes option-like text literally after the end-of-options marker', () => {
+    const root = packageOnlyFixture();
+    fixtures.push(root);
+    const result = spawnSync(
+      process.execPath,
+      [join(root, 'bin', 'geoseal.cjs'), 'hex', '--', '--help'],
+      { cwd: root, encoding: 'utf8', env: pathlessEnvironment(), timeout: 3000 }
+    );
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe(Buffer.from('--help', 'utf8').toString('hex'));
   });
 
   it('reports an honest four-mode support matrix from a package-only layout', () => {
@@ -81,6 +141,8 @@ describe('GeoSeal package-only capability boundary', () => {
       available_now: true,
     });
     expect(payload.capability_matrix.node_native.commands).toContain('doctor');
+    expect(payload.capability_matrix.node_native.commands).toContain('bits');
+    expect(payload.capability_matrix.node_native.commands).toContain('spine decode');
     expect(payload.capability_matrix.service_backed).toMatchObject({
       support: 'service_required',
       available_now: false,
@@ -95,6 +157,7 @@ describe('GeoSeal package-only capability boundary', () => {
       available_now: false,
       required_file: 'scbe.py',
     });
-    expect(payload.capability_matrix.source_only.commands).toContain('bits');
+    expect(payload.capability_matrix.source_only.commands).not.toContain('bits');
+    expect(payload.capability_matrix.source_only.commands).toContain('systems');
   });
 });

@@ -19,6 +19,21 @@ The full framework can apply hyperbolic geometry to semantic embeddings so adver
 
 You do not need Docker, a GPU, an API key, or a model.
 
+**Node.js / npm:**
+
+```bash
+npm install scbe-aethermoore
+npx scbe-aethermoore trits "Clay"
+npx scbe-aethermoore spine encode "Clay" --json
+node -e "const {scan}=require('scbe-aethermoore'); console.log(scan('DROP TABLE users').decision)"
+```
+
+The spine commands are byte-exact and reversible. They run inside the npm
+package without Python or a service; `spine decode --from trits ...` recovers
+the original UTF-8 bytes.
+
+**Python:**
+
 ```bash
 # 1. Install
 pip install scbe-aethermoore
@@ -110,13 +125,13 @@ pip install "scbe-aethermoore[full]"       # all non-model feature families
 ```
 
 See the
-[product quickstart](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/v4.3.4/docs/PRODUCT_QUICKSTART.md)
+[product quickstart](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/main/docs/PRODUCT_QUICKSTART.md)
 for measured install sizes and first-use proofs. The planned popup-style
 profile selector, cloud compiler fallback, and privacy-preserving issue-report
 contract are documented in the
-[guided installer specification](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/v4.3.4/docs/specs/GUIDED_INSTALLER_AND_SUPPORT.md).
+[guided installer specification](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/main/docs/specs/GUIDED_INSTALLER_AND_SUPPORT.md).
 The opt-in paid lane is a separate, design-only
-[hosted credit and model-router contract](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/v4.3.4/docs/specs/HOSTED_CREDITS_AND_MODEL_ROUTER.md);
+[hosted credit and model-router contract](https://github.com/issdandavis/SCBE-AETHERMOORE/blob/main/docs/specs/HOSTED_CREDITS_AND_MODEL_ROUTER.md);
 the local scanner and Clay action paths remain usable without an account.
 
 ---

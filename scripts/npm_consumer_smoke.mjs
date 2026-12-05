@@ -171,6 +171,38 @@ assertIncludes(
   'geoseal version'
 );
 assertIncludes(
+  run(node, [npxCli, 'scbe-aethermoore', 'version'], { cwd: consumerDir }),
+  rootPackage.version,
+  'package-name CLI alias'
+);
+const spinePacket = JSON.parse(
+  run(node, [npxCli, 'scbe-aethermoore', 'spine', 'encode', 'Clay', '--json'], {
+    cwd: consumerDir,
+  })
+);
+if (spinePacket.hex !== '436c6179' || spinePacket.trits.length !== 24) {
+  throw new Error(`byte spine encode failed: ${JSON.stringify(spinePacket)}`);
+}
+const spineDecoded = JSON.parse(
+  run(
+    node,
+    [
+      npxCli,
+      'scbe-aethermoore',
+      'spine',
+      'decode',
+      spinePacket.trits.join(','),
+      '--from',
+      'trits',
+      '--json',
+    ],
+    { cwd: consumerDir }
+  )
+);
+if (spineDecoded.text !== 'Clay') {
+  throw new Error(`byte spine decode failed: ${JSON.stringify(spineDecoded)}`);
+}
+assertIncludes(
   run(
     node,
     [

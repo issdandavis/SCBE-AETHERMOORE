@@ -101,6 +101,26 @@
 - **geoseed transfer recorder**: implemented the audit API that `tests/test_geoseed_transfer_recorder.py` specified but was never wired (`normalize_tongue`, case/space-tolerant `record`, `record_batch` accepting mappings and returning events, `mean_hop_distance(include_self=)`, `TransferEvent.to_dict`, audit-shaped `to_dict` with `summary`/`events`). The full Python suite collects again.
 - **flake8**: repository is now flake8-clean (`--max-line-length 120`); fixed F821 undefined-name bugs and F541/F841/E401/E501 violations across `src/`, `tests/`, and `hydra/`.
 
+## [4.3.6] - 2026-12-05
+
+### Added
+
+- Added the package-name CLI alias, so `npx scbe-aethermoore ...` works without
+  knowing the internal `geoseal` executable name.
+- Added Node-native, byte-exact `bits`, `hex`, `trits`, and `spine
+  encode/decode` commands. They use the canonical fixed-width six-trits-per-byte
+  projection and require neither Python nor a service.
+
+### Fixed
+
+- `scbe-scan --scores` is now an explicit supported option, `--version` reports
+  the installed package version, and unknown options fail instead of becoming
+  part of the scanned prompt.
+- Both npm CLIs honor the standard `--` end-of-options marker, so literal input
+  beginning with dashes can still be scanned or encoded.
+- Added clean-package round-trip, malformed-input, alias, and CLI-option gates,
+  plus a Node-first README path with version-stable documentation links.
+
 ## [4.3.5] - 2026-12-05
 
 Patch release for the npm package surface and the governed 14-layer runtime.

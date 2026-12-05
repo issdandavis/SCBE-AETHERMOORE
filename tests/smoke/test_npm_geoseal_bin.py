@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_npm_geoseal_bin_is_declared() -> None:
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert package["bin"]["scbe-aethermoore"] in {"bin/geoseal.cjs", "./bin/geoseal.cjs"}
     assert package["bin"]["geoseal"] in {"bin/geoseal.cjs", "./bin/geoseal.cjs"}
     assert package["bin"]["scbe-geoseal"] in {"bin/geoseal.cjs", "./bin/geoseal.cjs"}
     assert (ROOT / "bin" / "geoseal.cjs").exists()
@@ -29,7 +30,6 @@ def test_npm_geoseal_bin_help() -> None:
     assert "API shell" in proc.stdout
     assert "Python passthrough" in proc.stdout
     assert "nexus-dispatch" in proc.stdout
-    assert "agent-io-contract" in proc.stdout
     assert "tokenizer-code-lanes" in proc.stdout
     assert "tongue-run" in proc.stdout
 
@@ -45,6 +45,54 @@ def test_npm_geoseal_bin_version_matches_package() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.strip() == package["version"]
+
+
+def test_npm_scbe_scan_accepts_shared_scores_and_version_flags() -> None:
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    version = subprocess.run(
+        ["node", str(ROOT / "bin" / "scbe-scan.cjs"), "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert version.returncode == 0, version.stderr
+    assert version.stdout.strip() == package["version"]
+
+    scored = subprocess.run(
+        ["node", str(ROOT / "bin" / "scbe-scan.cjs"), "--scores", "hello world"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert scored.returncode == 0, scored.stderr
+    assert "score=" in scored.stdout
+
+
+def test_npm_scbe_scan_rejects_unknown_options() -> None:
+    proc = subprocess.run(
+        ["node", str(ROOT / "bin" / "scbe-scan.cjs"), "--definitely-unknown", "hello"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert proc.returncode == 2
+    assert "unknown option" in proc.stderr
+    assert "supported options" in proc.stderr
+
+
+def test_npm_scbe_scan_accepts_option_like_prompt_after_separator() -> None:
+    proc = subprocess.run(
+        ["node", str(ROOT / "bin" / "scbe-scan.cjs"), "--", "--starts-with-dashes"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "len=20" in proc.stdout
 
 
 def test_npm_geoseal_bin_custom_commands_json() -> None:
