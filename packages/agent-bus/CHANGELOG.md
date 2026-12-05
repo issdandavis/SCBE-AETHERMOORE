@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-05
 
 - Require a trusted secure execution context for compiled plans; remove the
   implicit host fallback and make legacy `execPlan()` return a migration refusal.

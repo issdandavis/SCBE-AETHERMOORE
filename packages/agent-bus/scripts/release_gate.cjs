@@ -70,10 +70,17 @@ async function main() {
     'utf8'
   );
 
-  const packed = runNpm(
-    ['pack', '--json', '--ignore-scripts', '--pack-destination', PACK_ROOT],
-    { cwd: PACKAGE_ROOT, timeout: 120_000, label: 'npm pack' }
-  );
+  runNpm(['run', 'build'], {
+    cwd: PACKAGE_ROOT,
+    timeout: 120_000,
+    label: 'npm run build',
+  });
+
+  const packed = runNpm(['pack', '--json', '--ignore-scripts', '--pack-destination', PACK_ROOT], {
+    cwd: PACKAGE_ROOT,
+    timeout: 120_000,
+    label: 'npm pack',
+  });
   let packMetadata;
   try {
     packMetadata = JSON.parse(packed.stdout.trim());
@@ -95,7 +102,7 @@ async function main() {
     '(async () => {',
     "  const result = await runEvent({ task: 'clean tarball quick start', taskType: 'review', privacy: 'local_only' });",
     '  assert.equal(result.ok, true);',
-    "  assert.match(result.receipt_id, /^evt_[a-f0-9]{24}$/);",
+    '  assert.match(result.receipt_id, /^evt_[a-f0-9]{24}$/);',
     "  assert.equal(result.result.status, 'accepted');",
     '  process.stdout.write(JSON.stringify(result));',
     '})().catch((error) => { console.error(error); process.exit(1); });',
