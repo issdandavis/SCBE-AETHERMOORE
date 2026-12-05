@@ -173,6 +173,53 @@ def test_gate_effect_counts_a_replaced_program(tmp_path: Path, monkeypatch) -> N
     assert report["rows"][0]["graded_pairs"] == 3
 
 
+def test_split_extra_pairs_grades_no_pair_the_solver_has_read(tmp_path: Path) -> None:
+    more = [[[0, 1, 1], [2, 0, 0], [0, 0, 3]], [[6, 0, 0], [0, 0, 5], [4, 4, 0]]]
+    train = [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC[:1]]
+    # test: 1 pair. arc-gen: 4 pairs, of which the first repeats the train input.
+    held = [_pair(grid, _flip_x(grid)) for grid in [ASYMMETRIC[1], ASYMMETRIC[0], ASYMMETRIC[2]] + more]
+    path = _write(tmp_path, "task917", train, held)
+
+    extra, graded = miss_split.split_extra_pairs(path, 2, offset=1)
+
+    assert [grid.tolist() for grid, _ in extra] == [ASYMMETRIC[2], more[0]]
+    # The test pair and the last arc-gen pair. Not the extra pairs, and not the repeat of the train input.
+    assert [grid.tolist() for grid, _ in graded] == [ASYMMETRIC[1], more[1]]
+
+    nothing, every = miss_split.split_extra_pairs(path, 0)
+    assert nothing == [] and len(every) == 4
+
+
+def test_fit_effect_grades_four_uses_of_the_same_extra_pairs(tmp_path: Path) -> None:
+    more = [[[0, 1, 1], [2, 0, 0], [0, 0, 3]], [[6, 0, 0], [0, 0, 5], [4, 4, 0]]]
+    # Train cannot tell identity from a flip. The extra pairs can.
+    ambiguous = _write(
+        tmp_path,
+        "task918",
+        [_pair(grid, grid) for grid in FLIP_INVARIANT],
+        [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC + more],
+    )
+    # No extra pair: the task takes no part in the comparison.
+    bare = _write(tmp_path, "task919", [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC], [])
+
+    report = miss_split.fit_effect([ambiguous, bare], 2)
+
+    assert report["tasks"] == 2 and report["tasks_with_an_extra_pair_and_a_graded_pair"] == 1
+    row = report["rows"][0]
+    assert (row["extra_pairs"], row["graded_pairs"]) == (2, 3)
+    # With the extra pairs, as validation pairs or as fit pairs, the program holds on the graded pairs.
+    assert report["arms"]["validate"] == {"returned": 1, "right": 1}
+    assert report["arms"]["fit"] == {"returned": 1, "right": 1}
+    # Fit on the first extra pair, validate on the second: one pair of each is enough here.
+    assert report["arms"]["fit_then_validate"] == {"returned": 1, "right": 1}
+    assert set(report["arms"]) == set(miss_split.FIT_ARMS)
+    assert report["wrong_programs_of_fit_then_validate"] == []
+    # Without them the returned program fits train and is graded like the others.
+    assert report["arms"]["train_only"]["returned"] == 1
+    assert row["train_only_right"] in (True, False)
+    assert "validate" not in report["rows"][1] and "fit" not in report["rows"][1]
+
+
 def test_gate_effect_counts_kept_and_refused_programs(tmp_path: Path) -> None:
     flip_train = [_pair(grid, _flip_x(grid)) for grid in ASYMMETRIC]
     more = [[[0, 1, 1], [2, 0, 0], [0, 0, 3]], [[6, 0, 0], [0, 0, 5], [4, 4, 0]]]

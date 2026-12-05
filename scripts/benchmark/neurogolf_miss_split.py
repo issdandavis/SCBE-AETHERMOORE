@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from neurogolf import solver as solver_module  # noqa: E402
-from neurogolf.arc_io import load_arc_task  # noqa: E402
+from neurogolf.arc_io import ARCExample, ARCTask, load_arc_task  # noqa: E402
 
 HELD_OUT_KEYS = ("test", "arc-gen")
 
@@ -189,6 +189,140 @@ def gate_effect(paths: list[Path], gate_pairs: int) -> dict[str, object]:
     return {**gate_tally(rows, gate_pairs), "rows": rows}
 
 
+def split_extra_pairs(path: Path, count: int, offset: int = 0):
+    """Split a task file's labelled pairs outside ``train`` into (extra, graded).
+
+    ``extra`` is ``count`` arc-gen pairs starting at ``offset``. ``graded`` is the test
+    pairs and the other arc-gen pairs, without any pair whose input repeats a train
+    or extra input.
+    """
+
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    generated = [
+        (np.asarray(example["input"], dtype=np.int64), np.asarray(example["output"], dtype=np.int64))
+        for example in raw.get("arc-gen", [])
+        if "output" in example
+    ]
+    extra = generated[offset : offset + count]
+    seen = {_grid_key(grid) for grid, _ in extra}
+    seen |= {_grid_key(np.asarray(example["input"], dtype=np.int64)) for example in raw.get("train", [])}
+    graded = [
+        (np.asarray(example["input"], dtype=np.int64), np.asarray(example["output"], dtype=np.int64))
+        for example in raw.get("test", [])
+        if "output" in example
+    ]
+    graded += generated[:offset] + generated[offset + count :]
+    return extra, [pair for pair in graded if _grid_key(pair[0]) not in seen]
+
+
+FIT_ARMS = ("train_only", "validate", "fit", "fit_then_validate")
+
+
+def _with_more_train(task: ARCTask, pairs) -> ARCTask:
+    return ARCTask(
+        task_id=task.task_id,
+        train=task.train + tuple(ARCExample(input=grid, output=expected) for grid, expected in pairs),
+        test_inputs=task.test_inputs,
+        source_path=task.source_path,
+    )
+
+
+def fit_effect(paths: list[Path], fit_pairs: int, offset: int = 0) -> dict[str, object]:
+    """Compare four uses of the same extra labelled pairs, graded on the same other pairs.
+
+    train_only         the solver reads ``train``; the extra pairs are not used
+    validate           the solver reads ``train``; the extra pairs are its validation pairs
+    fit                the solver reads ``train`` and the extra pairs as one fit set
+    fit_then_validate  the solver reads ``train`` and the first half of the extra pairs;
+                       the second half are its validation pairs
+
+    A program is right when it is right on every graded pair of its task.
+    """
+
+    rows: list[dict[str, object]] = []
+    started = time.perf_counter()
+    for index, path in enumerate(paths):
+        extra, graded = split_extra_pairs(path, fit_pairs, offset)
+        task = load_arc_task(path)
+        row: dict[str, object] = {"task": task.task_id, "extra_pairs": len(extra), "graded_pairs": len(graded)}
+        solutions: dict[str, object] = {}
+        try:
+            solutions["train_only"] = solver_module.synthesize_program(task)
+        except ValueError:
+            solutions["train_only"] = None
+        if extra:
+            first = solutions["train_only"]
+            if first is not None and solver_module.failed_validation_pairs(first.program, extra)[0] == 0:
+                solutions["validate"] = first
+            elif first is not None:
+                try:
+                    solutions["validate"] = solver_module.synthesize_program(task, validation_pairs=extra)
+                except ValueError:
+                    solutions["validate"] = None
+            else:
+                solutions["validate"] = None
+            try:
+                solutions["fit"] = solver_module.synthesize_program(_with_more_train(task, extra))
+            except ValueError:
+                solutions["fit"] = None
+            half = len(extra) // 2
+            if half:
+                try:
+                    solutions["fit_then_validate"] = solver_module.synthesize_program(
+                        _with_more_train(task, extra[:half]), validation_pairs=extra[half:]
+                    )
+                except ValueError:
+                    solutions["fit_then_validate"] = None
+        for arm, solution in solutions.items():
+            if solution is None:
+                continue
+            row[arm] = solution.family
+            # A task with no graded pair has no grade. An empty check would pass every program.
+            row[f"{arm}_right"] = (
+                count_right(solution.program, graded, stop_at_first_wrong=True) == len(graded) if graded else None
+            )
+        rows.append(row)
+        if (index + 1) % 25 == 0:
+            print(
+                f"  {index + 1}/{len(paths)} tasks, {time.perf_counter() - started:.0f}s", file=sys.stderr, flush=True
+            )
+    return {**fit_tally(rows, fit_pairs, offset), "rows": rows}
+
+
+def fit_tally(rows: list[dict[str, object]], fit_pairs: int, offset: int) -> dict[str, object]:
+    """Count returned and right programs per arm, over the tasks that have an extra pair and a graded pair."""
+
+    usable = [row for row in rows if row["extra_pairs"] and row["graded_pairs"]]
+    arms = {
+        arm: {
+            "returned": sum(1 for row in usable if arm in row),
+            "right": sum(1 for row in usable if row.get(f"{arm}_right")),
+        }
+        for arm in FIT_ARMS
+    }
+    return {
+        "schema": "scbe.neurogolf-fit-pairs.v1",
+        "tasks": len(rows),
+        "tasks_with_an_extra_pair_and_a_graded_pair": len(usable),
+        "extra_pairs_per_task": fit_pairs,
+        "extra_pairs_offset": offset,
+        "graded_pairs": sum(int(row["graded_pairs"]) for row in usable),
+        "arms": arms,
+        "right_in_fit_only": sorted(
+            str(row["task"]) for row in usable if row.get("fit_right") and not row.get("validate_right")
+        ),
+        "right_in_validate_only": sorted(
+            str(row["task"]) for row in usable if row.get("validate_right") and not row.get("fit_right")
+        ),
+        "right_in_fit_and_lost_by_fit_then_validate": sorted(
+            str(row["task"]) for row in usable if row.get("fit_right") and not row.get("fit_then_validate_right")
+        ),
+        "wrong_programs_of_fit_then_validate": sorted(
+            str(row["task"]) for row in usable if "fit_then_validate" in row and not row.get("fit_then_validate_right")
+        ),
+    }
+
+
 def gate_tally(rows: list[dict[str, object]], gate_pairs: int) -> dict[str, object]:
     """Count the gate's effect over the returned programs that have a validation pair and a graded pair."""
 
@@ -238,6 +372,15 @@ def main() -> int:
         default=0,
         help="measure the validation gate instead: use the first N arc-gen pairs as validation pairs",
     )
+    parser.add_argument(
+        "--fit-pairs",
+        type=int,
+        default=0,
+        help="compare train only, validate and fit: N arc-gen pairs are the extra pairs of each task",
+    )
+    parser.add_argument(
+        "--pair-offset", type=int, default=0, help="with --fit-pairs: start the extra pairs at this arc-gen index"
+    )
     args = parser.parse_args()
 
     paths = sorted(args.tasks.glob("task*.json"))
@@ -246,6 +389,14 @@ def main() -> int:
     if not paths:
         print("no task files found", file=sys.stderr)
         return 2
+
+    if args.fit_pairs > 0:
+        fit_report = fit_effect(paths, args.fit_pairs, max(0, args.pair_offset))
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(fit_report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps({key: value for key, value in fit_report.items() if key != "rows"}, indent=2, sort_keys=True))
+        return 0
 
     if args.gate_pairs > 0:
         gate_report = gate_effect(paths, args.gate_pairs)
