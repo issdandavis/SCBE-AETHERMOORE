@@ -83,6 +83,9 @@ ALLOWED_PRIMITIVES = frozenset(
         "diagonal_fill",
         "local_rule_3x3",
         "local_rule_crossdist",
+        # Worm families (neurogolf.worm_moves, neurogolf.worm_sight)
+        "worm_grow",
+        "worm_sight_tree",
     }
 )
 
@@ -752,4 +755,28 @@ def make_local_rule_crossdist_program(rules: list) -> StraightLineProgram:
     return StraightLineProgram(
         name="local_rule_crossdist",
         steps=(IRStep(op="local_rule_crossdist", args={"rules": rules}),),
+    )
+
+
+def make_worm_program(moves: list[dict[str, object]]) -> StraightLineProgram:
+    """Lines grown from seed cells along headings of k * 45 degrees (neurogolf.worm_moves).
+
+    moves: one dict per step with ``headings`` (indices 0..7 = E NE N NW W SW S SE),
+    ``lone`` (seeds are cells with no neighbour), ``stop`` (a line stops at the first
+    cell that is not background) and ``bounce`` (a diagonal line turns at the grid edge).
+    """
+    return StraightLineProgram(
+        name="worm_moves",
+        steps=tuple(IRStep(op="worm_grow", args=dict(move)) for move in moves),
+    )
+
+
+def make_worm_sight_program(feature_set: str, copy: bool, nodes: list[list[int]]) -> StraightLineProgram:
+    """A per-cell decision tree over what a worm sees along the 8 headings (neurogolf.worm_sight).
+
+    nodes: [feature, value, yes, no] for a test, [-1, action, -1, -1] for a leaf.
+    """
+    return StraightLineProgram(
+        name="worm_sight",
+        steps=(IRStep(op="worm_sight_tree", args={"feature_set": feature_set, "copy": copy, "nodes": nodes}),),
     )

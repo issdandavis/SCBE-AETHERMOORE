@@ -85,7 +85,12 @@ from .ir import (
     make_diagonal_fill_program,
     make_local_rule_3x3_program,
     make_local_rule_crossdist_program,
+    make_worm_program,
+    make_worm_sight_program,
 )
+from .worm_moves import grow as worm_grow
+from .worm_moves import worm_path_fitting
+from .worm_sight import SightTree, fit_sight_tree
 
 
 @dataclass(frozen=True)
@@ -1701,11 +1706,7 @@ def execute_program(grid: np.ndarray, program: StraightLineProgram) -> np.ndarra
             out = out[ri * ph : (ri + 1) * ph, ci * pw : (ci + 1) * pw]
             continue
         if step.op == "extract_half_longer":
-            h, w = out.shape
-            if h >= w:
-                out = out[: h // 2, :]
-            else:
-                out = out[:, : w // 2]
+            out = _first_half_longer(out)
             continue
         if step.op == "sym_complete_180_frames":
             out = _execute_sym_complete_180_frames(out)
@@ -1814,6 +1815,23 @@ def execute_program(grid: np.ndarray, program: StraightLineProgram) -> np.ndarra
             continue
         if step.op == "local_rule_crossdist":
             out = _execute_local_rule_crossdist(out, step.args["rules"])
+            continue
+        if step.op == "worm_grow":
+            out = worm_grow(
+                out,
+                tuple(int(heading) for heading in step.args["headings"]),
+                lone=bool(step.args["lone"]),
+                stop=bool(step.args["stop"]),
+                bounce=bool(step.args.get("bounce", False)),
+            )
+            continue
+        if step.op == "worm_sight_tree":
+            tree = SightTree(
+                feature_set=str(step.args["feature_set"]),
+                copy=bool(step.args["copy"]),
+                nodes=tuple(tuple(int(value) for value in node) for node in step.args["nodes"]),
+            )
+            out = tree.apply(out)
             continue
         raise NotImplementedError(f"Execution for primitive '{step.op}' is not implemented")
     return out
@@ -2898,22 +2916,32 @@ def _infer_extract_panel(task: ARCTask) -> tuple[int, int, int, int] | None:
     return None
 
 
-def _infer_extract_half_longer(task: ARCTask) -> bool:
-    """True if output is the first half along the longer input dimension.
+def _first_half_longer(grid: np.ndarray) -> np.ndarray:
+    """First half of a grid along its longer side.
 
-    Tie-breaking for square grids (h == w): takes the top half (rows).
-    Tasks where the correct split is the left half of a square grid will
-    not be matched by this family.
+    A square grid has no longer side. It is cut along the side on which the grid is
+    two equal halves. When that does not decide it (both sides repeat, or neither),
+    it is cut across the rows and the top half is returned.
+    """
+    h, w = grid.shape
+    if h > w:
+        return grid[: h // 2, :]
+    if w > h:
+        return grid[:, : w // 2]
+    columns_repeat = w % 2 == 0 and np.array_equal(grid[:, : w // 2], grid[:, w // 2 :])
+    rows_repeat = h % 2 == 0 and np.array_equal(grid[: h // 2, :], grid[h // 2 :, :])
+    if columns_repeat and not rows_repeat:
+        return grid[:, : w // 2]
+    return grid[: h // 2, :]
+
+
+def _infer_extract_half_longer(task: ARCTask) -> bool:
+    """True if every output is the first half of its input along the longer side.
+
+    A square input is cut as ``_first_half_longer`` cuts it.
     """
     for example in task.train:
-        inp = example.input
-        out = example.output
-        h, w = inp.shape
-        if h >= w:
-            expected = inp[: h // 2, :]
-        else:
-            expected = inp[:, : w // 2]
-        if not np.array_equal(expected, out):
+        if not np.array_equal(_first_half_longer(example.input), example.output):
             return False
     return True
 
@@ -3924,6 +3952,41 @@ def _solve_bespoke_diagonal_fill(task: ARCTask) -> SynthesizedSolution | None:
     return None
 
 
+def _solve_bespoke_worm_moves(task: ARCTask) -> SynthesizedSolution | None:
+    """One or two worm moves that give every train output: lines grown from seed cells along k * 45 degrees."""
+    if not _all_same_shape(task.train):
+        return None
+    path = worm_path_fitting([ex.input for ex in task.train], [ex.output for ex in task.train])
+    if path is None:
+        return None
+    program = make_worm_program([move.as_args() for move in path])
+    if _program_matches_train(task, program):
+        return SynthesizedSolution(program=program, family="worm_moves")
+    return None
+
+
+# A sight tree with more nodes than this is not returned. Measured on 400 NeuroGolf tasks,
+# on 100 generated pairs per task that the fit did not read: of the trees fitted on train,
+# 51 of 121 with at most 25 nodes were right and 0 of 63 larger ones.
+SIGHT_MAX_NODES = 25
+
+
+def _solve_bespoke_worm_sight(task: ARCTask) -> SynthesizedSolution | None:
+    """Learn a per-cell decision tree over what a worm sees along the 8 headings from each cell."""
+    if not _all_same_shape(task.train):
+        return None
+    if all(np.array_equal(ex.input, ex.output) for ex in task.train):
+        return None  # identity transform, already handled
+    pairs = [(ex.input, ex.output) for ex in task.train]
+    tree = fit_sight_tree(pairs, "full", copy=True, max_nodes=SIGHT_MAX_NODES)
+    if tree is None:
+        return None
+    program = make_worm_sight_program(tree.feature_set, tree.copy, [list(node) for node in tree.nodes])
+    if _program_matches_train(task, program):
+        return SynthesizedSolution(program=program, family="worm_sight")
+    return None
+
+
 def _solve_bespoke_local_rule_3x3(task: ARCTask) -> SynthesizedSolution | None:
     """Learn a deterministic 3x3 cellular automaton rule from training examples."""
     if not _all_same_shape(task.train):
@@ -3982,6 +4045,41 @@ def _solve_bespoke_local_rule_crossdist(task: ARCTask) -> SynthesizedSolution | 
     program = make_local_rule_crossdist_program(changing)
     if _program_matches_train(task, program):
         return SynthesizedSolution(program=program, family="local_rule_crossdist")
+    return None
+
+
+def _solve_bespoke_move_then_worm_sight(task: ARCTask) -> SynthesizedSolution | None:
+    """One registry move, then a worm-sight tree: for example a crop whose cells are then recolored.
+
+    The moves are tried in registry order. A move is skipped when it raises, changes
+    no train input, or gives a grid of another size than the train output.
+    """
+    from .move_family import MOVE_REGISTRY  # noqa: PLC0415
+
+    for name, move in MOVE_REGISTRY.items():
+        pairs: list[tuple[np.ndarray, np.ndarray]] = []
+        changed = False
+        for ex in task.train:
+            try:
+                moved = np.asarray(move.apply(ex.input), dtype=np.int64)
+            except Exception:  # noqa: BLE001 - a move that raises on a grid does not suit the task
+                pairs = []
+                break
+            if moved.shape != ex.output.shape:
+                pairs = []
+                break
+            changed = changed or moved.shape != ex.input.shape or not np.array_equal(moved, ex.input)
+            pairs.append((moved, ex.output))
+        if not pairs or not changed:
+            continue
+        tree = fit_sight_tree(pairs, "full", copy=True, max_nodes=SIGHT_MAX_NODES)
+        if tree is None:
+            continue
+        sight = make_worm_sight_program(tree.feature_set, tree.copy, [list(node) for node in tree.nodes])
+        family = f"{name}+worm_sight"
+        program = StraightLineProgram(name=family, steps=tuple(move.ir_steps) + sight.steps)
+        if _program_matches_train(task, program):
+            return SynthesizedSolution(program=program, family=family)
     return None
 
 
@@ -4233,6 +4331,16 @@ def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
     if bespoke is not None:
         return bespoke
 
+    # Worm families come after every exact family and before the lookup fallbacks.
+    # Measured on the 400 NeuroGolf tasks: docs/benchmarks/NEUROGOLF_MISS_SPLIT_2026-12-04.md.
+    bespoke = _solve_bespoke_worm_moves(task)
+    if bespoke is not None:
+        return bespoke
+
+    bespoke = _solve_bespoke_worm_sight(task)
+    if bespoke is not None:
+        return bespoke
+
     # Local learned rules are powerful enough to mimic simple global transforms,
     # so keep them as fallbacks after exact named-family inference.
     bespoke = _solve_bespoke_local_rule_3x3(task)
@@ -4240,6 +4348,11 @@ def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
         return bespoke
 
     bespoke = _solve_bespoke_local_rule_crossdist(task)
+    if bespoke is not None:
+        return bespoke
+
+    # Last: one registry move, then a sight tree. Nothing before it fits, so it replaces no program.
+    bespoke = _solve_bespoke_move_then_worm_sight(task)
     if bespoke is not None:
         return bespoke
 

@@ -653,3 +653,28 @@ def test_eval_regression_select_unique_object_crop_cd3c21df():
     assert solution.family == "select_unique_object+crop"
     predicted = execute_program(task.test_inputs[0], solution.program)
     assert np.array_equal(predicted, np.array(expected))
+
+
+def test_extract_half_longer_cuts_a_square_grid_along_its_repeated_side():
+    from neurogolf.ir import make_extract_half_longer_program
+
+    program = make_extract_half_longer_program()
+    wide = np.array([[1, 2, 1, 2], [3, 4, 3, 4]])
+    tall = np.array([[1, 2], [3, 4], [1, 2], [3, 4]])
+    assert execute_program(wide, program).tolist() == [[1, 2], [3, 4]]
+    assert execute_program(tall, program).tolist() == [[1, 2], [3, 4]]
+
+    # A square grid has no longer side. Two equal halves side by side: keep the left one.
+    columns_repeat = np.array([[8, 9, 8, 9], [2, 8, 2, 8], [7, 8, 7, 8], [8, 9, 8, 9]])
+    assert execute_program(columns_repeat, program).tolist() == [[8, 9], [2, 8], [7, 8], [8, 9]]
+    # Two equal halves one above the other: keep the top one.
+    rows_repeat = columns_repeat.T
+    assert execute_program(rows_repeat, program).tolist() == rows_repeat[:2].tolist()
+    # Neither side repeats, or both do: the top half, as before.
+    no_repeat = np.array([[1, 2, 3, 4], [5, 6, 7, 8], [9, 1, 2, 3], [4, 5, 6, 7]])
+    assert execute_program(no_repeat, program).tolist() == no_repeat[:2].tolist()
+    both_repeat = np.array([[1, 2, 1, 2], [3, 4, 3, 4], [1, 2, 1, 2], [3, 4, 3, 4]])
+    assert execute_program(both_repeat, program).tolist() == both_repeat[:2].tolist()
+    # An odd square grid cannot be two equal halves.
+    odd = np.array([[1, 2, 1], [3, 4, 3], [5, 6, 5]])
+    assert execute_program(odd, program).tolist() == [[1, 2, 1]]
