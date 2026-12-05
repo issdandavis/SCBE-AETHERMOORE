@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const path = require('node:path');
+const { normalizeCliLoopbackHost } = require('./cli-host-policy.cjs');
 
 const {
   createAgentWorkspace,
@@ -11,6 +12,7 @@ const {
   reportAgentWorkspace,
   verifyAllAgentWorkspaceExports,
   postAgentBusEvent,
+  runEvent,
   runAgentBusTerminalUi,
   startAgentBusServer,
   verifyAgentWorkspaceExport,
@@ -107,18 +109,18 @@ function parseArgs(argv) {
     flags[key] = next;
     i += 1;
   }
-  return { command: positionals[0] || 'help', flags };
+  return { command: positionals[0] || 'help', flags, positionals };
 }
 
 function printHelp() {
   process.stdout.write(`SCBE Agent Bus
 
 Usage:
-  scbe-agent-bus serve --port 8787 [--worker]
+  scbe-agent-bus serve --port 8787 [--host 127.0.0.1|localhost|::1] [--worker]
   scbe-agent-bus ui --base-url http://127.0.0.1:8787
   scbe-agent-bus send --task "review changed files" --task-type review --json
+  scbe-agent-bus send --task "review changed files" --remote --base-url http://127.0.0.1:8787 --json
   scbe-agent-bus send --task "heavy job" --enqueue --json
-  scbe-agent-bus send --task "run linter" --tool lint --json
   scbe-agent-bus pipeline run --intent "check security of changed files" [--json]
   scbe-agent-bus pipeline compile --intent "explain routing for task.py" [--json]
   scbe-agent-bus pipeline state --session-id default [--json]
@@ -151,11 +153,12 @@ Usage:
 Commands:
   serve     Start the local HTTP backend.
   ui        Start the terminal frontend.
-  send      Send one governed task to the backend.
+  send      Validate one event locally and return an ephemeral result.
+            Use --remote or --base-url for an explicitly selected backend.
   health    Check backend health.
   queue     Inspect or run the event queue.
   plugins   List registered bus plugins.
-  tools     List registered CLI tools (set SCBE_BUS_TOOLS=./tools.json to load).
+  tools     List bundled integration descriptors (targets may need host/source paths).
   compass   SCBE-native agentic CLI front door for formations and adapters.
   hermes    Compatibility alias for compass-style task routing.
   rubix-browser Plan browser-control routes as permission-defined cube/tesseract faces.
@@ -165,11 +168,14 @@ Commands:
   upgrade   Show how to enable hosted runs (intake, credits, top-up).
 
 Local routing is free. Hosted runs require SCBE_API_KEY (see 'upgrade').
+CLI serve is loopback-locked; non-loopback --host values are rejected before bind.
+Local send does not enable registered-tool execution. That requires trusted host
+code using allowToolDispatch or an authenticated API client configured by that host.
 `);
 }
 
 async function main() {
-  const { command, flags } = parseArgs(process.argv);
+  const { command, flags, positionals } = parseArgs(process.argv);
   const baseUrl = String(
     flags['base-url'] || process.env.SCBE_AGENT_BUS_URL || 'http://127.0.0.1:8787'
   );
@@ -517,8 +523,9 @@ async function main() {
     return;
   }
   if (command === 'serve') {
+    const host = normalizeCliLoopbackHost(flags.host);
     const handle = await startAgentBusServer({
-      host: String(flags.host || '127.0.0.1'),
+      host,
       port: Number(flags.port || 8787),
       repoRoot: flags['repo-root'] ? String(flags['repo-root']) : undefined,
       python: flags.python ? String(flags.python) : undefined,
@@ -545,7 +552,7 @@ async function main() {
     return;
   }
   if (command === 'send') {
-    const task = String(flags.task || '').trim();
+    const task = String(flags.task || positionals.slice(1).join(' ') || '').trim();
     if (!task) throw new Error('send requires --task');
     if (wantsHostedDispatch(flags) && !hasHostedCredential()) {
       const provider = String(flags['dispatch-provider'] || 'offline');
@@ -560,13 +567,23 @@ async function main() {
       budgetCents: Number(flags['budget-cents'] || 0),
       dispatchProvider: String(flags['dispatch-provider'] || 'offline'),
       dispatch: flags.dispatch !== 'false',
-      enqueue: flags.enqueue === true,
       ...(flags.tool ? { tool: String(flags.tool) } : {}),
     };
-    const result = await postAgentBusEvent(event, { baseUrl });
+    const remote =
+      flags.remote === true ||
+      flags.remote === 'true' ||
+      flags['base-url'] !== undefined ||
+      Boolean(process.env.SCBE_AGENT_BUS_URL);
+    const result = remote
+      ? await postAgentBusEvent(
+          { ...event, ...(flags.enqueue === true ? { enqueue: true } : {}) },
+          { baseUrl }
+        )
+      : await runEvent(event, { enqueue: flags.enqueue === true });
     process.stdout.write(
       flags.json ? `${JSON.stringify(result, null, 2)}\n` : `${JSON.stringify(result)}\n`
     );
+    if (result && result.ok === false) process.exitCode = 1;
     return;
   }
   if (command === 'queue') {

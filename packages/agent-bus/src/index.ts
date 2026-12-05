@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { WorkspaceExportManifestSchema, parseReceipt } from './schemas.js';
 import { detectTaskType, decompose, scoreDialogue } from './semantic-bridge.js';
@@ -2132,8 +2133,9 @@ export async function startAgentBusServer(
     }
   });
   await new Promise<void>((resolve) => server.listen(port, host, resolve));
+  const urlHost = isIP(host) === 6 ? `[${host}]` : host;
   return {
-    url: `http://${host}:${(server.address() as { port: number }).port}`,
+    url: `http://${urlHost}:${(server.address() as { port: number }).port}`,
     server,
     close: () =>
       new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),

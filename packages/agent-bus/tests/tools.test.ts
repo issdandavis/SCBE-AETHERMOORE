@@ -110,6 +110,24 @@ describe('tool registry', () => {
     }
   });
 
+  it('autoDiscoverTools loads the shipped built-in catalog without unsafe exec entries', () => {
+    const oldEnv = process.env.SCBE_BUS_TOOLS;
+    delete process.env.SCBE_BUS_TOOLS;
+
+    try {
+      autoDiscoverTools();
+      expect(listTools().length).toBeGreaterThan(0);
+      expect(getTool('research-arxiv')).toBeDefined();
+      expect(getTool('geoseal-exec')).toBeUndefined();
+    } finally {
+      if (oldEnv === undefined) {
+        delete process.env.SCBE_BUS_TOOLS;
+      } else {
+        process.env.SCBE_BUS_TOOLS = oldEnv;
+      }
+    }
+  });
+
   it('audits tools into patent-facing surfaces and env readiness', () => {
     const oldUsptoKey = process.env.USPTO_ODP_API_KEY;
     delete process.env.USPTO_ODP_API_KEY;

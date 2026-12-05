@@ -223,9 +223,40 @@ export function buildToolArgv(
   };
 }
 
+function loadToolsFile(resolved: string, label: string): void {
+  try {
+    const raw = fs.readFileSync(resolved, 'utf8');
+    const tools = JSON.parse(raw) as unknown;
+    if (!Array.isArray(tools)) {
+      process.stderr.write(`[agent-bus] ${label} must contain a JSON array\n`);
+      return;
+    }
+    for (const t of tools as CliTool[]) {
+      if (typeof t.name === 'string' && typeof t.command === 'string' && Array.isArray(t.args)) {
+        if (isUnsafeAutoDiscoveredTool(t)) {
+          process.stderr.write(
+            `[agent-bus] ${label}: skipping unsafe tool entry '${t.name}' (GeoSeal exec cannot receive {task} as a command)\n`
+          );
+          continue;
+        }
+        registerTool(t);
+      } else {
+        process.stderr.write(
+          `[agent-bus] ${label}: skipping invalid tool entry (requires name, command, args)\n`
+        );
+      }
+    }
+  } catch (err) {
+    process.stderr.write(
+      `[agent-bus] ${label} load error (${resolved}): ${err instanceof Error ? err.message : String(err)}\n`
+    );
+  }
+}
+
 /**
- * Load tools from a JSON file referenced by SCBE_BUS_TOOLS env var.
- * The file must be a JSON array of CliTool objects.
+ * Load the package's built-in tool catalog, then apply an optional
+ * SCBE_BUS_TOOLS catalog. Custom entries replace built-ins with the same name.
+ * Both files must contain JSON arrays of CliTool objects.
  *
  * Example:
  *   SCBE_BUS_TOOLS=./my-tools.json
@@ -234,34 +265,10 @@ export function buildToolArgv(
  *   [{"name":"lint","command":"npx","args":["eslint","{repoRoot}/src"],"description":"Run linter"}]
  */
 export function autoDiscoverTools(): void {
+  const builtIn = path.resolve(__dirname, '..', 'tools.json');
+  loadToolsFile(builtIn, 'built-in tools');
+
   const env = (process.env.SCBE_BUS_TOOLS || '').trim();
   if (!env) return;
-  try {
-    const resolved = path.resolve(env);
-    const raw = fs.readFileSync(resolved, 'utf8');
-    const tools = JSON.parse(raw) as unknown;
-    if (!Array.isArray(tools)) {
-      process.stderr.write(`[agent-bus] SCBE_BUS_TOOLS: ${env} must contain a JSON array\n`);
-      return;
-    }
-    for (const t of tools as CliTool[]) {
-      if (typeof t.name === 'string' && typeof t.command === 'string' && Array.isArray(t.args)) {
-        if (isUnsafeAutoDiscoveredTool(t)) {
-          process.stderr.write(
-            `[agent-bus] SCBE_BUS_TOOLS: skipping unsafe tool entry '${t.name}' (GeoSeal exec cannot receive {task} as a command)\n`
-          );
-          continue;
-        }
-        registerTool(t);
-      } else {
-        process.stderr.write(
-          `[agent-bus] SCBE_BUS_TOOLS: skipping invalid tool entry (requires name, command, args)\n`
-        );
-      }
-    }
-  } catch (err) {
-    process.stderr.write(
-      `[agent-bus] SCBE_BUS_TOOLS load error (${env}): ${err instanceof Error ? err.message : String(err)}\n`
-    );
-  }
+  loadToolsFile(path.resolve(env), `SCBE_BUS_TOOLS: ${env}`);
 }

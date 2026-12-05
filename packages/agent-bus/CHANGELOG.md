@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.1 - 2026-12-05
+
+- Make `scbe-agent-bus send` genuinely one-shot and local by default. Use
+  `--remote`, `--base-url`, or `SCBE_AGENT_BUS_URL` to select the HTTP backend.
+- Ship and package-locally discover `tools.json`; an optional `SCBE_BUS_TOOLS`
+  manifest extends the built-ins and replaces entries with matching names.
+- Extend the clean-consumer release gate across the installed CLI send path and
+  built-in tool catalog.
+- Clarify the receipt boundary: local `runEvent`/`send` results and their IDs are
+  ephemeral; workspace receipts are persisted and SHA-256 anchored; signed
+  execution receipts require a configured secure host.
+- Lock the `serve` CLI to loopback hosts (`127.0.0.1`, `localhost`, or `::1`)
+  and reject non-loopback values before opening a socket. Programmatic hosts
+  remain responsible for authentication when widening the bind.
+- Format IPv6 listener URLs with brackets (`http://[::1]:<port>`) and prove the
+  accepted IPv6 CLI host with a live bind and `/health` request.
+- Describe bundled `tools.json` entries as integration descriptors; many need
+  repository scripts, external runtimes, credentials, or host-provided paths.
+
 ## 0.6.0 - 2026-12-05
 
 - Require a trusted secure execution context for compiled plans; remove the
