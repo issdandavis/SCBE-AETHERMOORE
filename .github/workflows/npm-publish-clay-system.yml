@@ -39,6 +39,9 @@ jobs:
           fi
 
           case "$VERSION" in
+            0.1.5)
+              SHA256="e3567203ff7c33d73c665d52909f2c98e9ff5e0587929b8e758d2e562abd5255"
+              ;;
             0.1.4)
               SHA256="351e2361aa997cbf4be0ecac52327c31e62c254244bc191e605724063b9d11c9"
               ;;
