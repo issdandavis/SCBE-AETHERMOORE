@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.5.3 - 2026-12-05
+
+### Fixed
+
+- **Installed `actions` and `desktop` commands**: the package entrypoint now
+  resolves its shipped scripts relative to `scbe-aethermoore-cli` before
+  falling back to monorepo paths. Fresh npm installs can run
+  `scbe actions --json` and `scbe desktop status --json` instead of exiting 2
+  with a source-checkout-required error.
+- **Release boundary**: a clean-consumer gate packs and installs the exact
+  tarball, then exercises `--version`, `selftest`, the action catalog, and the
+  portable-desktop status surface before publication.
+
 ## 4.5.0 - 2026-07-24
 
 ### Added

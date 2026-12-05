@@ -607,6 +607,10 @@ function repoRoot() {
   return path.resolve(__dirname, '..', '..', '..');
 }
 
+function packageRoot() {
+  return path.resolve(__dirname, '..');
+}
+
 function findPackageJsonFromEntry(entryPath, expectedName) {
   let current = path.dirname(entryPath);
   for (let i = 0; i < 8; i += 1) {
@@ -645,6 +649,12 @@ function resolveRepoScript(relativePath) {
   const target = path.resolve(repoRoot(), relativePath);
   if (fs.existsSync(target)) return target;
   return null;
+}
+
+function resolvePackageOrRepoScript(relativePath) {
+  const packagedTarget = path.resolve(packageRoot(), relativePath);
+  if (fs.existsSync(packagedTarget)) return packagedTarget;
+  return resolveRepoScript(relativePath);
 }
 
 function pythonCommand() {
@@ -6931,7 +6941,7 @@ function runPythonScript(relativePath, args) {
 }
 
 function runNodeScript(relativePath, args) {
-  const script = resolveRepoScript(relativePath);
+  const script = resolvePackageOrRepoScript(relativePath);
   if (!script) {
     if (wantsJson(args)) {
       emitError(
@@ -10941,15 +10951,15 @@ if (argv[0] === 'terminal' || argv[0] === 'term' || argv[0] === 'ui') {
 }
 
 if (argv[0] === 'actions') {
-  runNodeScript('packages/cli/scripts/action_runner.cjs', argv.slice(1));
+  runNodeScript('scripts/action_runner.cjs', argv.slice(1));
 }
 
 if (argv[0] === 'action') {
-  runNodeScript('packages/cli/scripts/action_runner.cjs', ['run', ...argv.slice(1)]);
+  runNodeScript('scripts/action_runner.cjs', ['run', ...argv.slice(1)]);
 }
 
 if (argv[0] === 'desktop' || argv[0] === 'desk') {
-  runNodeScript('packages/cli/scripts/desktop_subsystem.cjs', argv.slice(1));
+  runNodeScript('scripts/desktop_subsystem.cjs', argv.slice(1));
 }
 
 if (argv[0] === 'credits' || argv[0] === 'hosted-run') {
