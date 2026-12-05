@@ -476,6 +476,7 @@ class TestCLISmoke:
         assert "task_file" in out
         assert "--onnx" in out
         assert "--validation-pairs" in out
+        assert "--fit-pairs" in out
 
     # Train cannot tell identity from a left-right flip: every train grid is its own mirror image.
     _MIRRORED = [[[1, 2, 1], [3, 0, 3]], [[4, 4], [5, 5]], [[6, 0, 6]]]
@@ -528,6 +529,40 @@ class TestCLISmoke:
         assert record["validation_pairs"] == 2
         assert record["held_out_pairs"] == 4 and record["held_out_right"] == 4
         assert record["test_outputs"] == [[[2, 0, 1]]]
+
+    def test_arc_fit_pairs_are_read_by_the_synthesis_and_not_graded(self, tmp_path):
+        path = str(self._flip_task(tmp_path, labelled=True))
+        # Without them the first program that fits train keeps every grid as it is.
+        rc, out, err = self._run("arc", path, "--no-ledger")
+        assert rc == 0, err
+        assert self._fields(out)["held_out_acc"].startswith("0.0000")
+
+        rc, out, err = self._run("arc", path, "--no-ledger", "--fit-pairs", "2", "--json")
+        assert rc == 0, err
+        fields = self._fields(out)
+        assert fields["fit_pairs"] == "2"
+        assert fields["train_acc"] == "1.00 (5/5)"  # the 3 train pairs and the 2 fit pairs
+        assert fields["held_out_acc"] == "1.0000 (4/4)"  # the 2 fit pairs are not graded
+        assert "validation_pairs" not in fields
+        record = json.loads(out[out.index("\n{") :])
+        assert record["fit_pairs"] == 2 and record["validation_pairs"] == 0
+        assert record["held_out_pairs"] == 4 and record["held_out_right"] == 4
+        assert record["test_outputs"] == [[[2, 0, 1]]]
+
+    def test_arc_validation_pairs_come_after_the_fit_pairs(self, tmp_path):
+        path = str(self._flip_task(tmp_path, labelled=True))
+        rc, out, err = self._run("arc", path, "--no-ledger", "--fit-pairs", "2", "--validation-pairs", "3")
+        assert rc == 0, err
+        fields = self._fields(out)
+        assert fields["fit_pairs"] == "2" and fields["validation_pairs"] == "3"
+        assert fields["held_out_acc"] == "1.0000 (1/1)"  # 6 labelled pairs - 2 fit - 3 validation
+
+    def test_arc_refuses_fit_pairs_when_the_file_has_no_labelled_pair(self, tmp_path):
+        path = str(self._flip_task(tmp_path, labelled=False))
+        rc, out, err = self._run("arc", path, "--no-ledger", "--fit-pairs", "2")
+        assert rc == 1
+        assert "--fit-pairs 2 needs labelled pairs outside train" in err
+        assert "family=" not in out
 
     def test_arc_refuses_validation_when_the_file_has_no_labelled_pair(self, tmp_path):
         path = str(self._flip_task(tmp_path, labelled=False))

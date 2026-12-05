@@ -4213,15 +4213,20 @@ def cmd_arc(args: argparse.Namespace) -> int:
 
     A returned program fits every train pair, so ``train_acc`` cannot be below 1.00.
     ``held_out_acc`` is the check that can fail: the program on the labelled pairs of
-    the task file that the synthesis did not read. ``--validation-pairs N`` gives the
-    first N of those pairs to the solver's validation gate; they are then not graded.
+    the task file that the synthesis did not read. ``--fit-pairs N`` lets the synthesis
+    read the first N of those pairs as more train pairs. ``--validation-pairs N`` gives
+    the next N to the solver's validation gate. Neither kind is graded.
+
+    Fit pairs give more right programs than validation pairs alone, and more wrong
+    ones. Fit pairs followed by validation pairs is between the two. Measured in
+    docs/benchmarks/NEUROGOLF_WORM_FAMILIES_2026-12-04.md.
     """
     try:
         # structural_encode uses bare `from crypto.*` — add src/ so it resolves
         _src_path = str(Path(__file__).resolve().parent)
         if _src_path not in sys.path:
             sys.path.insert(0, _src_path)
-        from src.neurogolf.arc_io import load_arc_task, load_labelled_pairs, split_labelled_pairs
+        from src.neurogolf.arc_io import ARCTask, load_arc_task, load_labelled_pairs, split_labelled_pairs
         from src.neurogolf.solver import synthesize_program, execute_program, failed_validation_pairs
     except ImportError as exc:
         print(f"neurogolf not available: {exc}", file=sys.stderr)
@@ -4238,9 +4243,27 @@ def cmd_arc(args: argparse.Namespace) -> int:
     if verbose:
         print(f"[arc] task_id={task.task_id}  train={len(task.train)}  test_inputs={len(task.test_inputs)}")
 
-    # Labelled pairs outside train: the first N validate (opt-in), the others grade.
+    # Labelled pairs outside train: the first ones are fit pairs (opt-in), the next ones
+    # validate (opt-in), the others grade.
+    labelled = load_labelled_pairs(task_path)
+    wanted_fit = max(0, int(getattr(args, "fit_pairs", 0) or 0))
+    fit_pairs = labelled[:wanted_fit]
+    if wanted_fit and not fit_pairs:
+        print(
+            f"arc: --fit-pairs {wanted_fit} needs labelled pairs outside train; {task_path.name} has none",
+            file=sys.stderr,
+        )
+        return 1
+    if fit_pairs:
+        # The synthesis reads them as train pairs. split_labelled_pairs then keeps their inputs out of the graded pairs.
+        task = ARCTask(
+            task_id=task.task_id,
+            train=tuple(task.train) + tuple(fit_pairs),
+            test_inputs=task.test_inputs,
+            source_path=task.source_path,
+        )
     wanted_validation = max(0, int(getattr(args, "validation_pairs", 0) or 0))
-    validation, held_out = split_labelled_pairs(task, load_labelled_pairs(task_path), wanted_validation)
+    validation, held_out = split_labelled_pairs(task, labelled[len(fit_pairs) :], wanted_validation)
     if wanted_validation and not validation:
         # An empty check passes every program, so this is a refusal and not a silent pass.
         print(
@@ -4290,6 +4313,8 @@ def cmd_arc(args: argparse.Namespace) -> int:
     print(f"tier={tier} phi_cost={phi_cost:.4f}")
     print(f"seal={seal[:16]}...")
     print(f"steps={len(solution.program.steps)}")
+    if fit_pairs:
+        print(f"fit_pairs={len(fit_pairs)}")
     if validation:
         print(f"validation_pairs={len(validation)}")
     if held_out_acc is None:
@@ -4308,6 +4333,7 @@ def cmd_arc(args: argparse.Namespace) -> int:
             "phi_cost": phi_cost,
             "tier": tier,
             "seal": seal,
+            "fit_pairs": len(fit_pairs),
             "validation_pairs": len(validation),
             "held_out_pairs": held_out_total,
             "held_out_right": held_out_right,
@@ -6250,11 +6276,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_arc.add_argument("--onnx", action="store_true", help="Export program as ONNX")
     p_arc.add_argument("--onnx-out", default=None, dest="onnx_out", help="ONNX output path")
     p_arc.add_argument(
+        "--fit-pairs",
+        type=int,
+        default=0,
+        dest="fit_pairs",
+        help="Let the synthesis read the first N labelled pairs outside train as more train pairs (default 0: off)",
+    )
+    p_arc.add_argument(
         "--validation-pairs",
         type=int,
         default=0,
         dest="validation_pairs",
-        help="Give the first N labelled pairs outside train to the solver's validation gate (default 0: off)",
+        help="Give the next N labelled pairs outside train to the solver's validation gate (default 0: off)",
     )
     p_arc.add_argument("--no-ledger", action="store_true", help="Skip ledger write")
     p_arc.add_argument("--ledger", default=str(DEFAULT_LEDGER))
