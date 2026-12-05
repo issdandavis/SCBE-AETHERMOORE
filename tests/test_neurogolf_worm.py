@@ -310,6 +310,234 @@ def test_a_move_then_a_sight_tree_solves_a_task_that_changes_the_grid_size() -> 
         assert np.array_equal(execute_program(grid, solution.program), target)
 
 
+# --- the wide and the all feature sets ------------------------------------------------------------
+
+
+def _held_out_right(tree, pairs) -> bool:
+    return all(np.array_equal(tree.apply(grid), target) for grid, target in pairs)
+
+
+def _column(grid: np.ndarray, name: str) -> list[list[int]]:
+    names, _ = sight.feature_columns("all")
+    return sight.cell_features(grid, "all")[:, names.index(name)].reshape(grid.shape).tolist()
+
+
+def test_the_new_columns_hold_what_their_names_say() -> None:
+    grid = _grid(
+        [
+            [0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 2],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 3, 3, 0, 0, 0, 0],
+            [0, 3, 0, 0, 0, 0, 0],
+        ]
+    )
+
+    # Row 1 holds a 1 at the left end and a 2 at the right end. 1 = the E one is nearer, 2 = the W one, 3 = a tie.
+    assert _column(grid, "nearer_EW")[1] == [1, 2, 2, 3, 1, 1, 2]
+    # Column 2 of row 1 sees the 1 two cells W and a 3 two cells S: two nearest colors, so none.
+    assert _column(grid, "nearest4")[1] == [2, 1, 10, 10, 2, 2, 1]
+    assert [row[0] for row in _column(grid, "row_color")] == [10, 10, 10, 3, 3]  # row 1 has two colors
+    assert _column(grid, "col_color")[0] == [1, 3, 3, 10, 10, 10, 2]
+    # The 3-object fills a 2x2 box but for one background cell, which is in the box and on its corner.
+    assert _column(grid, "box_h")[3] == [0, 2, 2, 0, 0, 0, 0]
+    assert _column(grid, "in_box")[4] == [0, 1, 1, 0, 0, 0, 0]
+    assert _column(grid, "box_color")[4] == [10, 3, 3, 10, 10, 10, 10]
+    assert _column(grid, "box_corner")[4] == [0, 1, 1, 0, 0, 0, 0]
+    assert _column(grid, "two0")[1] == [0, 0, 0, 0, 2, 10, 10]  # two cells to the E; 10 = off the grid
+    assert _column(grid, "three4")[1] == [10, 10, 10, 1, 0, 0, 0]  # three cells to the W
+    assert _column(grid, "run_EW")[3] == [1, 2, 2, 4, 4, 4, 4]
+    assert _column(grid, "sum3")[0] == [0, 1, 2, 0, 1, 2, 0]
+
+
+def test_the_period_columns_continue_a_repeating_pattern() -> None:
+    grid = np.zeros((6, 6), dtype=np.int64)
+    grid[0, :3] = [2, 8, 3]
+    grid[1, :2] = [8, 3]
+    grid[2, 0] = 3
+    rows, cols = np.indices((6, 6))
+
+    assert _column(grid, "period_diag") == np.array([2, 8, 3])[(rows + cols) % 3].tolist()
+    # By row the three colors of row 0 never fit one class, at any period up to 6: no color.
+    assert set(sum(_column(grid, "period_row"), [])) == {10}
+    # An empty grid has no pattern.
+    assert set(sum(_column(np.zeros((4, 4), dtype=np.int64), "period_tile"), [])) == {10}
+    # A 2x3 tile, given whole once.
+    tiled = np.zeros((6, 6), dtype=np.int64)
+    tiled[:2, :3] = [[1, 2, 3], [4, 5, 6]]
+    assert _column(tiled, "period_tile") == np.tile(tiled[:2, :3], (3, 2)).tolist()
+
+
+def _diagonal_pattern(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Three colors in the corner; the output repeats them along the diagonals over the whole grid."""
+    size = int(rng.integers(6, 11))
+    colors = rng.choice(np.arange(1, 10), size=3, replace=False)
+    rows, cols = np.indices((size, size))
+    target = colors[(rows + cols) % 3]
+    grid = np.where(rows + cols <= 2, target, 0)
+    return grid, target
+
+
+def _box_corners(rng) -> tuple[np.ndarray, np.ndarray]:
+    """A plus somewhere on the grid; the output also paints the 4 corners of its bounding box."""
+    arm = int(rng.integers(4, 6))
+    size = int(rng.integers(2 * arm + 2, 2 * arm + 6))
+    r, c = rng.integers(arm, size - arm, size=2)
+    color = int(rng.integers(1, 10))
+    grid = np.zeros((size, size), dtype=np.int64)
+    grid[r, c - arm : c + arm + 1] = color
+    grid[r - arm : r + arm + 1, c] = color
+    target = grid.copy()
+    for dr in (-arm, arm):
+        for dc in (-arm, arm):
+            target[r + dr, c + dc] = color
+    return grid, target
+
+
+def _two_to_the_right(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Every colored cell is also copied onto the cell two columns to its right."""
+    h, w = rng.integers(6, 10, size=2)
+    grid = np.where(rng.random((h, w)) < 0.3, rng.integers(1, 10, size=(h, w)), 0)
+    target = grid.copy()
+    target[:, 2:] = np.where(grid[:, :-2] != 0, grid[:, :-2], grid[:, 2:])
+    return grid, target
+
+
+def _one_color_rows(rng) -> tuple[np.ndarray, np.ndarray]:
+    """A row whose cells have one color is painted whole. A row with two colors stays."""
+    h, w = rng.integers(7, 11, size=2)
+    grid = np.zeros((h, w), dtype=np.int64)
+    target = grid.copy()
+    for r in range(h):
+        kind = rng.integers(0, 3)
+        if kind == 1:
+            color = int(rng.integers(1, 10))
+            grid[r, rng.choice(w, size=int(rng.integers(1, 3)), replace=False)] = color
+            target[r] = color
+        elif kind == 2:
+            a, b = rng.choice(w, size=2, replace=False)
+            grid[r, a], grid[r, b] = rng.choice(np.arange(1, 10), size=2, replace=False)
+            target[r] = grid[r]
+    return grid, target
+
+
+@pytest.mark.parametrize(
+    ("make", "seed", "pairs", "max_nodes"),
+    [
+        (_diagonal_pattern, 21, 4, 3),
+        (_box_corners, 22, 4, 5),
+        # With 4 pairs the tree learns the copy for the colors it has seen only. With 12 it learns the rule.
+        (_two_to_the_right, 23, 12, 9),
+        (_one_color_rows, 24, 4, 5),
+    ],
+)
+def test_the_wide_set_learns_rules_the_full_set_cannot(make, seed: int, pairs: int, max_nodes: int) -> None:
+    rng = np.random.default_rng(seed)
+    fit = [make(rng) for _ in range(pairs)]
+    held_out = [make(rng) for _ in range(60)]
+
+    wide = sight.fit_sight_tree(fit, "wide", copy=True, max_nodes=25)
+    full = sight.fit_sight_tree(fit, "full", copy=True, max_nodes=25)
+
+    assert wide is not None and len(wide.nodes) <= max_nodes
+    assert _held_out_right(wide, held_out)
+    # The control: the same fit without the four new groups gives no tree, or a tree that is wrong.
+    assert full is None or not _held_out_right(full, held_out)
+
+
+def _nearer_seed(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Two seeds far apart on one row. Each cell between them takes the color of the seed nearer to it."""
+    h, w = int(rng.integers(3, 6)), int(rng.integers(16, 21))
+    gap = 2 * int(rng.integers(5, 7))  # an even count of cells between the seeds: no cell is equally far
+    left = int(rng.integers(0, w - gap - 1))
+    row = int(rng.integers(0, h))
+    a, b = rng.choice(np.arange(1, 10), size=2, replace=False)
+    grid = np.zeros((h, w), dtype=np.int64)
+    grid[row, left], grid[row, left + gap + 1] = a, b
+    target = grid.copy()
+    target[row, left + 1 : left + 1 + gap // 2] = a
+    target[row, left + 1 + gap // 2 : left + gap + 1] = b
+    return grid, target
+
+
+def _fits(make, seed: int, count: int):
+    rng = np.random.default_rng(seed)
+    return [make(rng) for _ in range(count)], [make(rng) for _ in range(60)]
+
+
+def test_the_solver_keeps_a_small_tree_of_the_full_set() -> None:
+    from neurogolf.solver import SMALL_SIGHT_MAX_NODES, choose_sight_tree
+
+    fit, held_out = _fits(_between, 2, 4)
+    tree = choose_sight_tree(fit)
+    assert tree is not None and tree.feature_set == "full" and _held_out_right(tree, held_out)
+
+    # Also when the wide set has a smaller tree: a small full tree is not replaced.
+    fit, _ = _fits(_one_color_rows, 49, 2)
+    full = sight.fit_sight_tree(fit, "full", copy=True, max_nodes=25)
+    wide = sight.fit_sight_tree(fit, "wide", copy=True, max_nodes=25)
+    assert full is not None and wide is not None
+    assert len(wide.nodes) < len(full.nodes) <= SMALL_SIGHT_MAX_NODES
+    assert choose_sight_tree(fit) == full
+
+
+def test_the_solver_replaces_a_large_full_tree_by_a_smaller_wide_tree() -> None:
+    from neurogolf.solver import SMALL_SIGHT_MAX_NODES, choose_sight_tree
+
+    fit, held_out = _fits(_one_color_rows, 40, 2)
+    full = sight.fit_sight_tree(fit, "full", copy=True, max_nodes=25)
+    assert full is not None and len(full.nodes) > SMALL_SIGHT_MAX_NODES
+    assert not _held_out_right(full, held_out)  # the control: the tree that is replaced is wrong
+
+    tree = choose_sight_tree(fit)
+    assert tree is not None and tree.feature_set == "wide" and len(tree.nodes) < len(full.nodes)
+    assert _held_out_right(tree, held_out)
+
+    solution = synthesize_program(_task(fit))
+    assert solution.family == "worm_sight" and solution.program.steps[0].args["feature_set"] == "wide"
+    for grid, target in held_out:
+        assert np.array_equal(execute_program(grid, solution.program), target)
+
+
+def test_without_a_full_tree_the_solver_takes_a_wide_tree_then_an_all_tree() -> None:
+    from neurogolf.solver import SIGHT_MAX_NODES, SMALL_SIGHT_MAX_NODES, choose_sight_tree
+
+    # The wide set has a tree where the full set has none.
+    fit, held_out = _fits(_diagonal_pattern, 21, 4)
+    assert sight.fit_sight_tree(fit, "full", copy=True, max_nodes=SIGHT_MAX_NODES) is None
+    tree = choose_sight_tree(fit)
+    assert tree is not None and tree.feature_set == "wide" and _held_out_right(tree, held_out)
+
+    # Far from both seeds the wide set cannot tell which one is nearer: only the all set has a tree.
+    fit, held_out = _fits(_nearer_seed, 31, 4)
+    assert sight.fit_sight_tree(fit, "wide", copy=True, max_nodes=SIGHT_MAX_NODES) is None
+    solution = synthesize_program(_task(fit))
+    assert solution.family == "worm_sight"
+    step = solution.program.steps[0]
+    assert step.args["feature_set"] == "all" and len(step.args["nodes"]) <= SMALL_SIGHT_MAX_NODES
+    for grid, target in held_out:
+        assert np.array_equal(execute_program(grid, solution.program), target)
+
+
+def test_a_tree_beyond_the_full_set_has_to_be_small() -> None:
+    from neurogolf.solver import SIGHT_MAX_NODES, SMALL_SIGHT_MAX_NODES, choose_sight_tree
+
+    # Three pairs are too few here: the wide set fits them with a large tree that is wrong on other pairs.
+    fit, held_out = _fits(_two_to_the_right, 41, 3)
+    assert sight.fit_sight_tree(fit, "full", copy=True, max_nodes=SIGHT_MAX_NODES) is None
+    wide = sight.fit_sight_tree(fit, "wide", copy=True, max_nodes=SIGHT_MAX_NODES)
+    assert wide is not None and len(wide.nodes) > SMALL_SIGHT_MAX_NODES
+    assert not _held_out_right(wide, held_out)
+    assert choose_sight_tree(fit) is None
+
+    # Random outputs: only a large tree can fit them, with any feature set.
+    rng = np.random.default_rng(8)
+    pairs = [(rng.integers(0, 4, size=(6, 6)), rng.integers(0, 4, size=(6, 6))) for _ in range(2)]
+    assert sight.fit_sight_tree(pairs, "all", copy=True) is not None
+    assert choose_sight_tree(pairs) is None
+    assert SMALL_SIGHT_MAX_NODES < SIGHT_MAX_NODES
+
+
 @pytest.mark.parametrize("feature_set", sorted(sight.FEATURE_SETS))
 def test_describe_names_every_node(feature_set: str) -> None:
     rng = np.random.default_rng(6)

@@ -3970,6 +3970,38 @@ def _solve_bespoke_worm_moves(task: ARCTask) -> SynthesizedSolution | None:
 # 51 of 121 with at most 25 nodes were right and 0 of 63 larger ones.
 SIGHT_MAX_NODES = 25
 
+# A tree from a feature set beyond ``full`` has to be small. The limit is the edge of a size
+# class of the same measurement: 48 of 74 ``full`` trees with at most 11 nodes were right,
+# 3 of 47 with 12 to 25 nodes.
+SMALL_SIGHT_MAX_NODES = 11
+
+
+def choose_sight_tree(pairs: list[tuple[np.ndarray, np.ndarray]]) -> SightTree | None:
+    """The sight tree the solver returns for these pairs, or None.
+
+    - A ``full`` tree of at most ``SMALL_SIGHT_MAX_NODES`` nodes is kept.
+    - A larger ``full`` tree is replaced by a ``wide`` tree only if that one has fewer nodes.
+    - With no ``full`` tree, a ``wide`` tree counts only when it is small, and then an
+      ``all`` tree, also only when small.
+
+    Measured on the same 100 pairs per task. ``full`` alone: 123 trees, 52 right. ``wide``
+    first and ``all`` after it: 145 trees, 60 right, and on 600 other ARC tasks 4 gained
+    and 4 lost. This rule: 131 trees, 61 right, none lost. Where ``full`` gave no tree,
+    the 2 right ``wide`` trees had 1 and 5 nodes and the 17 wrong ones 13 or more. The 4
+    ``wide`` trees that turned a wrong ``full`` tree right replaced trees of 13 to 23 nodes.
+    """
+
+    full = fit_sight_tree(pairs, "full", copy=True, max_nodes=SIGHT_MAX_NODES)
+    if full is not None and len(full.nodes) <= SMALL_SIGHT_MAX_NODES:
+        return full
+    if full is not None:
+        wide = fit_sight_tree(pairs, "wide", copy=True, max_nodes=len(full.nodes) - 1)
+        return wide if wide is not None else full
+    wide = fit_sight_tree(pairs, "wide", copy=True, max_nodes=SMALL_SIGHT_MAX_NODES)
+    if wide is not None:
+        return wide
+    return fit_sight_tree(pairs, "all", copy=True, max_nodes=SMALL_SIGHT_MAX_NODES)
+
 
 def _solve_bespoke_worm_sight(task: ARCTask) -> SynthesizedSolution | None:
     """Learn a per-cell decision tree over what a worm sees along the 8 headings from each cell."""
@@ -3978,7 +4010,7 @@ def _solve_bespoke_worm_sight(task: ARCTask) -> SynthesizedSolution | None:
     if all(np.array_equal(ex.input, ex.output) for ex in task.train):
         return None  # identity transform, already handled
     pairs = [(ex.input, ex.output) for ex in task.train]
-    tree = fit_sight_tree(pairs, "full", copy=True, max_nodes=SIGHT_MAX_NODES)
+    tree = choose_sight_tree(pairs)
     if tree is None:
         return None
     program = make_worm_sight_program(tree.feature_set, tree.copy, [list(node) for node in tree.nodes])

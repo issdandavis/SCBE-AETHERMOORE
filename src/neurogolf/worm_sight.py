@@ -26,11 +26,29 @@ Feature groups (every value is 0..10; 10 = "off the grid" or "none"):
               the column are not background
     rank      the rank of the cell's color by count in the grid, the most common
               and the least common color that is not background
+    period    the color of the cell's class when the colored cells repeat: by
+              row, by column, along each diagonal, and as a tile. The period is
+              the smallest one (at most 6) that gives every class one color
+    box       the bounding box of the cell's object: height, width; whether the
+              cell is on the edge or a corner of a box, how many boxes it is in,
+              and the color of the one-color object whose box it is in
+    shift     the color two cells away along each heading, and three cells away
+              along E, N, W, S
+    line      the one color of the row, and of the column, when it has only one
+    nearer    per axis: which of the two colors in sight is nearer (1, 2), or 3
+              when they are equally far; the color of the nearest cell in sight
+              along E, N, W, S, and along all 8 headings
+    mods      row and column modulo 3, row + column modulo 2 and 3, row - column
+              modulo 3
+    run       the length of the cell's one-color run along E-W and along N-S
+
+Feature sets: ``near``; ``sight`` (near, sight); ``full`` (near to rank); ``wide``
+(full, period, box, shift, line); ``all`` (wide, nearer, mods, run).
 
 A leaf of the tree is an action. With ``copy`` leaves the actions are: paint one
 fixed color, keep the cell's own color, or copy a color feature (what the worm sees
-along a heading, a mirror cell, the wall color, the most or least common color).
-Without, a leaf is a fixed color.
+along a heading, a mirror cell, the wall color, the most or least common color, a
+period, box, shift, line or nearest color). Without, a leaf is a fixed color.
 
 The tree is for tasks whose output has the size of the input.
 """
@@ -49,14 +67,20 @@ VALUES = 11  # feature values are 0..10
 KEEP = 10  # leaf action: keep the cell's own color
 COPY = 11  # leaf action COPY + f: copy feature column f
 
-GROUPS = ("near", "sight", "between", "region", "mirror", "count", "rank")
+FULL_GROUPS = ("near", "sight", "between", "region", "mirror", "count", "rank")
+WIDE_GROUPS = FULL_GROUPS + ("period", "box", "shift", "line")
+GROUPS = WIDE_GROUPS + ("nearer", "mods", "run")
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "near": ("near",),
     "sight": ("near", "sight"),
-    "full": GROUPS,
+    "full": FULL_GROUPS,
+    "wide": WIDE_GROUPS,
+    "all": GROUPS,
 }
 EIGHT = np.ones((3, 3), dtype=np.int64)
 MAX_HOLES = 80
+MAX_PERIOD = 6
+ORTHOGONAL = (0, 2, 4, 6)  # E, N, W, S in HEADINGS
 
 
 def _shifted(padded: np.ndarray, reach: int, h: int, w: int, dr: int, dc: int) -> np.ndarray:
@@ -125,6 +149,139 @@ def _region_columns(grid: np.ndarray, bg: int) -> list[np.ndarray]:
     return [enclosed, hole_size, wall, obj_size, part_size, touches, largest, smallest, obj_colors]
 
 
+def _class_colors(keys: np.ndarray, classes: int, colors: np.ndarray) -> np.ndarray | None:
+    """The one color of each class, OFF for a class with no colored cell. None if a class has two colors."""
+
+    low = np.full(classes, OFF, dtype=np.int64)
+    high = np.full(classes, -1, dtype=np.int64)
+    np.minimum.at(low, keys, colors)
+    np.maximum.at(high, keys, colors)
+    used = high >= 0
+    if not (low[used] == high[used]).all():
+        return None
+    return np.where(used, low, OFF)
+
+
+def _period_columns(grid: np.ndarray, is_bg: np.ndarray) -> list[np.ndarray]:
+    """The color of each cell's class under the smallest period that gives every class one color."""
+
+    h, w = grid.shape
+    rows, cols = np.indices((h, w))
+    none = np.full((h, w), OFF, dtype=np.int64)
+    if is_bg.all():
+        return [none] * 5
+    colored = grid[~is_bg]
+    columns = []
+    for keys in (rows, cols, rows + cols, rows - cols + w):
+        column = none
+        for period in range(1, MAX_PERIOD + 1):
+            table = _class_colors(keys[~is_bg] % period, period, colored)
+            if table is not None:
+                column = table[keys % period]
+                break
+        columns.append(column)
+    tile = none
+    sizes = sorted(
+        ((p, q) for p in range(1, MAX_PERIOD + 1) for q in range(1, MAX_PERIOD + 1)),
+        key=lambda size: (size[0] * size[1], size),
+    )
+    for p, q in sizes:
+        keys = (rows % p) * q + cols % q
+        table = _class_colors(keys[~is_bg], p * q, colored)
+        if table is not None:
+            tile = table[keys]
+            break
+    return columns + [tile]
+
+
+def _box_columns(grid: np.ndarray, is_bg: np.ndarray) -> list[np.ndarray]:
+    """Bounding boxes of the 8-connected objects, as seen from each cell."""
+
+    h, w = grid.shape
+    box_h = np.zeros((h, w), dtype=np.int64)
+    box_w = np.zeros((h, w), dtype=np.int64)
+    edge = np.zeros((h, w), dtype=np.int64)
+    corner = np.zeros((h, w), dtype=np.int64)
+    in_box = np.zeros((h, w), dtype=np.int64)
+    box_color = np.full((h, w), OFF, dtype=np.int64)
+    objects, _ = ndimage.label(~is_bg, structure=EIGHT)
+    for index, where in enumerate(ndimage.find_objects(objects), start=1):
+        if where is None:
+            continue
+        member = objects[where] == index
+        height, width = member.shape
+        box_h[where] = np.where(member, min(height, 10), box_h[where])
+        box_w[where] = np.where(member, min(width, 10), box_w[where])
+        rows, cols = np.indices((height, width))
+        on_rows = (rows == 0) | (rows == height - 1)
+        on_cols = (cols == 0) | (cols == width - 1)
+        edge[where] = np.maximum(edge[where], (on_rows | on_cols).astype(np.int64))
+        corner[where] = np.maximum(corner[where], (on_rows & on_cols).astype(np.int64))
+        colors = np.unique(grid[where][member])
+        color = int(colors[0]) if len(colors) == 1 else OFF
+        first = in_box[where] == 0
+        box_color[where] = np.where(first | (box_color[where] == color), color, OFF)
+        in_box[where] = np.minimum(in_box[where] + 1, 2)
+    return [box_h, box_w, edge, corner, in_box, box_color]
+
+
+def _line_columns(grid: np.ndarray, is_bg: np.ndarray) -> list[np.ndarray]:
+    """The one color of each row and of each column. OFF when it has none or several."""
+
+    h, w = grid.shape
+    low = np.where(is_bg, OFF, grid)
+    high = np.where(is_bg, -1, grid)
+    row_color = np.where(low.min(axis=1) == high.max(axis=1), low.min(axis=1), OFF)
+    col_color = np.where(low.min(axis=0) == high.max(axis=0), low.min(axis=0), OFF)
+    return [np.broadcast_to(row_color[:, None], (h, w)), np.broadcast_to(col_color[None, :], (h, w))]
+
+
+def _nearest_color(sees: list[np.ndarray], distance: list[np.ndarray], headings: tuple[int, ...]) -> np.ndarray:
+    """The color of the nearest cell in sight along the headings. OFF if none, or if the nearest ones differ."""
+
+    never = 10**6
+    reach = np.stack([np.where(distance[k] > 0, distance[k], never) for k in headings])
+    best = reach.min(axis=0)
+    color = np.full(best.shape, OFF, dtype=np.int64)
+    clash = np.zeros(best.shape, dtype=bool)
+    for position, k in enumerate(headings):
+        nearest = (reach[position] == best) & (best < never)
+        clash |= nearest & (color != OFF) & (color != sees[k])
+        color = np.where(nearest & (color == OFF), sees[k], color)
+    return np.where(clash, OFF, color)
+
+
+def _nearer_columns(sees: list[np.ndarray], distance: list[np.ndarray]) -> list[np.ndarray]:
+    columns = []
+    for k in range(4):
+        one, other = distance[k], distance[k + 4]
+        value = np.zeros(one.shape, dtype=np.int64)
+        value = np.where((one > 0) & ((other == 0) | (one < other)), 1, value)
+        value = np.where((other > 0) & ((one == 0) | (other < one)), 2, value)
+        value = np.where((one > 0) & (one == other), 3, value)
+        columns.append(value)
+    return columns + [_nearest_color(sees, distance, ORTHOGONAL), _nearest_color(sees, distance, tuple(range(8)))]
+
+
+def _run_columns(grid: np.ndarray, padded: np.ndarray, reach: int) -> list[np.ndarray]:
+    """The length of the cell's one-color run along E-W and along N-S, at most 10."""
+
+    h, w = grid.shape
+    columns = []
+    for axis in (0, 2):
+        total = np.ones((h, w), dtype=np.int64)
+        for k in (axis, axis + 4):
+            dr, dc = HEADINGS[k]
+            alive = np.ones((h, w), dtype=bool)
+            for step in range(1, reach + 1):
+                alive &= _shifted(padded, reach, h, w, dr * step, dc * step) == grid
+                if not alive.any():
+                    break
+                total += alive
+        columns.append(np.minimum(total, 10))
+    return columns
+
+
 def feature_columns(feature_set: str) -> tuple[list[str], list[int]]:
     """The column names of a feature set, and the indices of the columns that hold a color."""
 
@@ -152,6 +309,25 @@ def feature_columns(feature_set: str) -> tuple[list[str], list[int]]:
         elif group == "rank":
             colors += [len(names) + 1, len(names) + 2]
             names += ["own_rank", "top_color", "least_color"]
+        elif group == "period":
+            colors += list(range(len(names), len(names) + 5))
+            names += ["period_row", "period_col", "period_diag", "period_anti", "period_tile"]
+        elif group == "box":
+            colors.append(len(names) + 5)
+            names += ["box_h", "box_w", "box_edge", "box_corner", "in_box", "box_color"]
+        elif group == "shift":
+            colors += list(range(len(names), len(names) + 12))
+            names += [f"two{k}" for k in range(8)] + [f"three{k}" for k in ORTHOGONAL]
+        elif group == "line":
+            colors += [len(names), len(names) + 1]
+            names += ["row_color", "col_color"]
+        elif group == "nearer":
+            colors += [len(names) + 4, len(names) + 5]
+            names += ["nearer_EW", "nearer_NS", "nearer_NESW", "nearer_NWSE", "nearest4", "nearest8"]
+        elif group == "mods":
+            names += ["row3", "col3", "sum2", "sum3", "diff3"]
+        elif group == "run":
+            names += ["run_EW", "run_NS"]
     return names, colors
 
 
@@ -163,31 +339,32 @@ def cell_features(grid: np.ndarray, feature_set: str = "full") -> np.ndarray:
     bg = background(grid)
     is_bg = grid == bg
     groups = FEATURE_SETS[feature_set]
-    reach = max(h, w)
+    reach = max(h, w, 3)  # the shift group looks 3 cells away, also on a grid smaller than that
     padded = np.full((h + 2 * reach, w + 2 * reach), OFF, dtype=np.int64)
     padded[reach : reach + h, reach : reach + w] = grid
     columns: list[np.ndarray] = []
     sees: list[np.ndarray] = []
+    distance: list[np.ndarray] = []
+    rows, cols = np.indices((h, w))
 
     if "near" in groups:
         columns.append(grid)
         columns += [_shifted(padded, reach, h, w, dr, dc) for dr, dc in HEADINGS]
-    if "sight" in groups or "between" in groups:
-        far = []
+    if "sight" in groups or "between" in groups or "nearer" in groups:
         for dr, dc in HEADINGS:
             seen = np.full((h, w), OFF, dtype=np.int64)
-            distance = np.zeros((h, w), dtype=np.int64)
+            steps = np.zeros((h, w), dtype=np.int64)
             for step in range(1, reach + 1):
                 ahead = _shifted(padded, reach, h, w, dr * step, dc * step)
                 found = (seen == OFF) & (ahead != OFF) & (ahead != bg)
                 if found.any():
                     seen = np.where(found, ahead, seen)
-                    distance = np.where(found, min(step, 3), distance)
+                    steps = np.where(found, step, steps)
             sees.append(seen)
-            far.append(distance)
+            distance.append(steps)
         if "sight" in groups:
-            rows, cols = np.indices((h, w))
             edge = ((rows == 0) | (rows == h - 1) | (cols == 0) | (cols == w - 1)).astype(np.int64)
+            far = [np.minimum(steps, 3) for steps in distance]
             columns += sees + far + [rows % 2, cols % 2, edge, is_bg.astype(np.int64)]
     if "between" in groups:
         columns += [((sees[k] == sees[k + 4]) & (sees[k] != OFF)).astype(np.int64) for k in range(4)]
@@ -217,6 +394,21 @@ def cell_features(grid: np.ndarray, feature_set: str = "full") -> np.ndarray:
         top = order[0] if order else OFF
         least = order[-1] if order else OFF
         columns += [rank_of[grid], np.full((h, w), top, dtype=np.int64), np.full((h, w), least, dtype=np.int64)]
+    if "period" in groups:
+        columns += _period_columns(grid, is_bg)
+    if "box" in groups:
+        columns += _box_columns(grid, is_bg)
+    if "shift" in groups:
+        columns += [_shifted(padded, reach, h, w, 2 * dr, 2 * dc) for dr, dc in HEADINGS]
+        columns += [_shifted(padded, reach, h, w, 3 * HEADINGS[k][0], 3 * HEADINGS[k][1]) for k in ORTHOGONAL]
+    if "line" in groups:
+        columns += _line_columns(grid, is_bg)
+    if "nearer" in groups:
+        columns += _nearer_columns(sees, distance)
+    if "mods" in groups:
+        columns += [rows % 3, cols % 3, (rows + cols) % 2, (rows + cols) % 3, (rows - cols) % 3]
+    if "run" in groups:
+        columns += _run_columns(grid, padded, reach)
     return np.stack([np.asarray(column).ravel() for column in columns], axis=1).astype(np.int64)
 
 

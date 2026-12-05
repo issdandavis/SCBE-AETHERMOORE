@@ -18,6 +18,9 @@ features and limits on ``dev``. Look at ``final`` once, at the end.
 
 A set is a feature set of ``neurogolf.worm_sight``; ``+copy`` turns the copy
 leaves on. ``near`` (the 3x3 neighbourhood, fixed-color leaves) is the control.
+``a>b`` is a chain: fit ``a``, and fit ``b`` only when ``a`` gives no tree. ``b:11``
+gives that link its own node limit. ``solver`` is the rule the solver uses
+(``neurogolf.solver.choose_sight_tree``, with its own node limits, not ``--max-nodes``).
 Arms for each set:
 
     train       fit on train
@@ -84,8 +87,19 @@ def right_on(tree: SightTree, pairs: list[Pair]) -> int:
 
 
 def fit_set(pairs: list[Pair], name: str, max_nodes: int) -> SightTree | None:
-    feature_set, _, flag = name.partition("+")
-    return fit_sight_tree(pairs, feature_set, copy=flag == "copy", max_nodes=max_nodes)
+    """Fit a set such as ``near``, ``full+copy``, the chain ``wide>all:11+copy`` or ``solver``."""
+
+    if name == "solver":
+        from neurogolf.solver import choose_sight_tree  # the solver module is large: load it only for this set
+
+        return choose_sight_tree(pairs)
+    chain, _, flag = name.partition("+")
+    for link in chain.split(">"):
+        feature_set, _, limit = link.partition(":")
+        tree = fit_sight_tree(pairs, feature_set, copy=flag == "copy", max_nodes=int(limit) if limit else max_nodes)
+        if tree is not None:
+            return tree
+    return None
 
 
 def probe_task(
@@ -120,6 +134,7 @@ def probe_task(
                 continue
             dev_right, final_right = right_on(tree, dev), right_on(tree, final)
             row[f"{name}_{arm}"] = {
+                "feature_set": tree.feature_set,
                 "nodes": len(tree.nodes),
                 "dev_right": dev_right,
                 "final_right": final_right,

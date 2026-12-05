@@ -114,6 +114,34 @@ def test_the_final_counts_are_hidden_until_asked_for(tmp_path: Path, capsys) -> 
     assert shown["arms"]["full+copy_train"]["right_final"] == 1
 
 
+def test_a_chain_fits_its_second_set_only_when_the_first_gives_no_tree() -> None:
+    rng = np.random.default_rng(3)
+    grid = rng.integers(0, 3, size=(6, 6))
+    recolor = [(grid, np.where(grid == 1, 2, grid))]
+    between = [(np.array(pair["input"]), np.array(pair["output"])) for pair in (_between(rng) for _ in range(4))]
+
+    # The 3x3 neighbourhood holds the recolor, so the chain stops at its first link.
+    assert sight_probe.fit_set(recolor, "near>full+copy", 25).feature_set == "near"
+    # It cannot hold the fill between two cells, so the second link is fitted.
+    assert sight_probe.fit_set(between, "near+copy", 25) is None
+    assert sight_probe.fit_set(between, "near>full+copy", 25).feature_set == "full"
+    # A link's own node limit wins over the general one: one node cannot hold the rule.
+    assert sight_probe.fit_set(between, "near>full:1+copy", 25) is None
+
+
+def test_the_solver_set_is_the_rule_of_the_solver() -> None:
+    from neurogolf.solver import choose_sight_tree
+
+    rng = np.random.default_rng(3)
+    between = [(np.array(pair["input"]), np.array(pair["output"])) for pair in (_between(rng) for _ in range(4))]
+
+    tree = sight_probe.fit_set(between, "solver", 25)
+    assert tree is not None and tree == choose_sight_tree(between)
+    # The solver has its own node limits: the limit of the probe does not reach it.
+    assert sight_probe.fit_set(between, "full+copy", 1) is None
+    assert sight_probe.fit_set(between, "solver", 1) == tree
+
+
 def test_a_task_with_no_pair_to_grade_gets_no_grade(tmp_path: Path) -> None:
     rng = np.random.default_rng(3)
     path = _write(tmp_path, "task905", _between, rng, generated=3)
