@@ -3,11 +3,10 @@ name: publish-clay-system
 on:
   push:
     tags:
-      - 'clay-system-publish/v*'
+      - 'clay-system-artifact/v*'
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: publish-clay-system-${{ github.ref }}
@@ -15,55 +14,99 @@ concurrency:
 
 jobs:
   publish:
-    name: Publish clay-system from the pinned Loom tag
+    name: Verify and publish the pinned Clay release artifact
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Resolve the immutable Loom source tag
+      - name: Resolve release coordinates
         id: release
+        shell: bash
         run: |
-          VERSION="${GITHUB_REF#refs/tags/clay-system-publish/v}"
+          set -euo pipefail
+          VERSION="${GITHUB_REF#refs/tags/clay-system-artifact/v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::invalid version format ($VERSION)"
             exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Check out the matching Loom release tag
-        uses: actions/checkout@v7
-        with:
-          repository: issdandavis/loom
-          ref: clay-system/v${{ steps.release.outputs.version }}
-          path: loom
-          token: ${{ secrets.CROSS_REPO_PAT }}
+          case "$VERSION" in
+            0.1.4)
+              SHA256="351e2361aa997cbf4be0ecac52327c31e62c254244bc191e605724063b9d11c9"
+              ;;
+            *)
+              echo "::error::no reviewed artifact hash is pinned for clay-system@$VERSION"
+              exit 1
+              ;;
+          esac
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "asset=clay-system-$VERSION.tgz" >> "$GITHUB_OUTPUT"
+          echo "source_tag=clay-system-source/v$VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v6
         with:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Verify source and packed consumer
-        run: npm run publish:check
-        working-directory: loom/npm/clay-global
-
-      - name: Verify release version
+      - name: Download the reviewed source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ steps.release.outputs.asset }}
+          SOURCE_TAG: ${{ steps.release.outputs.source_tag }}
+        shell: bash
         run: |
-          PKG_VER=$(node -p "require('./package.json').version")
-          TAG="${{ steps.release.outputs.version }}"
-          if [ "$PKG_VER" != "$TAG" ]; then
-            echo "::error::package.json version ($PKG_VER) does not match tag ($TAG)"
-            exit 1
-          fi
-        working-directory: loom/npm/clay-global
+          set -euo pipefail
+          mkdir -p artifact
+          gh release download "$SOURCE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$ASSET" \
+            --dir artifact
+
+      - name: Verify artifact identity and source metadata
+        env:
+          ASSET: ${{ steps.release.outputs.asset }}
+          EXPECTED_SHA256: ${{ steps.release.outputs.sha256 }}
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' "$EXPECTED_SHA256" "artifact/$ASSET" | sha256sum --check --strict
+          mkdir -p source
+          tar -xzf "artifact/$ASSET" --strip-components=1 -C source
+          test "$(node -p "require('./source/package.json').name")" = "clay-system"
+          test "$(node -p "require('./source/package.json').version")" = "$VERSION"
+
+      - name: Verify source and packed consumer
+        working-directory: source
+        run: npm run publish:check
 
       - name: Publish once
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          ASSET: ${{ steps.release.outputs.asset }}
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
         run: |
-          PKG_VER=$(node -p "require('./package.json').version")
-          if npm view "clay-system@$PKG_VER" version 2>/dev/null | grep -qx "$PKG_VER"; then
-            echo "::notice::clay-system@$PKG_VER already published — skipping."
+          set -euo pipefail
+          set +e
+          VIEW_OUTPUT=$(npm view "clay-system@$VERSION" version 2>&1)
+          VIEW_STATUS=$?
+          set -e
+          if [ "$VIEW_STATUS" -eq 0 ] && printf '%s\n' "$VIEW_OUTPUT" | grep -qx "$VERSION"; then
+            echo "::notice::clay-system@$VERSION already published -- skipping."
             exit 0
           fi
-          npm publish --access public --provenance
-        working-directory: loom/npm/clay-global
+          if [ "$VIEW_STATUS" -eq 0 ]; then
+            echo "::error::registry returned an unexpected version: $VIEW_OUTPUT"
+            exit 1
+          fi
+          if ! printf '%s\n' "$VIEW_OUTPUT" | grep -q 'E404'; then
+            echo "::error::registry lookup failed without an E404"
+            printf '%s\n' "$VIEW_OUTPUT"
+            exit 1
+          fi
+          # Provenance is intentionally omitted here: npm requires the package's
+          # declared repository (Loom) to match the workflow repository (SCBE).
+          # The exact Loom-built tarball is instead pinned and checked by SHA-256.
+          npm publish "artifact/$ASSET" --access public
