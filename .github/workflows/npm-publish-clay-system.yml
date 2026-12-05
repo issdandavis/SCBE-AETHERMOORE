@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'clay-system-artifact/v*'
+      - 'clay-system-artifact-r*/v*'
 
 permissions:
   contents: read
@@ -23,7 +24,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="${GITHUB_REF#refs/tags/clay-system-artifact/v}"
+          REF_NAME="${GITHUB_REF#refs/tags/}"
+          case "$REF_NAME" in
+            clay-system-artifact/v*) VERSION="${REF_NAME#clay-system-artifact/v}" ;;
+            clay-system-artifact-r*/v*) VERSION="${REF_NAME##*/v}" ;;
+            *)
+              echo "::error::unexpected release tag ($REF_NAME)"
+              exit 1
+              ;;
+          esac
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::invalid version format ($VERSION)"
             exit 1
@@ -109,4 +118,4 @@ jobs:
           # Provenance is intentionally omitted here: npm requires the package's
           # declared repository (Loom) to match the workflow repository (SCBE).
           # The exact Loom-built tarball is instead pinned and checked by SHA-256.
-          npm publish "artifact/$ASSET" --access public
+          npm publish "./artifact/$ASSET" --access public
