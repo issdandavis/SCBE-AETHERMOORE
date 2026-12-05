@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from neurogolf import worm_moves as worms  # noqa: E402
 from neurogolf import worm_sight as sight  # noqa: E402
+from neurogolf import worm_stamp as stamps  # noqa: E402
 from neurogolf.arc_io import ARCExample, ARCTask  # noqa: E402
 from neurogolf.solver import execute_program, synthesize_program  # noqa: E402
 
@@ -768,3 +769,149 @@ def test_the_solver_does_not_return_a_large_fold_tree() -> None:
     tree = sight.fit_fold_sight_tree(pairs)
     assert tree is not None and len(tree.nodes) > SMALL_SIGHT_MAX_NODES
     assert _solve_bespoke_worm_sight_fold(_task(pairs)) is None
+
+
+# --- worm stamp: one learned stamp at every anchor --------------------------------------------------
+
+KNIGHT = [(-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)]
+PLUS = [(-2, 0), (0, -2), (0, 2), (2, 0)]
+HALO = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+BLOCK = [(dr, dc) for dr in range(-3, 4) for dc in range(-3, 4) if (dr, dc) != (0, 0)]
+
+
+def _stamped(rng, offsets, color=None, size: int = 12, seeds: int = 3, apart: int = 4):
+    """Seeds more than ``apart`` cells from each other; each paints the offsets in its own color, or in one color."""
+    grid = np.zeros((size, size), dtype=np.int64)
+    cells: list[tuple[int, int]] = []
+    while len(cells) < seeds:
+        r, c = (int(value) for value in rng.integers(0, size, size=2))
+        if all(max(abs(r - pr), abs(c - pc)) > apart for pr, pc in cells):
+            cells.append((r, c))
+    for r, c in cells:
+        grid[r, c] = rng.integers(1, 4)
+    out = grid.copy()
+    for r, c in sorted(cells):
+        for dr, dc in offsets:
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < size and 0 <= cc < size and grid[rr, cc] == 0:
+                out[rr, cc] = grid[r, c] if color is None else color
+    return grid, out
+
+
+def _knight(rng):
+    return _stamped(rng, KNIGHT)
+
+
+def _plus(rng):
+    return _stamped(rng, PLUS, color=7)
+
+
+def test_an_anchor_rule_names_its_cells() -> None:
+    grid = _grid(
+        [
+            [0, 0, 0, 0, 0, 0],
+            [0, 3, 3, 0, 0, 5],
+            [0, 3, 0, 0, 0, 0],
+            [0, 0, 0, 0, 2, 0],
+        ]
+    )
+
+    assert stamps.anchors(grid, 0, "any") == [(1, 1, 3), (1, 2, 3), (1, 5, 5), (2, 1, 3), (3, 4, 2)]
+    assert stamps.anchors(grid, 0, "color3") == [(1, 1, 3), (1, 2, 3), (2, 1, 3)]
+    assert stamps.anchors(grid, 0, "color0") == []  # the background is never an anchor
+    assert stamps.anchors(grid, 0, "lone") == [(1, 5, 5), (3, 4, 2)]
+    assert stamps.anchors(grid, 0, "obj_tl") == [(1, 1, 3), (1, 5, 5), (3, 4, 2)]
+    assert stamps.anchors(grid, 0, "obj_br") == [(2, 2, 3), (1, 5, 5), (3, 4, 2)]  # a corner can be a background cell
+    assert stamps.anchors(grid, 0, "obj_center") == [(1, 5, 5), (3, 4, 2)]  # a 2 x 2 box has no middle cell
+    with pytest.raises(ValueError):
+        stamps.anchors(grid, 0, "nowhere")
+
+
+def test_a_stamp_is_learned_from_what_every_anchor_shows() -> None:
+    fit, held_out = _fits(_knight, 71, 3)
+
+    stamp = stamps.fit_worm_stamp(fit)
+
+    assert stamp is not None and stamp.anchor == "any"
+    assert sorted(stamp.offsets) == sorted((dr, dc, stamps.COPY) for dr, dc in KNIGHT)
+    assert _held_out_right(stamp, held_out)
+    assert stamp.describe().startswith("at any: ") and stamp.describe().count("=anchor") == 8
+    # A stamp for one rule is wrong on another rule: the grading can fail.
+    assert not _held_out_right(stamp, _fits(_plus, 71, 3)[1])
+    # One fixed color is learned as that color.
+    fixed = stamps.fit_worm_stamp(_fits(_plus, 72, 3)[0])
+    assert fixed is not None and sorted(fixed.offsets) == sorted((dr, dc, 7) for dr, dc in PLUS)
+
+
+def test_a_stamp_keeps_only_what_two_anchors_could_show() -> None:
+    grid = np.zeros((5, 9), dtype=np.int64)
+    grid[2, 1] = grid[2, 7] = 3
+    out = grid.copy()
+    out[2, 2] = out[2, 8] = 3  # one step east of each anchor
+    out[0, 4] = 3  # one more cell: each anchor is the only one that could show its offset to it
+
+    assert stamps.learn_stamp([(grid, out)], "any") == ((0, 1, stamps.COPY),)
+    assert stamps.fit_worm_stamp([(grid, out)]) is None  # the stamp does not give the extra cell
+
+
+def test_an_offset_is_dropped_when_the_pairs_do_not_need_it() -> None:
+    # Four anchors on a lattice; each paints the cell east of it. Seen from another anchor, the
+    # same cells stand at far offsets: two cells west, or four rows up or down and one east.
+    grid = np.zeros((7, 9), dtype=np.int64)
+    for r, c in ((1, 1), (1, 4), (5, 1), (5, 4)):
+        grid[r, c] = 3
+    out = grid.copy()
+    for r, c in ((1, 2), (1, 5), (5, 2), (5, 5)):
+        out[r, c] = 3
+    pairs = [(grid, out)]
+
+    east, west2 = (0, 1, stamps.COPY), (0, -2, stamps.COPY)
+    offsets = stamps.learn_stamp(pairs, "any")
+    assert set(offsets) == {east, west2, (-4, 1, stamps.COPY), (4, 1, stamps.COPY)}
+    assert stamps.needed_offsets(pairs, "any", offsets) == (east,)
+    assert stamps.fit_worm_stamp(pairs).offsets == (east,)
+    # An offset that the pairs need is kept: without the east offset, two cells west is the only one for its cells.
+    assert stamps.needed_offsets(pairs, "any", (west2,)) == (west2,)
+    # A shift by more than the grid moves everything out.
+    assert not stamps._shifted(np.ones((3, 4), dtype=np.int64), 0, 9).any()
+    assert stamps._shifted(np.arange(12).reshape(3, 4), 1, -1).tolist() == [[0, 0, 0, 0], [1, 2, 3, 0], [5, 6, 7, 0]]
+
+
+def test_a_stamp_refuses_what_it_is_not_for() -> None:
+    rng = np.random.default_rng(73)
+    grid, out = _knight(rng)
+
+    assert stamps.fit_worm_stamp([(grid, np.where(grid == 1, 2, grid))]) is None  # a recolor adds no cell
+    assert stamps.fit_worm_stamp([(grid, grid)]) is None  # nothing is painted
+    assert not stamps.adds_only([(grid, out[:6])])  # another size
+    assert stamps.fit_worm_stamp([_stamped(rng, KNIGHT, seeds=1)]) is None  # one anchor is not enough
+    assert stamps.fit_worm_stamp([_knight(rng), _plus(rng)]) is None  # two rules share no offset
+
+
+def test_the_solver_returns_a_stamp_and_runs_it() -> None:
+    fit, held_out = _fits(_knight, 74, 3)
+
+    solution = synthesize_program(_task(fit))
+
+    assert solution.family == "worm_stamp"
+    step = solution.program.steps[0]
+    assert step.op == "worm_stamp" and step.args["anchor"] == "any" and len(step.args["offsets"]) == 8
+    for grid, target in held_out:
+        assert np.array_equal(execute_program(grid, solution.program), target)
+
+
+def test_the_solver_returns_the_stamp_only_when_it_is_the_shorter_description() -> None:
+    from neurogolf.solver import SIGHT_MAX_NODES, _solve_bespoke_worm_stamp, choose_sight_tree
+
+    # A halo is 8 offsets, and a sight tree says it in fewer nodes: the tree is kept.
+    halo, _ = _fits(lambda rng: _stamped(rng, HALO, color=4), 75, 3)
+    stamp, tree = stamps.fit_worm_stamp(halo), choose_sight_tree(halo)
+    assert stamp is not None and len(stamp.offsets) == 8
+    assert tree is not None and len(tree.nodes) <= 8
+    assert _solve_bespoke_worm_stamp(_task(halo)) is None
+
+    # A stamp of more offsets than the largest tree has nodes is not returned.
+    block, _ = _fits(lambda rng: _stamped(rng, BLOCK, color=4, size=16, seeds=2, apart=1), 76, 3)
+    large = stamps.fit_worm_stamp(block)
+    assert large is not None and len(large.offsets) == 48 > SIGHT_MAX_NODES
+    assert _solve_bespoke_worm_stamp(_task(block)) is None

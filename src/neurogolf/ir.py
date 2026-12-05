@@ -88,6 +88,8 @@ ALLOWED_PRIMITIVES = frozenset(
         "worm_sight_tree",
         "worm_sight_scaled",
         "worm_sight_fold",
+        # neurogolf.worm_stamp
+        "worm_stamp",
     }
 )
 
@@ -804,3 +806,13 @@ def make_worm_sight_fold_program(kh: int, kw: int, gap: int, nodes: list[list[in
     """
     args = {"kh": kh, "kw": kw, "gap": gap, "nodes": nodes}
     return StraightLineProgram(name="worm_sight_fold", steps=(IRStep(op="worm_sight_fold", args=args),))
+
+
+def make_worm_stamp_program(anchor: str, offsets: list[list[int]]) -> StraightLineProgram:
+    """One stamp painted at every anchor, on background cells only (neurogolf.worm_stamp).
+
+    anchor: the anchor rule, one of ``neurogolf.worm_stamp.ANCHOR_RULES``.
+    offsets: [d_row, d_col, color], where color -1 means the anchor's color.
+    """
+    args = {"anchor": anchor, "offsets": offsets}
+    return StraightLineProgram(name="worm_stamp", steps=(IRStep(op="worm_stamp", args=args),))
