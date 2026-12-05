@@ -1,0 +1,63 @@
+name: publish-clay-system
+
+on:
+  push:
+    tags:
+      - 'clay-system/v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-clay-system-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish clay-system from the pinned Loom tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: loom/npm/clay-global
+
+    steps:
+      - name: Check out the matching Loom release tag
+        uses: actions/checkout@v7
+        with:
+          repository: issdandavis/loom
+          ref: ${{ github.ref_name }}
+          path: loom
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify source and packed consumer
+        run: npm run publish:check
+
+      - name: Verify release version
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          TAG="${GITHUB_REF#refs/tags/clay-system/v}"
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::invalid version format ($TAG)"
+            exit 1
+          fi
+          if [ "$PKG_VER" != "$TAG" ]; then
+            echo "::error::package.json version ($PKG_VER) does not match tag ($TAG)"
+            exit 1
+          fi
+
+      - name: Publish once
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "clay-system@$PKG_VER" version 2>/dev/null | grep -qx "$PKG_VER"; then
+            echo "::notice::clay-system@$PKG_VER already published — skipping."
+            exit 0
+          fi
+          npm publish --access public --provenance
