@@ -70,8 +70,22 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           TARBALL: ${{ steps.consumer.outputs.tarball }}
+          RELEASE_TAG: ${{ inputs.tag }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish "$TARBALL" --ignore-scripts --provenance --access public
+        run: |
+          set -euo pipefail
+          test -n "$TARBALL" || { echo "::error::consumer smoke did not export a tarball"; exit 1; }
+          test -f "$TARBALL" || { echo "::error::exported tarball does not exist: $TARBALL"; exit 1; }
+          tar -xOf "$TARBALL" package/package.json | node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync(0, "utf8"));
+            const expected = process.argv[1].replace(/^v/, "");
+            if (pkg.name !== "scbe-aethermoore" || pkg.version !== expected) {
+              console.error(`refusing artifact ${pkg.name}@${pkg.version}; expected scbe-aethermoore@${expected}`);
+              process.exit(1);
+            }
+          ' "$RELEASE_TAG"
+          npm publish "$TARBALL" --ignore-scripts --provenance --access public
 
   github-packages:
     name: Publish to GitHub Packages
