@@ -86,11 +86,20 @@ from .ir import (
     make_local_rule_3x3_program,
     make_local_rule_crossdist_program,
     make_worm_program,
+    make_worm_sight_fold_program,
     make_worm_sight_program,
+    make_worm_sight_scaled_program,
 )
 from .worm_moves import grow as worm_grow
 from .worm_moves import worm_path_fitting
-from .worm_sight import SightTree, fit_sight_tree
+from .worm_sight import (
+    FoldSightTree,
+    ScaledSightTree,
+    SightTree,
+    fit_fold_sight_tree,
+    fit_scaled_sight_tree,
+    fit_sight_tree,
+)
 
 
 @dataclass(frozen=True)
@@ -1832,6 +1841,26 @@ def execute_program(grid: np.ndarray, program: StraightLineProgram) -> np.ndarra
                 nodes=tuple(tuple(int(value) for value in node) for node in step.args["nodes"]),
             )
             out = tree.apply(out)
+            continue
+        if step.op == "worm_sight_scaled":
+            scaled = ScaledSightTree(
+                feature_set=str(step.args["feature_set"]),
+                view=str(step.args["view"]),
+                kh=int(step.args["kh"]),
+                kw=int(step.args["kw"]),
+                place=bool(step.args["place"]),
+                nodes=tuple(tuple(int(value) for value in node) for node in step.args["nodes"]),
+            )
+            out = scaled.apply(out)
+            continue
+        if step.op == "worm_sight_fold":
+            fold = FoldSightTree(
+                kh=int(step.args["kh"]),
+                kw=int(step.args["kw"]),
+                gap=int(step.args["gap"]),
+                nodes=tuple(tuple(int(value) for value in node) for node in step.args["nodes"]),
+            )
+            out = fold.apply(out)
             continue
         raise NotImplementedError(f"Execution for primitive '{step.op}' is not implemented")
     return out
@@ -3984,11 +4013,12 @@ def choose_sight_tree(pairs: list[tuple[np.ndarray, np.ndarray]]) -> SightTree |
     - With no ``full`` tree, a ``wide`` tree counts only when it is small, and then an
       ``all`` tree, also only when small.
 
-    Measured on the same 100 pairs per task. ``full`` alone: 123 trees, 52 right. ``wide``
-    first and ``all`` after it: 145 trees, 60 right, and on 600 other ARC tasks 4 gained
-    and 4 lost. This rule: 131 trees, 61 right, none lost. Where ``full`` gave no tree,
-    the 2 right ``wide`` trees had 1 and 5 nodes and the 17 wrong ones 13 or more. The 4
-    ``wide`` trees that turned a wrong ``full`` tree right replaced trees of 13 to 23 nodes.
+    Measured with ``neurogolf_worm_sight_probe.py`` on 100 generated pairs per task that the
+    fit did not read. ``full`` alone: 121 trees, 51 right. ``wide`` first and a small ``all``
+    tree after it: 142 trees, 58 right, and on 600 other ARC tasks 4 gained and 4 lost. This
+    rule: 128 trees, 59 right, none lost. Where ``full`` gave no tree, the 2 right ``wide``
+    trees had 1 and 5 nodes and the 17 wrong ones 13 or more. The 4 ``wide`` trees that turned
+    a wrong ``full`` tree right replaced trees of 13 to 23 nodes.
     """
 
     full = fit_sight_tree(pairs, "full", copy=True, max_nodes=SIGHT_MAX_NODES)
@@ -4016,6 +4046,42 @@ def _solve_bespoke_worm_sight(task: ARCTask) -> SynthesizedSolution | None:
     program = make_worm_sight_program(tree.feature_set, tree.copy, [list(node) for node in tree.nodes])
     if _program_matches_train(task, program):
         return SynthesizedSolution(program=program, family="worm_sight")
+    return None
+
+
+def _solve_bespoke_worm_sight_scaled(task: ARCTask) -> SynthesizedSolution | None:
+    """Learn a sight tree for outputs that are the input times a whole factor: each cell a block, or tiled.
+
+    The tree has to be small (``SMALL_SIGHT_MAX_NODES``). Measured on the 23 NeuroGolf tasks whose
+    output grows by a whole factor, on 100 generated pairs per task that the fit did not read: 13 trees
+    were right, and the largest of them had 11 nodes. The 4 wrong trees had 15 to 23 nodes.
+    """
+    pairs = [(ex.input, ex.output) for ex in task.train]
+    tree = fit_scaled_sight_tree(pairs, "full", max_nodes=SMALL_SIGHT_MAX_NODES)
+    if tree is None:
+        return None
+    program = make_worm_sight_scaled_program(
+        tree.feature_set, tree.view, tree.kh, tree.kw, tree.place, [list(node) for node in tree.nodes]
+    )
+    if _program_matches_train(task, program):
+        return SynthesizedSolution(program=program, family="worm_sight_scaled")
+    return None
+
+
+def _solve_bespoke_worm_sight_fold(task: ARCTask) -> SynthesizedSolution | None:
+    """Learn a tree that combines the parts of the input cell by cell, for outputs the size of one part.
+
+    The tree has to be small (``SMALL_SIGHT_MAX_NODES``). Measured on the 26 NeuroGolf tasks whose
+    input folds into parts of the output's size, on 100 generated pairs per task that the fit did not
+    read: 21 trees, 17 right. No tree had more than 9 nodes.
+    """
+    pairs = [(ex.input, ex.output) for ex in task.train]
+    tree = fit_fold_sight_tree(pairs, max_nodes=SMALL_SIGHT_MAX_NODES)
+    if tree is None:
+        return None
+    program = make_worm_sight_fold_program(tree.kh, tree.kw, tree.gap, [list(node) for node in tree.nodes])
+    if _program_matches_train(task, program):
+        return SynthesizedSolution(program=program, family="worm_sight_fold")
     return None
 
 
@@ -4370,6 +4436,16 @@ def _synthesize_from_train(task: ARCTask) -> SynthesizedSolution:
         return bespoke
 
     bespoke = _solve_bespoke_worm_sight(task)
+    if bespoke is not None:
+        return bespoke
+
+    # For outputs larger than the input by a whole factor. The families around it are for same-size tasks.
+    bespoke = _solve_bespoke_worm_sight_scaled(task)
+    if bespoke is not None:
+        return bespoke
+
+    # For outputs the size of one of the equal parts of the input.
+    bespoke = _solve_bespoke_worm_sight_fold(task)
     if bespoke is not None:
         return bespoke
 

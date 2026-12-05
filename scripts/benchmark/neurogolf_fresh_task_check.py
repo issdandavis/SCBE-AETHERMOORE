@@ -36,7 +36,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from neurogolf import solver  # noqa: E402
 from neurogolf.arc_io import ARCExample, ARCTask  # noqa: E402
 
-DEFAULT_WITHOUT = "_solve_bespoke_worm_moves,_solve_bespoke_worm_sight,_solve_bespoke_move_then_worm_sight"
+DEFAULT_WITHOUT = (
+    "_solve_bespoke_worm_moves,_solve_bespoke_worm_sight,_solve_bespoke_worm_sight_scaled,"
+    "_solve_bespoke_worm_sight_fold,_solve_bespoke_move_then_worm_sight"
+)
 
 
 def _grid(rows) -> np.ndarray:

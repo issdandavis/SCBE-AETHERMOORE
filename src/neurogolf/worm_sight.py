@@ -50,7 +50,24 @@ fixed color, keep the cell's own color, or copy a color feature (what the worm s
 along a heading, a mirror cell, the wall color, the most or least common color, a
 period, box, shift, line or nearest color). Without, a leaf is a fixed color.
 
-The tree is for tasks whose output has the size of the input.
+``SightTree`` is for tasks whose output has the size of the input.
+
+``ScaledSightTree`` is for tasks whose output is the input times a whole factor
+(kh high, kw wide). Every output cell takes the features of one input cell, and
+five place columns follow them. There are two views:
+
+    zoom      output (R, C) reads input (R // kh, C // kw): each input cell becomes
+              a block. Its place is where it is in the block: (R % kh, C % kw)
+    tile      output (R, C) reads input (R % h, C % w): the input is repeated. Its
+              place is which copy it is in: (R // h, C // w)
+
+The place columns: the place row and column (at most 9), whether each is odd, and
+``pointed``, the color of the input cell at the place (10 outside the grid).
+
+``FoldSightTree`` is for tasks whose input is kh x kw parts, each the size of the
+output, with no line or one separator line between two parts. Every output cell
+reads the same cell of each part. Its columns: the color in every part, how many
+parts are colored there, how many different colors, and the two parities.
 """
 
 from __future__ import annotations
@@ -435,46 +452,51 @@ class SightTree:
 
     def apply(self, grid: np.ndarray) -> np.ndarray:
         grid = np.asarray(grid, dtype=np.int64)
-        features = cell_features(grid, self.feature_set)
-        own = grid.ravel()
-        out = own.copy()
-        stack = [(0, np.arange(len(features)))]
-        while stack:
-            index, cells = stack.pop()
-            feature, value, yes, no = self.nodes[index]
-            if feature < 0:
-                if value < KEEP:
-                    out[cells] = value
-                elif value >= COPY:
-                    copied = features[cells, value - COPY]
-                    out[cells] = np.where(copied == OFF, own[cells], copied)
-                continue
-            match = features[cells, feature] == value
-            if match.any():
-                stack.append((yes, cells[match]))
-            if not match.all():
-                stack.append((no, cells[~match]))
-        return out.reshape(grid.shape)
+        return _run_tree(self.nodes, cell_features(grid, self.feature_set), grid.ravel()).reshape(grid.shape)
 
     def describe(self) -> str:
         """The tree as text, one node per line."""
 
-        names, _ = feature_columns(self.feature_set)
-        lines: list[str] = []
-        stack = [(0, 0)]
-        while stack:
-            index, depth = stack.pop()
-            feature, value, yes, no = self.nodes[index]
-            if feature < 0:
-                action = (
-                    f"paint {value}" if value < KEEP else "keep" if value == KEEP else f"copy {names[value - COPY]}"
-                )
-                lines.append("  " * depth + action)
-                continue
-            lines.append("  " * depth + f"{names[feature]} == {value}?")
-            stack.append((no, depth + 1))
-            stack.append((yes, depth + 1))
-        return "\n".join(lines)
+        return _describe(self.nodes, feature_columns(self.feature_set)[0])
+
+
+def _run_tree(nodes: tuple[tuple[int, int, int, int], ...], features: np.ndarray, own: np.ndarray) -> np.ndarray:
+    """The output color of every feature row. ``own`` is the color that a KEEP leaf gives."""
+
+    out = own.copy()
+    stack = [(0, np.arange(len(features)))]
+    while stack:
+        index, cells = stack.pop()
+        feature, value, yes, no = nodes[index]
+        if feature < 0:
+            if value < KEEP:
+                out[cells] = value
+            elif value >= COPY:
+                copied = features[cells, value - COPY]
+                out[cells] = np.where(copied == OFF, own[cells], copied)
+            continue
+        match = features[cells, feature] == value
+        if match.any():
+            stack.append((yes, cells[match]))
+        if not match.all():
+            stack.append((no, cells[~match]))
+    return out
+
+
+def _describe(nodes: tuple[tuple[int, int, int, int], ...], names: list[str]) -> str:
+    lines: list[str] = []
+    stack = [(0, 0)]
+    while stack:
+        index, depth = stack.pop()
+        feature, value, yes, no = nodes[index]
+        if feature < 0:
+            action = f"paint {value}" if value < KEEP else "keep" if value == KEEP else f"copy {names[value - COPY]}"
+            lines.append("  " * depth + action)
+            continue
+        lines.append("  " * depth + f"{names[feature]} == {value}?")
+        stack.append((no, depth + 1))
+        stack.append((yes, depth + 1))
+    return "\n".join(lines)
 
 
 def _best_split(features: np.ndarray, labels: np.ndarray, weights: np.ndarray, classes: int) -> tuple[int, int]:
@@ -550,6 +572,15 @@ def fit_sight_tree(pairs, feature_set: str = "full", copy: bool = True, max_node
         targets.append(target.ravel())
     if not blocks:
         return None
+    nodes = _fit_nodes(blocks, targets, feature_columns(feature_set)[1], copy, max_nodes)
+    return None if nodes is None else SightTree(feature_set=feature_set, copy=copy, nodes=nodes)
+
+
+def _fit_nodes(
+    blocks: list[np.ndarray], targets: list[np.ndarray], color_columns: list[int], copy: bool, max_nodes: int
+) -> tuple[tuple[int, int, int, int], ...] | None:
+    """Fit the nodes of a tree that gives every target color from its feature row. None if it cannot."""
+
     rows = np.concatenate([np.concatenate(blocks), np.concatenate(targets)[:, None]], axis=1)
     rows, weights = np.unique(rows, axis=0, return_counts=True)
     features, labels = rows[:, :-1], rows[:, -1]
@@ -557,7 +588,6 @@ def fit_sight_tree(pairs, feature_set: str = "full", copy: bool = True, max_node
         return None  # the same features with two different colors
     weights = weights.astype(np.float64)
 
-    _, color_columns = feature_columns(feature_set)
     accepted = _accepted_actions(features, labels, color_columns, copy)
     primary, order = _cover_order(accepted, weights)
     rank = np.full(accepted.shape[1], len(order), dtype=np.int64)
@@ -586,4 +616,238 @@ def fit_sight_tree(pairs, feature_set: str = "full", copy: bool = True, max_node
         nodes.append((feature, value, -1, -1))
         stack.append((members[~match], index, 2))
         stack.append((members[match], index, 1))
-    return SightTree(feature_set=feature_set, copy=copy, nodes=tuple(nodes))
+    return tuple(nodes)
+
+
+# --- outputs that are the input times a whole factor ----------------------------------------------
+
+SCALE_VIEWS = ("zoom", "tile")
+PLACE_NAMES = ("place_row", "place_col", "place_row_odd", "place_col_odd", "pointed")
+
+
+def whole_ratio(pairs) -> tuple[int, int] | None:
+    """(kh, kw) when every output is kh times as high and kw times as wide as its input.
+
+    None when a pair has no whole ratio, when the pairs do not share one, and for (1, 1).
+    """
+
+    found: set[tuple[int, int]] = set()
+    for grid, target in pairs:
+        shape, out_shape = np.shape(grid), np.shape(target)
+        if len(shape) != 2 or len(out_shape) != 2 or not shape[0] or not shape[1]:
+            return None
+        if out_shape[0] % shape[0] or out_shape[1] % shape[1] or not out_shape[0] or not out_shape[1]:
+            return None
+        found.add((out_shape[0] // shape[0], out_shape[1] // shape[1]))
+    if len(found) != 1 or (1, 1) in found:
+        return None
+    return found.pop()
+
+
+def scaled_feature_columns(feature_set: str, place: bool = True) -> tuple[list[str], list[int]]:
+    """The column names of a scaled table, and the indices of the columns that hold a color."""
+
+    names, colors = feature_columns(feature_set)
+    if place:
+        colors = colors + [len(names) + PLACE_NAMES.index("pointed")]
+        names = names + list(PLACE_NAMES)
+    return names, colors
+
+
+def scaled_features(grid: np.ndarray, feature_set: str, view: str, kh: int, kw: int, place: bool = True) -> np.ndarray:
+    """Feature rows for every cell of an output kh times as high and kw times as wide as ``grid``, in row order.
+
+    ``place=False`` leaves the five place columns out (the control).
+    """
+
+    grid = np.asarray(grid, dtype=np.int64)
+    h, w = grid.shape
+    width = len(feature_columns(feature_set)[0])
+    base = cell_features(grid, feature_set).reshape(h, w, width)
+    rows, cols = np.meshgrid(np.arange(h * kh), np.arange(w * kw), indexing="ij")
+    if view == "zoom":
+        source_r, source_c, place_r, place_c = rows // kh, cols // kw, rows % kh, cols % kw
+    elif view == "tile":
+        source_r, source_c, place_r, place_c = rows % h, cols % w, rows // h, cols // w
+    else:
+        raise ValueError(f"unknown view {view!r}")
+    features = base[source_r, source_c].reshape(-1, width)
+    if not place:
+        return features
+    inside = (place_r < h) & (place_c < w)
+    pointed = np.where(inside, grid[np.minimum(place_r, h - 1), np.minimum(place_c, w - 1)], OFF)
+    columns = [np.minimum(place_r, 9), np.minimum(place_c, 9), place_r % 2, place_c % 2, pointed]
+    return np.concatenate([features, np.stack([column.ravel() for column in columns], axis=1)], axis=1)
+
+
+@dataclass(frozen=True)
+class ScaledSightTree:
+    """A sight tree for an output that is the input times (kh, kw). Leaves are those of ``SightTree`` with copy.
+
+    KEEP gives the color of the input cell that the output cell reads.
+    """
+
+    feature_set: str
+    view: str
+    kh: int
+    kw: int
+    place: bool
+    nodes: tuple[tuple[int, int, int, int], ...]
+
+    @property
+    def name(self) -> str:
+        return f"worm_sight_{self.feature_set}_{self.view}_{self.kh}x{self.kw}"
+
+    def apply(self, grid: np.ndarray) -> np.ndarray:
+        grid = np.asarray(grid, dtype=np.int64)
+        h, w = grid.shape
+        features = scaled_features(grid, self.feature_set, self.view, self.kh, self.kw, self.place)
+        return _run_tree(self.nodes, features, features[:, 0].copy()).reshape(h * self.kh, w * self.kw)
+
+    def describe(self) -> str:
+        """The tree as text, one node per line."""
+
+        return _describe(self.nodes, scaled_feature_columns(self.feature_set, self.place)[0])
+
+
+def fit_scaled_sight_tree(
+    pairs, feature_set: str = "full", max_nodes: int = 4000, place: bool = True
+) -> ScaledSightTree | None:
+    """Fit a tree that gives every output cell of every pair, for outputs that are the input times a whole factor.
+
+    Both views are fitted. The tree with fewer nodes is returned, ``zoom`` on a tie. None if the pairs have no
+    shared whole ratio, or no view gives a tree of at most ``max_nodes`` nodes.
+    """
+
+    pairs = [(np.asarray(grid, dtype=np.int64), np.asarray(target, dtype=np.int64)) for grid, target in pairs]
+    ratio = whole_ratio(pairs)
+    if ratio is None:
+        return None
+    kh, kw = ratio
+    color_columns = scaled_feature_columns(feature_set, place)[1]
+    targets = [target.ravel() for _, target in pairs]
+    best: ScaledSightTree | None = None
+    for view in SCALE_VIEWS:
+        blocks = [scaled_features(grid, feature_set, view, kh, kw, place) for grid, _ in pairs]
+        limit = max_nodes if best is None else len(best.nodes) - 1
+        nodes = _fit_nodes(blocks, targets, color_columns, True, limit)
+        if nodes is not None:
+            best = ScaledSightTree(feature_set=feature_set, view=view, kh=kh, kw=kw, place=place, nodes=nodes)
+    return best
+
+
+# --- outputs that combine the parts of the input, cell by cell ------------------------------------
+
+MAX_PARTS = 12
+FOLD_NAMES = ("colored_parts", "part_colors", "row2", "col2")
+
+
+def shared_folds(pairs) -> list[tuple[int, int, int]]:
+    """Every (kh, kw, gap) that cuts each input into kh x kw parts of its output's size.
+
+    ``gap`` is the number of lines between two parts: 0, or 1 for a separator line. A fold
+    has 2 to ``MAX_PARTS`` parts. The list is sorted. It is empty when the pairs share no fold.
+    """
+
+    found: set[tuple[int, int, int]] | None = None
+    for grid, target in pairs:
+        shape, out_shape = np.shape(grid), np.shape(target)
+        if len(shape) != 2 or len(out_shape) != 2 or 0 in shape or 0 in out_shape:
+            return []
+        here: set[tuple[int, int, int]] = set()
+        for gap in (0, 1):
+            if (shape[0] + gap) % (out_shape[0] + gap) or (shape[1] + gap) % (out_shape[1] + gap):
+                continue
+            kh, kw = (shape[0] + gap) // (out_shape[0] + gap), (shape[1] + gap) // (out_shape[1] + gap)
+            if 2 <= kh * kw <= MAX_PARTS:
+                here.add((kh, kw, gap))
+        found = here if found is None else found & here
+        if not found:
+            return []
+    return sorted(found or ())
+
+
+def fold_feature_columns(kh: int, kw: int) -> tuple[list[str], list[int]]:
+    """The column names of a fold table, and the indices of the columns that hold a color."""
+
+    parts = kh * kw
+    return [f"part{k}" for k in range(parts)] + list(FOLD_NAMES), list(range(parts))
+
+
+def fold_features(grid: np.ndarray, kh: int, kw: int, gap: int) -> tuple[np.ndarray, tuple[int, int]] | None:
+    """Feature rows for every output cell, in row order, and the output shape. None if the grid does not fold.
+
+    Columns: the color of the cell in every part (parts in row order), how many parts are colored
+    there (not 0; at most 9), how many different colors they have, the parity of the row and of the column.
+    """
+
+    grid = np.asarray(grid, dtype=np.int64)
+    h, w = grid.shape
+    if (h + gap) % kh or (w + gap) % kw:
+        return None
+    oh, ow = (h + gap) // kh - gap, (w + gap) // kw - gap
+    if oh <= 0 or ow <= 0:
+        return None
+    parts = [
+        grid[i * (oh + gap) : i * (oh + gap) + oh, j * (ow + gap) : j * (ow + gap) + ow]
+        for i in range(kh)
+        for j in range(kw)
+    ]
+    stack = np.stack(parts, axis=2)
+    colored = (stack != 0).sum(axis=2)
+    colors = np.stack([(stack == color).any(axis=2) for color in range(1, 10)], axis=2).sum(axis=2)
+    rows, cols = np.meshgrid(np.arange(oh), np.arange(ow), indexing="ij")
+    columns = [np.minimum(colored, 9), colors, rows % 2, cols % 2]
+    table = np.concatenate([stack.reshape(oh * ow, -1), np.stack([c.ravel() for c in columns], axis=1)], axis=1)
+    return table, (oh, ow)
+
+
+@dataclass(frozen=True)
+class FoldSightTree:
+    """A tree for an output that combines kh x kw parts of the input, cell by cell.
+
+    A leaf paints a fixed color, keeps the color of the first part, or copies the color of one part.
+    """
+
+    kh: int
+    kw: int
+    gap: int
+    nodes: tuple[tuple[int, int, int, int], ...]
+
+    @property
+    def name(self) -> str:
+        return f"worm_sight_fold_{self.kh}x{self.kw}_gap{self.gap}"
+
+    def apply(self, grid: np.ndarray) -> np.ndarray:
+        grid = np.asarray(grid, dtype=np.int64)
+        made = fold_features(grid, self.kh, self.kw, self.gap)
+        if made is None:
+            return grid  # the grid does not fold: there are no parts to combine
+        features, shape = made
+        return _run_tree(self.nodes, features, features[:, 0].copy()).reshape(shape)
+
+    def describe(self) -> str:
+        """The tree as text, one node per line."""
+
+        return _describe(self.nodes, fold_feature_columns(self.kh, self.kw)[0])
+
+
+def fit_fold_sight_tree(pairs, max_nodes: int = 4000) -> FoldSightTree | None:
+    """Fit a tree that gives every output cell of every pair from the parts of the input.
+
+    Every shared fold is fitted. The tree with the fewest nodes is returned, the first fold in sorted
+    order on a tie. None if the pairs share no fold, or no fold gives a tree of at most ``max_nodes`` nodes.
+    """
+
+    pairs = [(np.asarray(grid, dtype=np.int64), np.asarray(target, dtype=np.int64)) for grid, target in pairs]
+    targets = [target.ravel() for _, target in pairs]
+    best: FoldSightTree | None = None
+    for kh, kw, gap in shared_folds(pairs):
+        tables = [fold_features(grid, kh, kw, gap) for grid, _ in pairs]
+        if any(made is None or made[1] != target.shape for made, (_, target) in zip(tables, pairs)):
+            continue
+        limit = max_nodes if best is None else len(best.nodes) - 1
+        nodes = _fit_nodes([made[0] for made in tables], targets, list(range(kh * kw)), True, limit)
+        if nodes is not None:
+            best = FoldSightTree(kh=kh, kw=kw, gap=gap, nodes=nodes)
+    return best

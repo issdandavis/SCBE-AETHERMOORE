@@ -86,6 +86,8 @@ ALLOWED_PRIMITIVES = frozenset(
         # Worm families (neurogolf.worm_moves, neurogolf.worm_sight)
         "worm_grow",
         "worm_sight_tree",
+        "worm_sight_scaled",
+        "worm_sight_fold",
     }
 )
 
@@ -780,3 +782,25 @@ def make_worm_sight_program(feature_set: str, copy: bool, nodes: list[list[int]]
         name="worm_sight",
         steps=(IRStep(op="worm_sight_tree", args={"feature_set": feature_set, "copy": copy, "nodes": nodes}),),
     )
+
+
+def make_worm_sight_scaled_program(
+    feature_set: str, view: str, kh: int, kw: int, place: bool, nodes: list[list[int]]
+) -> StraightLineProgram:
+    """A sight tree for an output kh times as high and kw times as wide as the input (neurogolf.worm_sight).
+
+    view: ``zoom`` (each input cell becomes a block) or ``tile`` (the input is repeated).
+    nodes: [feature, value, yes, no] for a test, [-1, action, -1, -1] for a leaf.
+    """
+    args = {"feature_set": feature_set, "view": view, "kh": kh, "kw": kw, "place": place, "nodes": nodes}
+    return StraightLineProgram(name="worm_sight_scaled", steps=(IRStep(op="worm_sight_scaled", args=args),))
+
+
+def make_worm_sight_fold_program(kh: int, kw: int, gap: int, nodes: list[list[int]]) -> StraightLineProgram:
+    """A tree that combines kh x kw parts of the input, cell by cell (neurogolf.worm_sight).
+
+    gap: the number of lines between two parts, 0 or 1 (a separator line).
+    nodes: [feature, value, yes, no] for a test, [-1, action, -1, -1] for a leaf.
+    """
+    args = {"kh": kh, "kw": kw, "gap": gap, "nodes": nodes}
+    return StraightLineProgram(name="worm_sight_fold", steps=(IRStep(op="worm_sight_fold", args=args),))

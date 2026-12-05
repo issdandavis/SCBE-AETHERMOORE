@@ -546,3 +546,225 @@ def test_describe_names_every_node(feature_set: str) -> None:
 
     assert tree is not None
     assert len(tree.describe().splitlines()) == len(tree.nodes)
+
+
+# --- outputs that are the input times a whole factor ----------------------------------------------
+
+
+def _mirror_beside(rng) -> tuple[np.ndarray, np.ndarray]:
+    """The input, and its left-right mirror image to the right of it."""
+    grid = rng.integers(0, 4, size=(int(rng.integers(3, 6)), int(rng.integers(3, 6))))
+    return grid, np.concatenate([grid, grid[:, ::-1]], axis=1)
+
+
+def _top_row_blocks(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Every cell becomes a block 2 high and 3 wide. Only the top row of the block has the cell's color."""
+    grid = rng.integers(0, 5, size=(int(rng.integers(2, 5)), int(rng.integers(2, 5))))
+    target = np.zeros((grid.shape[0] * 2, grid.shape[1] * 3), dtype=np.int64)
+    target[0::2, :] = np.repeat(grid, 3, axis=1)
+    return grid, target
+
+
+def _copies_of_itself(rng) -> tuple[np.ndarray, np.ndarray]:
+    """A 3x3 grid of one color. A colored cell becomes a copy of the whole grid, any other cell an empty block."""
+    color = int(rng.integers(1, 10))
+    mask = rng.random((3, 3)) < 0.5
+    mask[int(rng.integers(0, 3)), int(rng.integers(0, 3))] = True
+    grid = mask * color
+    return grid, np.kron(mask, grid)
+
+
+def test_whole_ratio_is_the_shared_factor_or_nothing() -> None:
+    rng = np.random.default_rng(1)
+    blocks = [_top_row_blocks(rng) for _ in range(3)]
+    beside = [_mirror_beside(rng) for _ in range(3)]
+    grid = rng.integers(0, 3, size=(3, 3))
+
+    assert sight.whole_ratio(blocks) == (2, 3)
+    assert sight.whole_ratio(beside) == (1, 2)
+    assert sight.whole_ratio(blocks + beside) is None  # two ratios
+    assert sight.whole_ratio([(grid, grid)]) is None  # the same size is for SightTree
+    assert sight.whole_ratio([(grid, np.zeros((4, 4), dtype=np.int64))]) is None  # 3 does not divide 4
+    assert sight.whole_ratio([(np.zeros((6, 6), dtype=np.int64), grid)]) is None  # smaller, not larger
+
+
+def test_the_place_columns_say_where_an_output_cell_is() -> None:
+    grid = _grid([[1, 2], [3, 0]])
+    names, colors = sight.scaled_feature_columns("near")
+    at = {name: names.index(name) for name in sight.PLACE_NAMES}
+
+    zoom = sight.scaled_features(grid, "near", "zoom", 2, 3).reshape(4, 6, len(names))
+    assert zoom[:, :, 0].tolist() == np.repeat(np.repeat(grid, 2, axis=0), 3, axis=1).tolist()  # the cell it reads
+    assert zoom[:, :, at["place_row"]].tolist() == [[0] * 6, [1] * 6, [0] * 6, [1] * 6]
+    assert zoom[:, :, at["place_col"]].tolist() == [[0, 1, 2, 0, 1, 2]] * 4
+    assert zoom[:, :, at["place_col_odd"]].tolist() == [[0, 1, 0, 0, 1, 0]] * 4
+    # pointed is the input cell at the place. Column 2 is outside a grid 2 wide.
+    assert zoom[:, :, at["pointed"]].tolist() == [[1, 2, 10, 1, 2, 10], [3, 0, 10, 3, 0, 10]] * 2
+
+    tile = sight.scaled_features(grid, "near", "tile", 2, 3).reshape(4, 6, len(names))
+    assert tile[:, :, 0].tolist() == np.tile(grid, (2, 3)).tolist()
+    assert tile[:, :, at["place_row"]].tolist() == [[0] * 6, [0] * 6, [1] * 6, [1] * 6]
+    assert tile[:, :, at["place_col"]].tolist() == [[0, 0, 1, 1, 2, 2]] * 4
+    assert tile[:, :, at["pointed"]].tolist() == [[1, 1, 2, 2, 10, 10]] * 2 + [[3, 3, 0, 0, 10, 10]] * 2
+
+    assert at["pointed"] in colors and at["place_row"] not in colors
+    assert sight.scaled_features(grid, "near", "zoom", 2, 3, place=False).shape == (24, len(names) - 5)
+    with pytest.raises(ValueError):
+        sight.scaled_features(grid, "near", "shear", 2, 3)
+
+
+@pytest.mark.parametrize(
+    ("make", "seed", "view"),
+    [(_mirror_beside, 51, "tile"), (_top_row_blocks, 52, "zoom"), (_copies_of_itself, 53, "zoom")],
+)
+def test_a_scaled_tree_learns_a_rule_for_a_larger_output(make, seed: int, view: str) -> None:
+    fit, held_out = _fits(make, seed, 4)
+
+    tree = sight.fit_scaled_sight_tree(fit, "full", max_nodes=11)
+
+    assert tree is not None and tree.view == view
+    assert _held_out_right(tree, held_out)
+    assert len(tree.describe().splitlines()) == len(tree.nodes)
+    # The control: without the place columns two output cells that read one input cell look the same.
+    control = sight.fit_scaled_sight_tree(fit, "full", max_nodes=25, place=False)
+    assert control is None or not _held_out_right(control, held_out)
+    # A tree for one rule is wrong on another rule: the grading can fail.
+    other, _ = _fits(_top_row_blocks if make is not _top_row_blocks else _mirror_beside, seed, 4)
+    assert not _held_out_right(tree, other)
+
+
+def test_a_scaled_tree_refuses_what_it_is_not_for() -> None:
+    rng = np.random.default_rng(54)
+    grid = rng.integers(0, 3, size=(4, 4))
+
+    assert sight.fit_scaled_sight_tree([(grid, np.where(grid == 1, 2, grid))]) is None  # the same size
+    assert sight.fit_scaled_sight_tree([_top_row_blocks(rng), _mirror_beside(rng)]) is None  # two ratios
+    # The same input with two outputs: no tree can give both.
+    assert sight.fit_scaled_sight_tree([(grid, np.zeros((8, 8), dtype=np.int64)), (grid, np.ones((8, 8)))]) is None
+
+
+def test_the_solver_returns_a_scaled_tree_and_runs_it() -> None:
+    fit, held_out = _fits(_top_row_blocks, 52, 4)
+
+    solution = synthesize_program(_task(fit))
+
+    assert solution.family == "worm_sight_scaled"
+    step = solution.program.steps[0]
+    assert step.op == "worm_sight_scaled" and (step.args["view"], step.args["kh"], step.args["kw"]) == ("zoom", 2, 3)
+    for grid, target in held_out:
+        assert np.array_equal(execute_program(grid, solution.program), target)
+
+
+def test_the_solver_does_not_return_a_large_scaled_tree() -> None:
+    from neurogolf.solver import SMALL_SIGHT_MAX_NODES, _solve_bespoke_worm_sight_scaled
+
+    rng = np.random.default_rng(55)
+    # Random outputs: only a large tree can fit them.
+    pairs = [(rng.integers(0, 4, size=(4, 4)), rng.integers(0, 4, size=(8, 8))) for _ in range(2)]
+    tree = sight.fit_scaled_sight_tree(pairs, "full")
+    assert tree is not None and len(tree.nodes) > SMALL_SIGHT_MAX_NODES
+    assert _solve_bespoke_worm_sight_scaled(_task(pairs)) is None
+
+
+# --- outputs that combine the parts of the input, cell by cell ------------------------------------
+
+
+def _left_over_right(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Two parts side by side with a separator column. The left part lies on the right part."""
+    h, w = int(rng.integers(3, 6)), int(rng.integers(3, 6))
+    left = rng.integers(1, 5, size=(h, w)) * (rng.random((h, w)) < 0.4)
+    right = rng.integers(5, 9, size=(h, w)) * (rng.random((h, w)) < 0.6)
+    grid = np.concatenate([left, np.full((h, 1), 9), right], axis=1)
+    return grid, np.where(left != 0, left, right)
+
+
+def _two_of_three(rng) -> tuple[np.ndarray, np.ndarray]:
+    """Three parts on top of each other, no separator. A cell is 5 where exactly two parts are colored."""
+    h, w = int(rng.integers(3, 6)), int(rng.integers(3, 6))
+    parts = [rng.integers(1, 4, size=(h, w)) * (rng.random((h, w)) < 0.5) for _ in range(3)]
+    colored = sum((part != 0).astype(np.int64) for part in parts)
+    return np.concatenate(parts, axis=0), np.where(colored == 2, 5, 0)
+
+
+def test_shared_folds_lists_the_cuts_that_every_pair_allows() -> None:
+    rng = np.random.default_rng(61)
+    beside = [_left_over_right(rng) for _ in range(3)]
+    stacked = [_two_of_three(rng) for _ in range(3)]
+    grid = rng.integers(0, 3, size=(3, 3))
+    one = np.zeros((1, 1), dtype=np.int64)
+
+    assert sight.shared_folds(beside) == [(1, 2, 1)]
+    assert sight.shared_folds(stacked) == [(3, 1, 0)]
+    assert sight.shared_folds(beside + stacked) == []  # no fold fits both
+    assert sight.shared_folds([(grid, grid)]) == []  # one part is not a fold
+    # A 3x3 grid gives a 1x1 output two ways: 9 parts, or the 4 corners around a separator cross.
+    assert sight.shared_folds([(grid, one)]) == [(2, 2, 1), (3, 3, 0)]
+    assert sight.shared_folds([(np.zeros((20, 20), dtype=np.int64), one)]) == []  # more than 12 parts
+
+
+def test_the_fold_columns_hold_what_their_names_say() -> None:
+    grid = _grid([[1, 0, 9, 0, 0], [2, 3, 9, 2, 0]])
+    names, colors = sight.fold_feature_columns(1, 2)
+    table, shape = sight.fold_features(grid, 1, 2, 1)
+    column = {name: table[:, names.index(name)].tolist() for name in names}
+
+    assert shape == (2, 2) and colors == [0, 1]
+    assert column["part0"] == [1, 0, 2, 3] and column["part1"] == [0, 0, 2, 0]
+    assert column["colored_parts"] == [1, 0, 2, 1]
+    assert column["part_colors"] == [1, 0, 1, 1]  # the cell with 2 and 2 has one color
+    assert column["row2"] == [0, 0, 1, 1] and column["col2"] == [0, 1, 0, 1]
+    assert sight.fold_features(grid, 1, 2, 0) is None  # 5 columns are not two parts without a separator
+    assert sight.fold_features(grid, 3, 1, 0) is None
+
+
+@pytest.mark.parametrize(
+    ("make", "other", "seed"), [(_left_over_right, _two_of_three, 62), (_two_of_three, _left_over_right, 63)]
+)
+def test_a_fold_tree_learns_how_the_parts_combine(make, other, seed: int) -> None:
+    fit, held_out = _fits(make, seed, 4)
+
+    tree = sight.fit_fold_sight_tree(fit, max_nodes=11)
+
+    assert tree is not None
+    assert _held_out_right(tree, held_out)
+    assert len(tree.describe().splitlines()) == len(tree.nodes)
+    # A tree for one rule is wrong on another rule: the grading can fail.
+    assert not _held_out_right(tree, _fits(other, seed, 4)[1])
+    # A grid that does not fold comes back as it is: 4 is not 2 parts and a separator, and not 3 parts.
+    odd = np.arange(16).reshape(4, 4) % 3
+    assert sight.fold_features(odd, tree.kh, tree.kw, tree.gap) is None
+    assert np.array_equal(tree.apply(odd), odd)
+
+
+def test_a_fold_tree_refuses_what_it_is_not_for() -> None:
+    rng = np.random.default_rng(64)
+    grid = rng.integers(0, 3, size=(4, 4))
+    wide = rng.integers(0, 3, size=(3, 6))
+
+    assert sight.fit_fold_sight_tree([(grid, np.where(grid == 1, 2, grid))]) is None  # the same size
+    assert sight.fit_fold_sight_tree([_left_over_right(rng), _two_of_three(rng)]) is None  # no shared fold
+    # The same input with two outputs: no tree can give both.
+    assert sight.fit_fold_sight_tree([(wide, np.zeros((3, 3), dtype=np.int64)), (wide, np.ones((3, 3)))]) is None
+
+
+def test_the_solver_returns_a_fold_tree_and_runs_it() -> None:
+    fit, held_out = _fits(_two_of_three, 63, 4)
+
+    solution = synthesize_program(_task(fit))
+
+    assert solution.family == "worm_sight_fold"
+    step = solution.program.steps[0]
+    assert step.op == "worm_sight_fold" and (step.args["kh"], step.args["kw"], step.args["gap"]) == (3, 1, 0)
+    for grid, target in held_out:
+        assert np.array_equal(execute_program(grid, solution.program), target)
+
+
+def test_the_solver_does_not_return_a_large_fold_tree() -> None:
+    from neurogolf.solver import SMALL_SIGHT_MAX_NODES, _solve_bespoke_worm_sight_fold
+
+    rng = np.random.default_rng(65)
+    # Random outputs over 6 parts with many colors: only a large tree can fit them.
+    pairs = [(rng.integers(0, 6, size=(6, 9)), rng.integers(0, 6, size=(3, 3))) for _ in range(3)]
+    tree = sight.fit_fold_sight_tree(pairs)
+    assert tree is not None and len(tree.nodes) > SMALL_SIGHT_MAX_NODES
+    assert _solve_bespoke_worm_sight_fold(_task(pairs)) is None
