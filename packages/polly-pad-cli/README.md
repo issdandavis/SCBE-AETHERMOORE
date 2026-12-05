@@ -1,6 +1,6 @@
 # scbe-polly-pad-cli
 
-> A terminal workspace that remembers. Task state, model routing, and a tamper-evident record of everything an AI operator did in your project.
+> A terminal workspace that remembers. Task state, model routing, and a locally hash-chained record of what an AI operator did in your project.
 
 [![npm](https://img.shields.io/npm/v/scbe-polly-pad-cli.svg)](https://www.npmjs.com/package/scbe-polly-pad-cli)
 [![node](https://img.shields.io/node/v/scbe-polly-pad-cli.svg)](https://nodejs.org)
@@ -12,7 +12,7 @@ Shell sessions forget. Polly does not.
 
 - **Keeps task state across sessions** — close the terminal, come back, the work is still there.
 - **Routes prompts to whichever model you want** — local, free, or your own key.
-- **Writes a hash-chained audit trail** — every run leaves a receipt, and tampering breaks the chain.
+- **Writes a hash-chained audit trail** — every run leaves a receipt, and partial or accidental edits break the chain.
 
 Use it when you want a record of what an AI actually did in a repo, not just what it said.
 
@@ -35,7 +35,7 @@ polly init my-project          # create the workspace
 polly task add "first task"    # add work
 polly ask "what should I start with?"
 polly snapshot                # save a recoverable checkpoint
-polly audit verify             # prove nothing was tampered with
+polly audit verify             # check the local ledger's hash-chain consistency
 ```
 
 Expected output from `polly audit verify`:
@@ -44,7 +44,10 @@ Expected output from `polly audit verify`:
 audit chain OK — 4 entries, head 9f2c1a...
 ```
 
-If that says anything other than OK, the record was altered. That is the whole point of the command.
+If that says anything other than OK, the local record is inconsistent. An OK
+result proves only that the files agree with their current unkeyed hash chain.
+It does not authenticate the chain against a trusted external head, signature,
+or transparency log.
 
 ## Where state lives
 
@@ -56,7 +59,7 @@ Everything is under `.polly/` in the current project — plain files, no databas
 | `.polly/runs/` | saved model and recipe runs |
 | `.polly/snapshots/` | validated pad + runs + audit snapshots |
 | `.polly/recovery/` | pre-restore state preserved automatically |
-| `.polly/audit.jsonl` | append-only, hash-chained receipts |
+| `.polly/audit.jsonl` | hash-chained local receipts; Polly appends during normal operation |
 
 ## Command reference
 
@@ -79,7 +82,11 @@ Everything is under `.polly/` in the current project — plain files, no databas
 
 - **Local by default.** State is files in your project; nothing is uploaded unless you route a prompt to a remote model.
 - **`--dry-run` shows the plan without executing it.** Use it before anything destructive.
-- **The audit chain is append-only.** `polly audit verify` fails loudly if history was edited — it cannot be silently rewritten.
+- **The audit check has a deliberate boundary.** `polly audit verify` detects
+  broken links, partial edits, and accidental corruption. Because the chain is
+  local and unkeyed, a writer with full workspace access can rewrite the entire
+  ledger and recompute every hash. Use an externally stored signed head or
+  transparency service when hostile-writer resistance is required.
 - **Restore is guarded.** Inspect with `polly snapshot show <id>` or preview with
   `--dry-run`; an actual restore requires `--yes`. Polly first copies the current
   pad, runs, and raw audit ledger into `.polly/recovery/`.
@@ -98,7 +105,9 @@ Pads, tasks, runs, and audit events must also match their declared schemas.
 1. **`polly task submit --json`** is the machine surface. Parse that, not the human output.
 2. **`--dry-run` first** on anything with side effects, then run for real.
 3. **Cite the receipt id** from the run when you report completion — it is checkable.
-4. **`polly audit verify` before you trust prior state.** If the chain is broken, previous session claims are not reliable.
+4. **`polly audit verify` before you use prior state.** A broken chain makes the
+   history unreliable; an intact local chain establishes consistency, not
+   external authenticity.
 5. **Runs are marked non-promotable until reviewed.** Do not restate their output as fact.
 
 ## Troubleshooting

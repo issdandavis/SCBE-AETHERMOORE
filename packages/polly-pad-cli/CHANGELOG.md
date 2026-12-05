@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.3 - 2026-12-05
+
+- Correct the audit documentation to state the exact guarantee: the local,
+  unkeyed hash chain detects broken links, partial edits, and accidental
+  corruption, but does not prevent a full-workspace writer from rebuilding the
+  ledger and recomputing its hashes.
+
 ## 0.2.2 - 2026-12-05
 
 - Make snapshots recoverable: each new snapshot contains the pad, runs, a

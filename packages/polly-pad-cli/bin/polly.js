@@ -12,7 +12,7 @@ const { TaskApiClient } = require('../lib/task-api-client');
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 const SCHEMA_PAD = 'polly_pad_v1';
 const SCHEMA_RUN = 'polly_run_v1';
 const SCHEMA_AUDIT = 'polly_audit_receipt_v1';
