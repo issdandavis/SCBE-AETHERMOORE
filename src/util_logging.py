@@ -60,7 +60,8 @@ class JSONFormatter(logging.Formatter):
         return json.dumps(entry, ensure_ascii=False)
 
 
-def get_logger(name, tongue=None, layer=None, level=logging.INFO):
+def get_logger(name, *args, tongue=None, layer=None, level=logging.INFO, **kwargs):
+    # Extra *args/**kwargs accepted for call-site compatibility across logging variants.
     """Get a configured SCBE logger.
 
     Args:

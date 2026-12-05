@@ -1,9 +1,10 @@
+from typing import Any
 import logging
 import sys
 from pathlib import Path
 
 
-def get_logger(name: str, level: int = logging.INFO, log_file: str | None = None) -> logging.Logger:
+def get_logger(name: str, *args: Any, level: int = logging.INFO, log_file: str | None = None, **kwargs: Any) -> logging.Logger:
     logger = logging.getLogger(name)
     if logger.handlers:
         return logger
