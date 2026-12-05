@@ -66,7 +66,7 @@ def _resolve_version() -> str:
 
         return _pkg_version("scbe-aethermoore")
     except Exception:
-        return "4.3.2"
+        return "4.3.5"
 
 
 VERSION = _resolve_version()

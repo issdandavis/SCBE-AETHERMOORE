@@ -101,6 +101,23 @@
 - **geoseed transfer recorder**: implemented the audit API that `tests/test_geoseed_transfer_recorder.py` specified but was never wired (`normalize_tongue`, case/space-tolerant `record`, `record_batch` accepting mappings and returning events, `mean_hop_distance(include_self=)`, `TransferEvent.to_dict`, audit-shaped `to_dict` with `summary`/`events`). The full Python suite collects again.
 - **flake8**: repository is now flake8-clean (`--max-line-length 120`); fixed F821 undefined-name bugs and F541/F841/E401/E501 violations across `src/`, `tests/`, and `hydra/`.
 
+## [4.3.5] - 2026-12-05
+
+Patch release for the npm package surface and the governed 14-layer runtime.
+The prior 4.3.3 and 4.3.4 registry releases were not given separate headings in
+this file; 4.3.5 restores an explicit release boundary.
+
+### Fixed
+
+- Exported `scbe-aethermoore/pipeline14` and `./package.json`, and made the
+  runtime `VERSION` come from the package manifest instead of the stale
+  `4.3.0` literal.
+- Repaired Möbius addition, phase/rotation wiring, calibrated references,
+  Layer 12 directionality, decision-label parity, and browser risk settling.
+- Removed dead source maps from the npm tarball and expanded the clean-consumer
+  gate to load every public export in CommonJS and ESM.
+- Synchronized the npm, Python, and source-fallback versions at `4.3.5`.
+
 ## [4.2.1] - 2026-06-02
 
 Versions 4.1.4 through 4.2.1 shipped as a consolidated bundle (PR #2069); this entry covers the delta since 4.1.3.

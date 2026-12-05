@@ -1,6 +1,6 @@
 {
   "name": "scbe-aethermoore",
-  "version": "4.3.4",
+  "version": "4.3.5",
   "description": "SCBE-AETHERMOORE: Hyperbolic Geometry-Based Security with 14-Layer Architecture",
   "author": "Issac Daniel Davis <issdandavis@gmail.com>",
   "license": "MIT OR Apache-2.0",
@@ -352,6 +352,7 @@
     "ws": "^8.20.0"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "fast-xml-parser": "^5.7.1",
     "typescript": "^6.0.2",
     "qs": "^6.15.2",
