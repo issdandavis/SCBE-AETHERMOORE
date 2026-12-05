@@ -101,6 +101,24 @@
 - **geoseed transfer recorder**: implemented the audit API that `tests/test_geoseed_transfer_recorder.py` specified but was never wired (`normalize_tongue`, case/space-tolerant `record`, `record_batch` accepting mappings and returning events, `mean_hop_distance(include_self=)`, `TransferEvent.to_dict`, audit-shaped `to_dict` with `summary`/`events`). The full Python suite collects again.
 - **flake8**: repository is now flake8-clean (`--max-line-length 120`); fixed F821 undefined-name bugs and F541/F841/E401/E501 violations across `src/`, `tests/`, and `hydra/`.
 
+## [4.3.7] - 2026-12-05
+
+### Fixed
+
+- Added the repository-wide npm dependency-audit dispatcher required by the
+  hardened publish workflow. The failed `v4.3.6` workflow stopped before build
+  or publication because that release tag predated the dispatcher.
+- Remediated critical and high advisories across all ten active npm dependency
+  trees. The high-threshold aggregate moved from 10 critical / 51 high findings
+  to zero critical / zero high; remaining moderate build-tool findings stay
+  visible in the audit receipt.
+- Replaced the vulnerable `vite-plugin-pwa` chain with the reviewed manual
+  manifest/service-worker path and verified a clean production PWA build.
+- Updated the Cloudflare shim's Wrangler, Workers types, `sharp`, `ws`, and
+  `undici` dependency floor and verified its TypeScript build.
+- Synchronized npm, Python metadata, `__version__`, and the source fallback at
+  `4.3.7`.
+
 ## [4.3.6] - 2026-12-05
 
 ### Added

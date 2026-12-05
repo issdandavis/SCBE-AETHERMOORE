@@ -1,6 +1,6 @@
 {
   "name": "scbe-aethermoore",
-  "version": "4.3.6",
+  "version": "4.3.7",
   "description": "SCBE-AETHERMOORE: Hyperbolic Geometry-Based Security with 14-Layer Architecture",
   "author": "Issac Daniel Davis <issdandavis@gmail.com>",
   "license": "MIT OR Apache-2.0",
@@ -108,6 +108,7 @@
     "test:python": "pytest tests/ -v",
     "test:rust": "cargo test --manifest-path rust/scbe_core/Cargo.toml",
     "test:all": "npm test && npm run test:python",
+    "security:audit:npm": "python scripts/security/npm_audit_all.py --audit-level high",
     "typecheck": "tsc --noEmit",
     "check:circular": "madge --circular --extensions ts src/",
     "check:deps": "madge --extensions ts src/ --image dependency-graph.svg",
