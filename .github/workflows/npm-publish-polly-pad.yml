@@ -1,0 +1,80 @@
+name: publish-polly-pad
+
+on:
+  push:
+    tags:
+      - 'polly-pad/v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (for example 0.2.1). Must match packages/polly-pad-cli/package.json.'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-polly-pad-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish scbe-polly-pad-cli to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/polly-pad-cli
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+          cache-dependency-path: packages/polly-pad-cli/package-lock.json
+
+      - name: Install deterministic package state
+        run: npm ci --ignore-scripts
+
+      - name: Verify source and packed consumer
+        run: |
+          npm test
+          npm run help
+          npm run doctor
+          npm run release:gate
+          npm audit --omit=dev --audit-level=high
+
+      - name: Verify release version
+        env:
+          DISPATCH_VERSION: ${{ inputs.version }}
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF#refs/tags/polly-pad/v}"
+          else
+            TAG="$DISPATCH_VERSION"
+          fi
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::invalid version format ($TAG)"
+            exit 1
+          fi
+          if [ "$PKG_VER" != "$TAG" ]; then
+            echo "::error::package.json version ($PKG_VER) does not match expected ($TAG)"
+            exit 1
+          fi
+          echo "Publishing scbe-polly-pad-cli@$PKG_VER"
+
+      - name: Publish once
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "scbe-polly-pad-cli@$PKG_VER" version 2>/dev/null | grep -qx "$PKG_VER"; then
+            echo "::notice::scbe-polly-pad-cli@$PKG_VER already published — skipping."
+            exit 0
+          fi
+          npm publish --access public --provenance
