@@ -101,6 +101,15 @@
 - **geoseed transfer recorder**: implemented the audit API that `tests/test_geoseed_transfer_recorder.py` specified but was never wired (`normalize_tongue`, case/space-tolerant `record`, `record_batch` accepting mappings and returning events, `mean_hop_distance(include_self=)`, `TransferEvent.to_dict`, audit-shaped `to_dict` with `summary`/`events`). The full Python suite collects again.
 - **flake8**: repository is now flake8-clean (`--max-line-length 120`); fixed F821 undefined-name bugs and F541/F841/E401/E501 violations across `src/`, `tests/`, and `hydra/`.
 
+## [4.3.8] - 2026-12-05
+
+### Fixed
+
+- Preserve the exact root tarball exercised by the clean-consumer smoke test,
+  export its path to GitHub Actions, and make the release handoff fail closed
+  instead of allowing an empty tarball path to fall back to the current
+  directory.
+
 ## [4.3.7] - 2026-12-05
 
 ### Fixed

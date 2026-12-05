@@ -8,7 +8,14 @@ and CLI entrypoints a downloader expects to use.
 */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  appendFileSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
@@ -246,11 +253,22 @@ assertIncludes(
   'agent-bus repo-backed run'
 );
 
+let exportedTarball = null;
+if (process.env.GITHUB_OUTPUT) {
+  if (!process.env.RUNNER_TEMP) {
+    throw new Error('RUNNER_TEMP is required when exporting a release tarball');
+  }
+  exportedTarball = path.join(process.env.RUNNER_TEMP, path.basename(rootTarball));
+  copyFileSync(rootTarball, exportedTarball);
+  appendFileSync(process.env.GITHUB_OUTPUT, `tarball=${exportedTarball}${os.EOL}`);
+}
+
 console.log(
   JSON.stringify(
     {
       ok: true,
       temporary_artifacts_cleaned_on_exit: true,
+      exported_tarball: exportedTarball,
     },
     null,
     2

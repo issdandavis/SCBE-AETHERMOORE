@@ -6,6 +6,18 @@ on:
       tag:
         description: 'Tag to publish (e.g. v4.0.3). Defaults to latest semver tag.'
         required: true
+      dry_run:
+        description: 'Build and test without publishing'
+        type: boolean
+        default: true
+      github_packages:
+        description: 'Also publish the separate GitHub Packages mirror'
+        type: boolean
+        default: false
+
+concurrency:
+  group: npm-publish-${{ inputs.tag }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -18,55 +30,81 @@ jobs:
     if: ${{ inputs.tag != '' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install
-        run: npm ci || npm install
+        run: npm ci
+
+      - name: Audit every npm dependency tree
+        run: npm run security:audit:npm
 
       - name: Build
         run: npm run build
 
       - name: Verify package version matches tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           PKG_VER=$(node -p "require('./package.json').version")
-          TAG="${{ inputs.tag }}"
+          TAG="$RELEASE_TAG"
           TAG_VER="${TAG#v}"
           if [ "$PKG_VER" != "$TAG_VER" ]; then
             echo "::error::package.json version ($PKG_VER) does not match tag ($TAG_VER)"
             exit 1
           fi
 
-      - name: Publish to npmjs
-        run: npm publish --provenance --access public
+      - name: Verify the tarball in a clean consumer
+        id: consumer
+        run: npm run publish:smoke:consumer -- --root-only
+
+      - name: Publish the tested tarball to npmjs
+        if: ${{ !inputs.dry_run }}
         env:
+          TARBALL: ${{ steps.consumer.outputs.tarball }}
+          RELEASE_TAG: ${{ inputs.tag }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TARBALL" || { echo "::error::consumer smoke did not export a tarball"; exit 1; }
+          test -f "$TARBALL" || { echo "::error::exported tarball does not exist: $TARBALL"; exit 1; }
+          tar -xOf "$TARBALL" package/package.json | node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync(0, "utf8"));
+            const expected = process.argv[1].replace(/^v/, "");
+            if (pkg.name !== "scbe-aethermoore" || pkg.version !== expected) {
+              console.error(`refusing artifact ${pkg.name}@${pkg.version}; expected scbe-aethermoore@${expected}`);
+              process.exit(1);
+            }
+          ' "$RELEASE_TAG"
+          npm publish "$TARBALL" --ignore-scripts --provenance --access public
 
   github-packages:
     name: Publish to GitHub Packages
-    if: ${{ inputs.tag != '' }}
+    if: ${{ inputs.tag != '' && inputs.github_packages && !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Node (GH Packages registry)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
           scope: '@issdandavis'
 
       - name: Install
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
