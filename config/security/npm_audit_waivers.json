@@ -12,7 +12,9 @@
         "GHSA-6wwr-g865-f46r",
         "GHSA-72fp-85cc-g945",
         "GHSA-7c32-79xj-j3jp",
+        "GHSA-9239-v992-p74f",
         "GHSA-98v3-7xjr-fg83",
+        "GHSA-9hmx-4f52-v64x",
         "GHSA-ffhw-4r4q-5cwv",
         "GHSA-gvrf-jx37-rjv5",
         "GHSA-hqgx-p3r3-2cfg",
@@ -22,12 +24,13 @@
         "GHSA-p96f-8xj2-g85p",
         "GHSA-qv2w-fc3h-pm27",
         "GHSA-rgjp-p5j7-w36x",
-        "GHSA-wpwg-r92p-fjjh"
+        "GHSA-wpwg-r92p-fjjh",
+        "GHSA-xm6h-2993-3ch9"
       ],
       "max_severity": "high",
-      "expires": "2027-01-15",
+      "expires": "2027-03-05",
       "owner": "issdandavis",
-      "reason": "Fixed only in tar 8.x, a breaking API rewrite (promise-only, no streams/sync option). electron-builder 26.18.0 (app-builder-lib) and node-gyp 13.x still require tar ^7.5.7, so an override to 8.x breaks desktop packaging. tar is a build-time devDependency used only by electron-builder/node-gyp on trusted archives (Electron and Node header downloads) and is never exposed to user-supplied archives at runtime. Pinned to the newest 7.x (7.5.24), which clears GHSA-ph3c-p786-j4rp. Remove this waiver as soon as electron-builder ships tar 8 support.",
+      "reason": "Fixed only in tar 8.x, a breaking API rewrite (promise-only, no streams/sync option). electron-builder 26.18.0 (app-builder-lib) and node-gyp 13.x still require tar ^7.5.7, so an override to 8.x breaks desktop packaging. tar is a build-time devDependency used only by electron-builder/node-gyp on trusted archives (Electron and Node header downloads) and is never exposed to user-supplied archives at runtime. Pinned to the newest 7.x (7.5.24). Remove this waiver as soon as electron-builder ships tar 8 support. Refreshed 2026-12-05 for newly published high advisories.",
       "tracking": "electron-builder / node-gyp tar 8 migration"
     }
   ]
