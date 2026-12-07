@@ -1,0 +1,46 @@
+name: Main CI Watchdog
+
+# Why this exists (measured 2026-12-07):
+# PRs merged by the auto-merge workflows (auto-merge-enable.yml, auto-merge.yml) are pushed
+# with GITHUB_TOKEN, and GitHub starts no workflow from a push made with GITHUB_TOKEN. So
+# ci.yml's `push: branches: [main]` trigger never fires for them: #3030-#3036 were merged by
+# app/github-actions and main had no CI run from 2026-12-02 to 2026-12-07, while PRs merged
+# by hand did get one. workflow_dispatch is the documented exception: a dispatch made with
+# GITHUB_TOKEN does start a run. This job dispatches CI on main whenever main's head commit
+# has no CI run, so the merged state of main is always tested.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: main-ci-watchdog
+  cancel-in-progress: false
+
+jobs:
+  dispatch-ci-on-main:
+    name: Dispatch CI if main's head is untested
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check main's head and dispatch CI when it has no run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          head="$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          runs="$(gh run list -R "$REPO" --workflow ci.yml --commit "$head" --json databaseId --jq length)"
+          echo "main head $head: $runs CI run(s)"
+          if [ "$runs" -gt 0 ]; then
+            echo "CI already ran or is running on main's head; nothing to do."
+            exit 0
+          fi
+          gh workflow run ci.yml -R "$REPO" --ref main
+          echo "Dispatched CI on main at $head."
