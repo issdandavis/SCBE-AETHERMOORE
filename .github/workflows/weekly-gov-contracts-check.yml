@@ -21,12 +21,13 @@ jobs:
         with:
           python-version: '3.11'
 
+      # Reads SAM.gov's public daily data extract: no API key. The key-based API (--source api) failed with
+      # HTTP 401 on every scan from 2026-11-30 once the key lapsed.
       - name: Query SAM.gov for relevant opportunities
         id: sam_query
-        env:
-          SAM_GOV_API_KEY: ${{ secrets.SAM_GOV_API_KEY }}
         run: >-
           python scripts/system/scan_sam_opportunities.py
+          --source extract
           --days 14
           --per-profile 50
           --min-score 6
