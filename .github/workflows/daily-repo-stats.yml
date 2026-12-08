@@ -106,7 +106,7 @@ jobs:
 
       - name: Create stats update pull request
         id: stats_pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           add-paths: 'docs/static/badges/'
           branch: 'automation/daily-repo-stats'
