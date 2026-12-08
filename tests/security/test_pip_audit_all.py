@@ -151,7 +151,7 @@ def test_security_floors_and_example_lock_exclude_known_vulnerable_ranges() -> N
         "aiohttp>=3.14.4",
         "black>=26.10.1",
         "certifi>=2026.10.23",
-        "filelock>=4.2.1",
+        "filelock>=4.3.0",
         "mcp>=1.30.0,<2.0.0",
         "opentelemetry-api>=1.45.2",
         "pillow>=13.0.0",
