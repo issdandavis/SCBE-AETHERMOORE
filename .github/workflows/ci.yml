@@ -47,6 +47,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Run isolated L13 performance gate
+        run: npm run test:performance:l13
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:

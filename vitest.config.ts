@@ -1,18 +1,12 @@
-import { defineConfig } from 'vitest/config';
+const { defineConfig } = require('vitest/config') as typeof import('vitest/config');
 
-export default defineConfig({
+module.exports = defineConfig({
   resolve: {
     // Map .js imports to .ts source files for proper test resolution
     extensions: ['.ts', '.mjs', '.js', '.json'],
     alias: {
       // Resolve src/*.js imports to src/*.ts for testing
     },
-  },
-  esbuild: {
-    // Ensure proper ESM/CJS handling
-    format: 'esm',
-    // Strip shebangs from .mjs files in external/ submodules
-    banner: '',
   },
   plugins: [
     {
@@ -34,6 +28,7 @@ export default defineConfig({
       '**/scbe-aethermoore/**',
       '**/scbe-aethermoore-demo/**',
       '**/e2e/**',
+      '**/*.perf.test.ts',
     ],
     testTimeout: 30000,
     // Enterprise test suite configuration
