@@ -135,6 +135,38 @@ async def test_execute_code_requires_api_key(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
+async def test_execute_code_rejects_wrong_key_before_runner(monkeypatch) -> None:
+    monkeypatch.setattr(bridge, "_API_KEYS", {"test-key"})
+    monkeypatch.setattr(
+        bridge.urllib_request,
+        "urlopen",
+        lambda *args, **kwargs: pytest.fail("kernel runner reached with a wrong API key"),
+    )
+    req = bridge.CodeExecRequest(code="print('must not run')", language="python", timeout=1)
+
+    with pytest.raises(bridge.HTTPException) as exc:
+        await bridge.execute_code(req, x_api_key="wrong-key")
+
+    assert exc.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_execute_code_fails_closed_when_no_keys_are_configured(monkeypatch) -> None:
+    monkeypatch.setattr(bridge, "_API_KEYS", set())
+    monkeypatch.setattr(
+        bridge.urllib_request,
+        "urlopen",
+        lambda *args, **kwargs: pytest.fail("kernel runner reached without configured API keys"),
+    )
+    req = bridge.CodeExecRequest(code="print('must not run')", language="python", timeout=1)
+
+    with pytest.raises(bridge.HTTPException) as exc:
+        await bridge.execute_code(req, x_api_key="any-key")
+
+    assert exc.value.status_code == 503
+
+
+@pytest.mark.asyncio
 async def test_execute_code_allows_valid_api_key(monkeypatch) -> None:
     monkeypatch.setattr(bridge, "_API_KEYS", {"test-key"})
 
