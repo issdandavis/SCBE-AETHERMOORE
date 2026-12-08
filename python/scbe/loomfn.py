@@ -8,6 +8,10 @@ keeps that exact shape and adds the two things a real language needs:
 
   * ARRAYS (the heap): `arr A` / `push A x` / `pop d A` / `get d A i` / `set A i x` / `alen d A`.
     Arrays are shared/global (a heap), so a function mutating one is visible to its caller.
+    `whereeq out ids needle` writes the zero-based positions of every ID equal to the scalar needle.
+    `gather out values indices` selects values in index order, including duplicates. Indices
+    truncate toward zero, then must be in bounds. `reverse out src` writes a reversed copy.
+    These three words read their inputs before replacing out, so an input can also be the output.
   * FUNCTIONS (the stack): `func name p1..pn` ... `ret x`, called by `call d name a1..an`.
     Calling convention is caller-saves: a call snapshots all scalar slots, zeroes them, binds the
     params, and jumps; `ret` restores the snapshot and delivers the result into `d`. That gives
@@ -47,10 +51,17 @@ Instr = Tuple[str, Tuple[str, ...]]
 _ARITH = {"add": "+", "sub": "-", "mul": "*", "div": "/"}
 _CMP = {"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "==", "ne": "!="}
 _ARR = {"arr", "push", "pop", "get", "set", "alen"}
+_ARRAY_WORDS = {"whereeq": 3, "gather": 3, "reverse": 2}
 _STR = {"strlit", "chr", "prints", "concat"}  # strings ARE arrays of char codes; prints emits text
 _FN = {"func", "ret", "call"}
 _OPS = (
-    {"const", "mov", "inc", "dec", "label", "jmp", "brz", "print", "halt"} | set(_ARITH) | set(_CMP) | _ARR | _STR | _FN
+    {"const", "mov", "inc", "dec", "label", "jmp", "brz", "print", "halt"}
+    | set(_ARITH)
+    | set(_CMP)
+    | _ARR
+    | set(_ARRAY_WORDS)
+    | _STR
+    | _FN
 )
 
 
@@ -71,6 +82,8 @@ def parse(text: str) -> List[Instr]:
             args = (parts[1], parts[2])
         else:
             args = tuple(parts[1:])
+        if op in _ARRAY_WORDS and len(args) != _ARRAY_WORDS[op]:
+            raise ValueError(f"{op} expects {_ARRAY_WORDS[op]} operands, got {len(args)}")
         prog.append((op, args))
     return prog
 
@@ -99,6 +112,10 @@ def _classify(op: str, a: Tuple[str, ...]) -> Tuple[List[str], List[str]]:
         ar, sc = [a[0]], [a[1], a[2]]
     elif op == "alen":
         sc, ar = [a[0]], [a[1]]
+    elif op == "whereeq":
+        sc, ar = [a[2]], list(a[:2])
+    elif op in ("gather", "reverse"):
+        ar = list(a)
     elif op == "strlit":
         ar = [a[0]]  # the destination string lives in the array heap
     elif op == "chr":
@@ -211,6 +228,16 @@ def interpret(prog: Sequence[Instr], step_limit: int = 1_000_000) -> List[float]
         elif op == "alen":
             s[a[0]] = float(len(h[a[1]]))
             pc += 1
+        elif op == "whereeq":
+            h[a[0]] = [float(i) for i, value in enumerate(h[a[1]]) if value == s[a[2]]]
+            pc += 1
+        elif op == "gather":
+            values = h[a[1]]
+            h[a[0]] = [values[_index(i, len(values), op)] for i in h[a[2]]]
+            pc += 1
+        elif op == "reverse":
+            h[a[0]] = h[a[1]][::-1]
+            pc += 1
         elif op == "strlit":
             h[a[0]] = [float(ord(c)) for c in a[1]]
             pc += 1
@@ -316,6 +343,43 @@ def _arm(prog, k, lang, six, aix, labels, funcs, nslots) -> List[str]:
             "rust": "%s = h[%d].len() as f64;",
         }[lang]
         return [ln % (S(a[0]), aix[a[1]]), nxt(k + 1)]
+    if op in _ARRAY_WORDS:
+        dst, src = (f"h[{aix[name]}]" for name in a[:2])
+        if op == "reverse":
+            expr = {
+                "python": f"{src}[::-1]",
+                "javascript": f"{src}.slice().reverse()",
+                "rust": f"{src}.iter().rev().copied().collect()",
+            }[lang]
+        elif op == "whereeq":
+            needle = S(a[2])
+            expr = {
+                "python": f"[float(i) for i, v in enumerate({src}) if v == {needle}]",
+                "javascript": f"{src}.flatMap((v, i) => v === {needle} ? [i] : [])",
+                "rust": f"{src}.iter().enumerate().filter(|(_, v)| **v == {needle}).map(|(i, _)| i as f64).collect()",
+            }[lang]
+        else:
+            indices = f"h[{aix[a[2]]}]"
+            if lang == "python":
+                return [
+                    f"_indices = [int(i) for i in {indices}]",
+                    f"if any(i < 0 or i >= len({src}) for i in _indices): raise IndexError('gather index out of contract')",
+                    f"{dst} = [{src}[i] for i in _indices]",
+                    nxt(k + 1),
+                ]
+            if lang == "javascript":
+                expr = (
+                    f"{indices}.map(raw => {{ const i = Math.trunc(raw); "
+                    f"if (!(i >= 0 && i < {src}.length)) throw new RangeError('gather index out of contract'); "
+                    f"return {src}[i]; }})"
+                )
+            else:
+                expr = (
+                    f"{indices}.iter().map(|v| {{ let i = v.trunc(); "
+                    f'assert!(i >= 0.0 && i < {src}.len() as f64, "gather index out of contract"); '
+                    f"{src}[i as usize] }}).collect()"
+                )
+        return [f"{dst} = {expr}{semi}", nxt(k + 1)]
     if op == "strlit":  # a string is its char codes; emit a numeric array literal -> faces stay numeric
         codes = [ord(c) for c in a[1]]
         body = ", ".join("%d.0" % c for c in codes)
@@ -615,6 +679,9 @@ EXAMPLES = {
     "brz c done / sub k n one / sub k k i / get ch s k / push r ch / inc i / jmp lp / label done / prints r / halt",
     # TEXT OUTPUT (concat + prints): join two strings -> "foobar"
     "string_concat": "strlit a foo / strlit b bar / concat a b / prints a / halt",
+    # Matching positions [1,3] select B,D from a parallel payload. Reverse their order -> "DB".
+    "array_matches": "strlit ids axbx / chr needle x / whereeq hits ids needle / reverse hits hits / "
+    "strlit payload ABCD / gather selected payload hits / prints selected / halt",
 }
 
 

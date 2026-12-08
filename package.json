@@ -97,6 +97,7 @@
     "build:src": "tsc -p tsconfig.json && node scripts/write_root_index_dts.mjs",
     "build:watch": "tsc -p tsconfig.json --watch",
     "test": "vitest run",
+    "test:performance:l13": "vitest run --config vitest.performance.config.ts tests/performance/l13AuditWatermark.perf.test.ts",
     "test:coverage": "vitest run --coverage",
     "test:python": "pytest tests/ -v",
     "test:rust": "cargo test --manifest-path rust/scbe_core/Cargo.toml",

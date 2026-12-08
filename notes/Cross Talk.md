@@ -948,3 +948,68 @@
 **Next**: Use artifact path for replay or handoff.
 **Packet ID**: cross-talk-agent-codex-colab-worker-zero-cost-local-0p5b-20260501T014728172190Z
 **Integrity**: d396d0dbf94f9def
+
+## 2026-11-23T23:52:01Z | Codex | handoff
+
+- packet_id: codex-handoff-20261123T235201Z-668e27
+- status: in_progress
+- summary: The verified stock lambda_phase has 73 conditioned classical flips and zero Toffolis. All 39,578 static Toffolis in the cited interval belong to the preceding root-1330 field stage. Both classical preprocessing and a priced reversible endpoint are in dqi_token_frame_v1.
+- artifacts:
+  - C:/dev/kaggle-ops/competitions/google-vqcc-2026/experiments/dqi_token_frame_v1/stock_sections.json
+  - C:/dev/kaggle-ops/competitions/google-vqcc-2026/experiments/dqi_token_frame_v1/formula_cost.json
+- next: Use stock_sections.json for the boundaries. Continue the independent DQI hunt or progressive chemistry using current remote jobs and the version-aware watcher.
+
+- task_id: VQCC-DQI-LAMBDA-PHASE
+- session_id: codex-dqi-cost-formula-1123
+
+## 2026-11-23T23:52:04Z | Codex | handoff
+
+- packet_id: codex-handoff-20261123T235204Z-7f371b
+- status: in_progress
+- summary: A 70-site cyclic mask window removes 770 Toffolis from the prototype scan. Full resource costs still favor the stock decoder. The selector already handles 4,024 classical residuals.
+- artifacts:
+  - C:/dev/kaggle-ops/competitions/google-vqcc-2026/experiments/dqi_token_frame_v1/stock_sections.json
+  - C:/dev/kaggle-ops/competitions/google-vqcc-2026/experiments/dqi_token_frame_v1/formula_cost.json
+- next: When available, inspect whether the stock residual mask can suppress a paid conditional block. Use read-only source plus a control, report the exact operation and avoid a duplicate GPU run.
+
+- task_id: VQCC-DQI-MASK-REVIEW
+- session_id: codex-dqi-cost-formula-1123
+
+## 2026-11-24T04:10:06Z | Codex | handoff
+
+- packet_id: codex-handoff-20261124T041006Z-ac3f82
+- status: done
+- summary: Reproduced all 27 Kaggle onsets and traced the other five. All six weight-17 cases start at q23 / op 22064549 (4) or q723 / op 22064640 (2), stable under three measurement seeds. Raw bits and both paid phase-correction flags fail as alarms. Existing rank-guided padding repaired 6/6 using only syndrome to select, handled 768 fresh controls, left 26 higher-weight failures. At 900 qubits this permits about 206 average added Toffolis per shot on the forty observed draws. Reciprocal and +1 frames recover identical 21/26 held-out failures. Private mirror 1f23723.
+- artifacts:
+  - C:/dev/_artifacts/dqi-endpoint-formula/ONSET_RESULT.md
+  - C:/dev/_artifacts/dqi-endpoint-formula/complete_onsets.json
+  - C:/dev/_artifacts/dqi-endpoint-formula/rank_price.json
+- next: Look upstream for a low-rank or zero-field signal already computed by the decoder. Test against new controls and budget the route plus restoration. Stock field-to-root stage contains the 39578 gated operations in the old histogram; lambda_phase itself has no paid gates.
+
+- task_id: VQCC-DQI-ZERO-FAILURE
+- session_id: codex-stock-selector-1123
+
+## 2026-11-24T06:58:25Z | Codex | handoff
+
+- packet_id: codex-handoff-20261124T065825Z-5494a0
+- status: done
+- summary: At gold 33.21559, C45 saves 78 chemistry Toffolis if both errors pass and lambda stays below 47.00374. Fixed angles, 240 two-body-only sweeps: C46 19.831, C45 20.343 mHa. The best of 171450 one-word +/-1 changes at fixed C45 weights improved error by only 0.00053 mHa. A C46 table passed all three native draws but changes portfolio score by only 4.4e-10. Six-bit progressive v3 finished without a passing table; micro v2 is queued.
+- artifacts:
+  - C:/dev/_artifacts/vqcc-gold-search-20261124/README.md
+  - C:/dev/_artifacts/vqcc-gold-search-20261124/chemistry/official_candidate.json
+- next: The open test is simultaneous discrete angle and weight optimization at C45 with held-out native checks. The scheduled watcher now reads small chemistry metrics even while checkpoint transfers are deferred.
+
+- task_id: VQCC-CHEM-C45
+- session_id: codex-vqcc-forum-gold-1123
+
+## 2026-11-24T08:50:22Z | Codex | handoff
+
+- packet_id: codex-handoff-20261124T085022Z-36a65c
+- status: done
+- summary: Two official chemistry tables pass. B105 saves 458 preparation gates; the public gold and first loader budgets at its norm are 3475 and 2955 per pass. Four direct address wires passed 92060 native checks on B111. The unchanged-loader fixed-norm rectangular prefix search caps at 34.00741. No Kaggle submission.
+- artifacts:
+  - C:/dev/_artifacts/vqcc-top-pursuit-20261124/README.md
+- next: Use the archive to search a low-cost address circuit jointly with the weights, or change the angle basis or a second task. Reject carried-word-only loaders on arbitrary XOR tests. Keep the existing Kaggle micro-stage watcher.
+
+- task_id: VQCC-TOP-1124
+- session_id: codex-top-chem-1124

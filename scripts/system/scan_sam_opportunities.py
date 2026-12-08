@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from api.darpa_prep.sam_extract import SamGovExtractClient
 from api.darpa_prep.sam_public import SamGovPublicClient
 
 DEFAULT_OUTPUT = REPO_ROOT / "artifacts" / "gov-contracts" / "sam_gov_weekly.json"
@@ -295,7 +296,7 @@ def run_scan(
         "query_errors": query_errors,
         "opportunities": ranked,
         "policy": {
-            "source": "SAM.gov Opportunities v2 public API",
+            "source": getattr(client, "source_label", "SAM.gov Opportunities v2 public API"),
             "metadata_only": True,
             "attachments_downloaded": False,
             "qualification_required": True,
@@ -321,6 +322,13 @@ def main() -> int:
     parser.add_argument("--min-score", type=int, default=6, help="Minimum deterministic relevance score.")
     parser.add_argument("--max-results", type=int, default=100, help="Maximum ranked rows in the report.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--source",
+        choices=("extract", "api"),
+        default="extract",
+        help="extract: SAM.gov's public daily CSV, no key (default). api: Opportunities v2 API, needs SAM_GOV_API_KEY.",
+    )
+    parser.add_argument("--extract", type=Path, default=None, help="Local copy of the extract CSV (default: download).")
     args = parser.parse_args()
 
     if not 0 <= args.days <= 365:
@@ -330,7 +338,7 @@ def main() -> int:
     if not 1 <= args.max_results <= 1000:
         parser.error("--max-results must be between 1 and 1000")
 
-    client = SamGovPublicClient()
+    client = SamGovExtractClient(args.extract) if args.source == "extract" else SamGovPublicClient()
     report = run_scan(
         client,
         profiles=default_profiles(),

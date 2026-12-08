@@ -3,22 +3,26 @@
  * @module harmonic/l13-audit-watermark
  * @layer Layer 13
  *
- * Regression tests for the AuditLedger O(1) integrity watermark fix.
- * Before this fix, DECIDE() called ledger.verify() (O(n) ML-DSA-65 verifies)
- * on every call. At 100 entries that cost ~221ms; the target is p99 < 100ms.
+ * Regression tests for the AuditLedger O(1) integrity watermark and fused
+ * decision/audit proof. The original hot path called ledger.verify() (O(n)
+ * ML-DSA-65 verifies) on every decision. A later version still produced two
+ * ML-DSA signatures and reverified an unchanged manifest on every call.
  *
  * Design: events appended by DECIDE() are integrity-guaranteed by construction
  * (we hold the signing key). The watermark starts true and stays true across
  * normal appends. verifyAndSetWatermark() is for the restore-from-storage path.
+ * DECIDE() now uses one signature bound to the prior audit root for both the
+ * capsule and event, and exact-content watermarks cache stable manifests.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   PQCrypto,
   AuditLedger,
   DECIDE,
   computeLawsHash,
   buildManifest,
+  verifyDecisionCapsule,
   type ImmutableLaws,
   type FluxManifest,
   type LocalKeySet,
@@ -132,28 +136,67 @@ describe('AuditLedger.isIntact watermark', () => {
     expect(ledger.verifyAndSetWatermark(sk2.publicKey)).toBe(false);
     expect(ledger.isIntact).toBe(false);
   });
+
+  it('does not expose mutable audit events that can bypass the watermark', () => {
+    const sk = PQCrypto.generateSigningKeys();
+    const ledger = new AuditLedger(sk.secretKey);
+    const returned = ledger.append(new TextEncoder().encode('immutable-event'));
+    returned.event_data[0] ^= 0xff;
+    returned.signature[0] ^= 0xff;
+
+    const [exported] = ledger.getEvents();
+    exported!.event_hash[0] ^= 0xff;
+    exported!.prev_hash[0] ^= 0xff;
+
+    expect(ledger.verify(sk.publicKey)).toBe(true);
+    expect(ledger.isIntact).toBe(true);
+  });
 });
 
-// ─── DECIDE() latency regression ─────────────────────────────────────────────
+// ─── DECIDE() cryptographic work-budget regressions ──────────────────────────
 
-describe('DECIDE() p99 latency with large ledger', () => {
-  it('p99 < 100ms with 150-entry ledger across 100 calls', { timeout: 30_000 }, () => {
-    const rt = makeRuntime(150);
-    const latencies: number[] = [];
+describe('DECIDE() cryptographic work budget', () => {
+  it('uses one ML-DSA signature for both the capsule and audit event', () => {
+    const rt = makeRuntime(0);
+    const signSpy = vi.spyOn(PQCrypto, 'sign');
+    try {
+      const result = DECIDE(TEST_REQUEST, rt);
+      const [event] = rt.ledger.getEvents();
 
-    for (let i = 0; i < 100; i++) {
-      rt.nowMono = BigInt(Date.now() * 1_000_000);
-      const t0 = performance.now();
-      DECIDE(TEST_REQUEST, rt);
-      latencies.push(performance.now() - t0);
+      expect(signSpy).toHaveBeenCalledTimes(1);
+      expect(event!.signature).toEqual(result.proof.signature);
+      expect(verifyDecisionCapsule(result.proof, rt.keys.signing_public)).toBe(true);
+    } finally {
+      signSpy.mockRestore();
     }
+  });
 
-    latencies.sort((a, b) => a - b);
-    const p99 = latencies[Math.floor(latencies.length * 0.99)]!;
-    const p95 = latencies[Math.floor(latencies.length * 0.95)]!;
+  it('verifies an unchanged manifest once and invalidates on in-place mutation', () => {
+    const rt = makeRuntime(0);
+    const verifySpy = vi.spyOn(PQCrypto, 'verify');
+    try {
+      expect(DECIDE(TEST_REQUEST, rt).decision).toBe('ALLOW');
+      expect(DECIDE(TEST_REQUEST, rt).decision).toBe('ALLOW');
+      expect(verifySpy).toHaveBeenCalledTimes(1);
 
-    expect(p99).toBeLessThan(150);
-    expect(p95).toBeLessThan(120);
+      rt.manifest.policy_weights.changed = 1;
+      const mutated = DECIDE(TEST_REQUEST, rt);
+      expect(mutated.decision).toBe('DENY');
+      expect(mutated.reason_codes).toContain('MANIFEST_INVALID');
+      expect(verifySpy).toHaveBeenCalledTimes(2);
+    } finally {
+      verifySpy.mockRestore();
+    }
+  });
+
+  it('rejects a tampered decision capsule', () => {
+    const rt = makeRuntime(0);
+    const result = DECIDE(TEST_REQUEST, rt);
+    const tampered = {
+      ...result.proof,
+      reason_codes: ['TAMPERED'],
+    };
+    expect(verifyDecisionCapsule(tampered, rt.keys.signing_public)).toBe(false);
   });
 
   it('DECIDE() returns ALLOW for clean request', () => {

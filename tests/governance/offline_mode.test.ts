@@ -333,6 +333,14 @@ describe('AuditLedger', () => {
     expect(ledger.root.every((b) => b === 0)).toBe(true);
   });
 
+  it('does not expose a mutable view of the trusted root', () => {
+    const fakeKey = new Uint8Array(4032);
+    const ledger = new AuditLedger(fakeKey);
+    const exposedRoot = ledger.root;
+    exposedRoot[0] = 0xff;
+    expect(ledger.root[0]).toBe(0);
+  });
+
   it('getEvents returns empty array for new ledger', () => {
     const fakeKey = new Uint8Array(4032);
     const ledger = new AuditLedger(fakeKey);
