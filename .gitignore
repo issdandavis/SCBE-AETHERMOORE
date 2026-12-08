@@ -79,6 +79,7 @@ Thumbs.db
 # Python packaging
 *.egg-info/
 .pytest_cache/
+.pytest-security-ci/
 .mypy_cache/
 .benchmarks/
 
