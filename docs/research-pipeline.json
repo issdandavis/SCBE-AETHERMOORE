@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-02T08:25:40.457148+00:00",
-  "feed_generated": "2026-12-02T08:25:40.050163+00:00",
-  "items_processed": 55,
-  "sft_pairs_generated": 385,
+  "generated": "2026-12-08T13:27:33.339077+00:00",
+  "feed_generated": "2026-12-08T13:27:32.552887+00:00",
+  "items_processed": 56,
+  "sft_pairs_generated": 392,
   "errors": 0,
   "crypto_tier": "cryptography",
   "tokenizer_source": "src.crypto.sacred_tongues",
@@ -14,20 +14,20 @@
     "UM",
     "DR"
   ],
-  "records_file": "training-data/news-pipeline/records/2026-12-02.jsonl",
-  "sft_file": "training-data/news-pipeline/sft/2026-12-02.jsonl",
+  "records_file": "training-data/news-pipeline/records/2026-12-08.jsonl",
+  "sft_file": "training-data/news-pipeline/sft/2026-12-08.jsonl",
   "local_artifacts": {
     "records": {
-      "path": "training-data/news-pipeline/records/2026-12-02.jsonl",
-      "sha256": "8609771cdff6c3e5d4e34cbba10b7720f93d47f7d3e238665b03faf15410043c",
-      "bytes": 274663,
-      "rows": 55
+      "path": "training-data/news-pipeline/records/2026-12-08.jsonl",
+      "sha256": "f2e5c6d6eb5214b0836270ef26e83c6a1e26c8483709eb9dd06153b68b9d81c6",
+      "bytes": 283186,
+      "rows": 56
     },
     "sft": {
-      "path": "training-data/news-pipeline/sft/2026-12-02.jsonl",
-      "sha256": "f2484e90d1ec8c7d5f4d9a290912492fba407c414c6b53ece11f9b3a5a5f3ca0",
-      "bytes": 355281,
-      "rows": 385
+      "path": "training-data/news-pipeline/sft/2026-12-08.jsonl",
+      "sha256": "28577b89c3cc377c7058ee60bc907c569f509c173aa311eb2bd2e83b1ecff61c",
+      "bytes": 364262,
+      "rows": 392
     }
   },
   "pipeline_stages": [
@@ -44,11 +44,11 @@
     "provider": "huggingface",
     "repo_id": "issdandavis/scbe-aethermoore-training-data",
     "path": "data/news-pipeline/train-00000-of-00001.parquet",
-    "commit_oid": "c919124bafa65568b2d24db600e6dd158c436d49",
-    "commit_url": "https://huggingface.co/datasets/issdandavis/scbe-aethermoore-training-data/commit/c919124bafa65568b2d24db600e6dd158c436d49",
-    "sha256": "541a07d8d0419de5e447965dd444a1df76fff9ba1a1f5179ec25cad629f6900d",
-    "bytes": 145082,
-    "records": 385,
-    "published": "2026-12-02T08:25:43.657680+00:00"
+    "commit_oid": "76aebd8881f1c1a72ed8d1455aa58b9a11e92ed2",
+    "commit_url": "https://huggingface.co/datasets/issdandavis/scbe-aethermoore-training-data/commit/76aebd8881f1c1a72ed8d1455aa58b9a11e92ed2",
+    "sha256": "3bc5ca19263cb9023ccf942f3906718c3d0af22c4f8041fab92b080a63e6832a",
+    "bytes": 149234,
+    "records": 392,
+    "published": "2026-12-08T13:27:37.045313+00:00"
   }
 }
