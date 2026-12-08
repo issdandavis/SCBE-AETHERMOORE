@@ -51,6 +51,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Run isolated L13 performance gate
+        run: npm run test:performance:l13
+
       - name: Setup Node.js 20 for installed consumers
         uses: actions/setup-node@v6
         with:
