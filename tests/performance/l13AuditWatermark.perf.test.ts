@@ -127,7 +127,10 @@ function pooledSd(left: number[], right: number[]): number {
   );
 }
 
-function evidenceStatus(improvementMs: number, twoXPooledSdMs: number): 'SUPPORTED' | 'UNDERPOWERED' {
+function evidenceStatus(
+  improvementMs: number,
+  twoXPooledSdMs: number
+): 'SUPPORTED' | 'UNDERPOWERED' {
   return improvementMs > twoXPooledSdMs ? 'SUPPORTED' : 'UNDERPOWERED';
 }
 
@@ -181,7 +184,12 @@ describe('L13 decision watermark performance', () => {
     const trials = [noisyTrial, steadyTrial, steadyTrial];
 
     expect(trials.every((samples) => percentile(samples, 0.99) < 100)).toBe(false);
-    expect(percentile(trials.flat().sort((left, right) => left - right), 0.99)).toBeLessThan(100);
+    expect(
+      percentile(
+        trials.flat().sort((left, right) => left - right),
+        0.99
+      )
+    ).toBeLessThan(100);
   });
 
   it('labels a noisy positive effect UNDERPOWERED instead of reversing or hiding it', () => {
