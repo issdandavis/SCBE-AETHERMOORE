@@ -53,6 +53,51 @@ def test_array_ops_round_trip():
     assert interpret(prog2)[-1] == 2.0
 
 
+def test_array_words_replace_outputs_after_reading_inputs():
+    prog = parse(
+        "strlit ids axbx / chr needle x / whereeq ids ids needle / reverse ids ids / "
+        "strlit payload ABCD / gather ids payload ids / prints ids / "
+        "arr ix / const i 2.8 / push ix i / const i -0.5 / push ix i / const i 2 / push ix i / "
+        "gather payload payload ix / prints payload / "
+        "arr both / const i 1 / push both i / const i 0 / push both i / gather both both both / "
+        "get first both i / print first / "
+        "arr empty / reverse ids empty / whereeq ids ids needle / gather payload empty ids / "
+        "alen n payload / print n / halt"
+    )
+    assert interpret(prog) == ["DB", "CAC", 0.0, 0.0]
+
+
+@pytest.mark.parametrize("source", ["whereeq out ids", "gather out values indices extra", "reverse out"])
+def test_array_word_arity(source):
+    with pytest.raises(ValueError, match="expects"):
+        parse(source)
+
+
+@pytest.mark.parametrize("face,tool", [("python", None), ("javascript", "node"), ("rust", "rustc")])
+def test_array_words_run_in_emitted_face(face, tool):
+    if tool and not shutil.which(tool):
+        pytest.skip(f"{tool} needed")
+    # Reused input names exercise aliasing. The order and multiplicity of the
+    # resulting payload make a wrong match position or overwritten input visible.
+    prog = parse(
+        "strlit ids axbx / chr needle x / whereeq ids ids needle / reverse ids ids / "
+        "const last 1.9 / push ids last / const first -0.5 / push ids first / "
+        "strlit payload ABCD / gather payload payload ids / prints payload / halt"
+    )
+    assert verify(prog, faces=(face,))["results"][face] == {"status": "AGREE", "value": "DBBA"}
+    # An invalid index late in the selection stops execution before the sentinel.
+    for index in ("-1", "2"):
+        invalid = parse(
+            f"strlit values AB / arr ix / const x 0 / push ix x / const x {index} / push ix x / "
+            "gather ix values ix / const sentinel 999 / print sentinel / halt"
+        )
+        with pytest.raises(IndexError, match="out of contract"):
+            interpret(invalid)
+        result = verify(invalid, faces=(face,))
+        assert result["verified"] == []
+        assert result["results"][face] == {"status": "NO_REFERENCE", "value": None}
+
+
 # --- user-defined functions (call / return / recursion) ------------------------
 
 
