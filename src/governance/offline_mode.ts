@@ -83,7 +83,12 @@ export interface EnforcementContext {
   state_root: Uint8Array; // SHA-512(audit_root ‖ voxel_root)
 }
 
+export const DECISION_CAPSULE_SCHEMA_VERSION = 'scbe.decision-capsule.v2' as const;
+
 export interface DecisionCapsule {
+  schema_version: typeof DECISION_CAPSULE_SCHEMA_VERSION;
+  /** Ledger root this proof extends; binds the proof to one audit position. */
+  audit_prev_hash: Uint8Array;
   inputs_hash: Uint8Array;
   laws_hash: Uint8Array;
   manifest_hash: Uint8Array;
@@ -93,6 +98,8 @@ export interface DecisionCapsule {
   timestamp_monotonic: bigint;
   signature: Uint8Array;
 }
+
+export type UnsignedDecisionCapsule = Omit<DecisionCapsule, 'signature'>;
 
 export interface DecisionResult {
   decision: Decision;
@@ -294,8 +301,59 @@ export function failClosedGate(
 // ═══════════════════════════════════════════════════════════════
 
 export function verifyManifest(manifest: FluxManifest, signerPublicKey: Uint8Array): boolean {
+  try {
+    const payload = canonicalManifestBytes(manifest);
+    return PQCrypto.verify(signerPublicKey, payload, manifest.signature);
+  } catch {
+    return false;
+  }
+}
+
+interface ManifestVerificationWatermark {
+  payloadHash: Uint8Array;
+  signature: Uint8Array;
+  signerPublicKey: Uint8Array;
+  valid: boolean;
+}
+
+const manifestVerificationWatermarks = new WeakMap<FluxManifest, ManifestVerificationWatermark>();
+
+/**
+ * Verify an unchanged manifest once, then reuse an exact-content watermark.
+ *
+ * The canonical payload is still hashed on every decision because that digest
+ * is also the capsule's manifest identity. Signature and signer bytes are
+ * compared to defensive copies, so in-place mutation invalidates the cache.
+ */
+function prepareManifest(
+  manifest: FluxManifest,
+  signerPublicKey: Uint8Array
+): { valid: boolean; manifestHash: Uint8Array } {
   const payload = canonicalManifestBytes(manifest);
-  return PQCrypto.verify(signerPublicKey, payload, manifest.signature);
+  const manifestHash = PQCrypto.hash(payload);
+  const cached = manifestVerificationWatermarks.get(manifest);
+  if (
+    cached &&
+    bytesEqual(cached.payloadHash, manifestHash) &&
+    bytesEqual(cached.signature, manifest.signature) &&
+    bytesEqual(cached.signerPublicKey, signerPublicKey)
+  ) {
+    return { valid: cached.valid, manifestHash };
+  }
+
+  let valid = false;
+  try {
+    valid = PQCrypto.verify(signerPublicKey, payload, manifest.signature);
+  } catch {
+    valid = false;
+  }
+  manifestVerificationWatermarks.set(manifest, {
+    payloadHash: new Uint8Array(manifestHash),
+    signature: new Uint8Array(manifest.signature),
+    signerPublicKey: new Uint8Array(signerPublicKey),
+    valid,
+  });
+  return { valid, manifestHash };
 }
 
 export function isManifestStale(manifest: FluxManifest, nowMonotonic: bigint): boolean {
@@ -351,11 +409,16 @@ export class AuditLedger {
   // intact). append() preserves it because we hold the signing key — every event is correct
   // by construction. Callers that restore from storage must call verifyAndSetWatermark() once.
   private _integrityOk = true;
+  private readonly signingKey: Uint8Array;
 
-  constructor(private signingKey: Uint8Array) {}
+  constructor(signingKey: Uint8Array) {
+    // Do not let a caller mutate the ledger's live key through a shared view.
+    this.signingKey = new Uint8Array(signingKey);
+  }
 
   get root(): Uint8Array {
-    return this.head_hash;
+    // A mutable view would let a caller rewrite the watermark's trusted root.
+    return new Uint8Array(this.head_hash);
   }
 
   get length(): number {
@@ -368,23 +431,66 @@ export class AuditLedger {
   }
 
   append(eventData: Uint8Array): AuditEvent {
-    const prev = this.head_hash;
-    const combined = concatBytes(prev, eventData);
+    const prev = new Uint8Array(this.head_hash);
+    const storedData = new Uint8Array(eventData);
+    const combined = concatBytes(prev, storedData);
     const event_hash = PQCrypto.hash(combined);
     const signature = PQCrypto.sign(this.signingKey, event_hash);
 
     const event: AuditEvent = {
       event_id: `evt_${this.chain.length}`,
       prev_hash: prev,
-      event_data: eventData,
-      event_hash,
-      signature,
+      event_data: storedData,
+      event_hash: new Uint8Array(event_hash),
+      signature: new Uint8Array(signature),
     };
 
     this.chain.push(event);
-    this.head_hash = event_hash;
+    this.head_hash = new Uint8Array(event_hash);
     // _integrityOk stays true — we just created this event with our own signing key.
-    return event;
+    return cloneAuditEvent(event);
+  }
+
+  /**
+   * Atomically sign and append one decision capsule with a single ML-DSA signature.
+   *
+   * The signature covers ``H(previous_root || canonical_unsigned_capsule)``.
+   * The same signature therefore proves both the decision capsule and its exact
+   * audit-chain position; DECIDE() no longer signs the capsule and ledger event
+   * independently.
+   */
+  commitDecisionCapsule(capsule: UnsignedDecisionCapsule, signingKey: Uint8Array): DecisionCapsule {
+    if (!bytesEqual(signingKey, this.signingKey)) {
+      throw new Error('AUDIT_SIGNING_KEY_MISMATCH');
+    }
+    if (!bytesEqual(capsule.audit_prev_hash, this.head_hash)) {
+      throw new Error('AUDIT_PREVIOUS_ROOT_MISMATCH');
+    }
+
+    const prev = new Uint8Array(this.head_hash);
+    const eventData = canonicalDecisionCapsuleBytes(capsule);
+    const eventHash = PQCrypto.hash(concatBytes(prev, eventData));
+    const signature = PQCrypto.sign(this.signingKey, eventHash);
+    const event: AuditEvent = {
+      event_id: `evt_${this.chain.length}`,
+      prev_hash: prev,
+      event_data: new Uint8Array(eventData),
+      event_hash: new Uint8Array(eventHash),
+      signature: new Uint8Array(signature),
+    };
+
+    this.chain.push(event);
+    this.head_hash = new Uint8Array(eventHash);
+    return {
+      ...capsule,
+      audit_prev_hash: new Uint8Array(capsule.audit_prev_hash),
+      inputs_hash: new Uint8Array(capsule.inputs_hash),
+      laws_hash: new Uint8Array(capsule.laws_hash),
+      manifest_hash: new Uint8Array(capsule.manifest_hash),
+      state_root: new Uint8Array(capsule.state_root),
+      reason_codes: [...capsule.reason_codes],
+      signature: new Uint8Array(signature),
+    };
   }
 
   /** Full O(n) chain verification. Use for audit/recovery, not in hot paths. */
@@ -409,11 +515,11 @@ export class AuditLedger {
   }
 
   getEvents(): ReadonlyArray<AuditEvent> {
-    return this.chain;
+    return this.chain.map(cloneAuditEvent);
   }
 
   eventsSince(index: number): AuditEvent[] {
-    return this.chain.slice(index);
+    return this.chain.slice(index).map(cloneAuditEvent);
   }
 }
 
@@ -428,8 +534,32 @@ export function buildCapsule(
   decision: Decision,
   reasons: string[],
   signingKey: Uint8Array,
-  nowMono: bigint
+  nowMono: bigint,
+  auditPrevHash: Uint8Array = new Uint8Array(64)
 ): DecisionCapsule {
+  const unsigned = buildUnsignedCapsule(
+    request,
+    context,
+    manifest,
+    decision,
+    reasons,
+    nowMono,
+    auditPrevHash
+  );
+  const eventHash = decisionCapsuleEventHash(unsigned);
+  return { ...unsigned, signature: PQCrypto.sign(signingKey, eventHash) };
+}
+
+function buildUnsignedCapsule(
+  request: EnforcementRequest,
+  context: EnforcementContext,
+  manifest: FluxManifest,
+  decision: Decision,
+  reasons: string[],
+  nowMono: bigint,
+  auditPrevHash: Uint8Array,
+  preparedManifestHash?: Uint8Array
+): UnsignedDecisionCapsule {
   const payload = {
     request: {
       action: request.action,
@@ -448,29 +578,39 @@ export function buildCapsule(
     },
   };
   const inputs_hash = PQCrypto.hash(encodeCanonical(payload));
-  const manifest_hash = PQCrypto.hash(canonicalManifestBytes(manifest));
-
-  const capsuleSigPayload = encodeCanonical({
-    inputs_hash: toHex(inputs_hash),
-    laws_hash: toHex(context.laws_hash),
-    manifest_hash: toHex(manifest_hash),
-    state_root: toHex(context.state_root),
-    decision,
-    reason_codes: reasons,
-    timestamp_monotonic: nowMono.toString(),
-  });
-  const signature = PQCrypto.sign(signingKey, PQCrypto.hash(capsuleSigPayload));
+  const manifest_hash = preparedManifestHash
+    ? new Uint8Array(preparedManifestHash)
+    : PQCrypto.hash(canonicalManifestBytes(manifest));
 
   return {
+    schema_version: DECISION_CAPSULE_SCHEMA_VERSION,
+    audit_prev_hash: new Uint8Array(auditPrevHash),
     inputs_hash,
     laws_hash: context.laws_hash,
     manifest_hash,
     state_root: context.state_root,
     decision,
-    reason_codes: reasons,
+    reason_codes: [...reasons],
     timestamp_monotonic: nowMono,
-    signature,
   };
+}
+
+/** Verify both a decision proof and the audit-chain position it claims. */
+export function verifyDecisionCapsule(
+  capsule: DecisionCapsule,
+  signerPublicKey: Uint8Array
+): boolean {
+  if (
+    capsule.schema_version !== DECISION_CAPSULE_SCHEMA_VERSION ||
+    capsule.audit_prev_hash.length !== 64
+  ) {
+    return false;
+  }
+  try {
+    return PQCrypto.verify(signerPublicKey, decisionCapsuleEventHash(capsule), capsule.signature);
+  } catch {
+    return false;
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -492,6 +632,7 @@ export interface OfflineRuntime {
 }
 
 export function DECIDE(request: EnforcementRequest, runtime: OfflineRuntime): DecisionResult {
+  const preparedManifest = prepareManifest(runtime.manifest, runtime.signerPubKey);
   const fc: FailClosedCheck = {
     laws_present: !!runtime.laws,
     laws_hash_valid: bytesEqual(
@@ -499,7 +640,7 @@ export function DECIDE(request: EnforcementRequest, runtime: OfflineRuntime): De
       runtime.laws.laws_hash
     ),
     manifest_present: !!runtime.manifest,
-    manifest_sig_ok: verifyManifest(runtime.manifest, runtime.signerPubKey),
+    manifest_sig_ok: preparedManifest.valid,
     keys_present: !!runtime.keys && runtime.keys.fingerprints.length > 0,
     audit_intact: runtime.ledger.isIntact,
     voxel_root_ok: runtime.voxelRoot.length > 0,
@@ -508,17 +649,22 @@ export function DECIDE(request: EnforcementRequest, runtime: OfflineRuntime): De
   const gate = failClosedGate(fc, request.action);
   if (!gate.pass) {
     const reasons = [gate.reason ?? 'FAIL_CLOSED'];
-    const ctx = makeContext(runtime);
-    const capsule = buildCapsule(
+    const auditPrevHash = runtime.ledger.root;
+    const ctx = makeContext(runtime, auditPrevHash);
+    const unsignedCapsule = buildUnsignedCapsule(
       request,
       ctx,
       runtime.manifest,
       Decision.DENY,
       reasons,
-      runtime.keys.signing_secret,
-      runtime.nowMono
+      runtime.nowMono,
+      auditPrevHash,
+      preparedManifest.manifestHash
     );
-    runtime.ledger.append(encodeCanonical(capsule));
+    const capsule = runtime.ledger.commitDecisionCapsule(
+      unsignedCapsule,
+      runtime.keys.signing_secret
+    );
     return {
       decision: Decision.DENY,
       reason_codes: reasons,
@@ -527,7 +673,8 @@ export function DECIDE(request: EnforcementRequest, runtime: OfflineRuntime): De
     };
   }
 
-  const ctx = makeContext(runtime);
+  const auditPrevHash = runtime.ledger.root;
+  const ctx = makeContext(runtime, auditPrevHash);
 
   const trustCtx: TrustContext = {
     keys_valid: fc.keys_present,
@@ -567,16 +714,20 @@ export function DECIDE(request: EnforcementRequest, runtime: OfflineRuntime): De
     decision = Decision.ALLOW;
   }
 
-  const capsule = buildCapsule(
+  const unsignedCapsule = buildUnsignedCapsule(
     request,
     ctx,
     runtime.manifest,
     decision,
     reasons,
-    runtime.keys.signing_secret,
-    runtime.nowMono
+    runtime.nowMono,
+    auditPrevHash,
+    preparedManifest.manifestHash
   );
-  runtime.ledger.append(encodeCanonical(capsule));
+  const capsule = runtime.ledger.commitDecisionCapsule(
+    unsignedCapsule,
+    runtime.keys.signing_secret
+  );
 
   return {
     decision,
@@ -647,6 +798,16 @@ function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
+function cloneAuditEvent(event: AuditEvent): AuditEvent {
+  return {
+    event_id: event.event_id,
+    prev_hash: new Uint8Array(event.prev_hash),
+    event_data: new Uint8Array(event.event_data),
+    event_hash: new Uint8Array(event.event_hash),
+    signature: new Uint8Array(event.signature),
+  };
+}
+
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -655,6 +816,28 @@ function toHex(bytes: Uint8Array): string {
 
 function encodeCanonical(value: unknown): Uint8Array {
   return new TextEncoder().encode(canonicalStringify(value));
+}
+
+function canonicalDecisionCapsuleBytes(
+  capsule: UnsignedDecisionCapsule | DecisionCapsule
+): Uint8Array {
+  return encodeCanonical({
+    schema_version: capsule.schema_version,
+    audit_prev_hash: toHex(capsule.audit_prev_hash),
+    inputs_hash: toHex(capsule.inputs_hash),
+    laws_hash: toHex(capsule.laws_hash),
+    manifest_hash: toHex(capsule.manifest_hash),
+    state_root: toHex(capsule.state_root),
+    decision: capsule.decision,
+    reason_codes: capsule.reason_codes,
+    timestamp_monotonic: capsule.timestamp_monotonic.toString(),
+  });
+}
+
+function decisionCapsuleEventHash(capsule: UnsignedDecisionCapsule | DecisionCapsule): Uint8Array {
+  return PQCrypto.hash(
+    concatBytes(capsule.audit_prev_hash, canonicalDecisionCapsuleBytes(capsule))
+  );
 }
 
 function canonicalStringify(value: unknown): string {
@@ -682,12 +865,15 @@ function zeroScalars(trust: TrustState): GovernanceScalars {
   };
 }
 
-function makeContext(rt: OfflineRuntime): EnforcementContext {
+function makeContext(
+  rt: OfflineRuntime,
+  auditRoot: Uint8Array = rt.ledger.root
+): EnforcementContext {
   return {
     modality_embeddings: null,
     last_epoch_id: rt.manifest.epoch_id,
     laws_hash: rt.laws.laws_hash,
     manifest_id: rt.manifest.manifest_id,
-    state_root: PQCrypto.hash(concatBytes(rt.ledger.root, rt.voxelRoot)),
+    state_root: PQCrypto.hash(concatBytes(auditRoot, rt.voxelRoot)),
   };
 }
