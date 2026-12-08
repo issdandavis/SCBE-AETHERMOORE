@@ -1,0 +1,382 @@
+{
+  "schema": "codex.system-inventory.v1",
+  "generated_at": "2026-09-19T17:46:49.587113+00:00",
+  "read_only": true,
+  "roots": [
+    {
+      "root": "C:\\Users\\issda\\SecurityReview\\scbe-hardening-20260919",
+      "exists": true,
+      "immediate_directories": [
+        ".benchmarks",
+        ".github",
+        "agents",
+        "api",
+        "artifacts",
+        "config",
+        "docs",
+        "examples",
+        "formal",
+        "hydra",
+        "packages",
+        "python",
+        "reports",
+        "scripts",
+        "services",
+        "spiralverse-protocol",
+        "src",
+        "symphonic_cipher",
+        "tests",
+        "workflows"
+      ],
+      "file_count": 3159,
+      "total_bytes": 34334041,
+      "truncated": false,
+      "categories": {
+        "checkpoints_and_receipts": {
+          "count": 5,
+          "paths": [
+            "scripts\\security\\pqc_receipt_proof.py",
+            "tests\\test_acta_receipt_export.py",
+            "tests\\test_audit_receipts.py",
+            "tests\\test_reaction_ledger_checkpoint.py",
+            "tests\\security\\test_pqc_receipt_proof.py"
+          ],
+          "paths_truncated": false
+        },
+        "dataset_artifacts": {
+          "count": 7,
+          "paths": [
+            "artifacts\\hf\\lattice25d_notes.jsonl",
+            "python\\helm\\headroom_base_failures_qwen15.jsonl",
+            "python\\helm\\pitfall_headroom_pool.jsonl",
+            "python\\helm\\pitfall_heldout_pool.jsonl",
+            "python\\helm\\reference_bank.jsonl",
+            "python\\helm\\vtc_fixture.jsonl",
+            "python\\scbe\\data\\chem_wep_smi.csv"
+          ],
+          "paths_truncated": false
+        },
+        "entrypoints": {
+          "count": 117,
+          "paths": [
+            "enhanced_scbe_cli.py",
+            "scbe-cli.py",
+            "six-tongues-cli.py",
+            "agents\\aetherbrowse_cli.py",
+            "agents\\agent_bus_cli.py",
+            "agents\\agent_bus_training.py",
+            "agents\\browser\\main.py",
+            "api\\_polly_train_capture.js",
+            "api\\main.py",
+            "api\\billing\\stripe_client.py",
+            "api\\darpa_prep\\client.py",
+            "api\\github_app\\client.py",
+            "examples\\SCBEAgent\\src\\main.py",
+            "hydra\\cli_swarm.py",
+            "python\\helm\\agent_solve_eval.py",
+            "python\\helm\\domain_router.py",
+            "python\\helm\\pitfall_eval.py",
+            "python\\helm\\substrate_climber.py",
+            "python\\helm\\verify_cli.py",
+            "python\\scbe\\allatonce_observer.py",
+            "python\\scbe\\observer_dynamics.py",
+            "scripts\\build_training_ingestion_pool.py",
+            "scripts\\build_training_package.py",
+            "scripts\\check_polly_training.py",
+            "scripts\\cloud_bootstrap_train.py",
+            "scripts\\daily_training_wave.py",
+            "scripts\\enable_mcp_servers.ps1",
+            "scripts\\eval_brick1_gates.py",
+            "scripts\\eval_legacy_hf_model.py",
+            "scripts\\generate_training_report.py",
+            "scripts\\gke_training_oneclick.ps1",
+            "scripts\\gke_training_oneclick.sh",
+            "scripts\\hf_training_loop.py",
+            "scripts\\ingest_docs_to_training_jsonl.py",
+            "scripts\\install_hydra_cli.ps1",
+            "scripts\\launch_aws_sagemaker_training.py",
+            "scripts\\long_run_training_bootstrap.py",
+            "scripts\\merge_training_data.py",
+            "scripts\\model_training_lane.py",
+            "scripts\\monitor_training_growth.py",
+            "scripts\\programmatic_hf_training.py",
+            "scripts\\reaction_cli.py",
+            "scripts\\regularize_training_bucket.py",
+            "scripts\\run-long-run-training.ps1",
+            "scripts\\run-long-run-training.sh",
+            "scripts\\run_biblical_null_space_eval.py",
+            "scripts\\run_evidence_pack_oneclick.ps1",
+            "scripts\\run_hf_training_and_monitor.ps1",
+            "scripts\\run_legacy_hf_eval.py",
+            "scripts\\run_trainer_dryrun.ps1",
+            "scripts\\scbe-system-cli.py",
+            "scripts\\scbe_system_cli.py",
+            "scripts\\server_node.py",
+            "scripts\\start_aetherbrowse_oneclick.ps1",
+            "scripts\\symphonic_training.py",
+            "scripts\\tetris_training_pipeline.py",
+            "scripts\\train_abc_comparison.py",
+            "scripts\\train_art_lora_colab.py",
+            "scripts\\train_brick1_continual.py",
+            "scripts\\train_hf_longrun_placeholder.py",
+            "scripts\\train_polly_chat_sft.py",
+            "scripts\\train_polly_local_focused.py",
+            "scripts\\train_polly_local_multi.py",
+            "scripts\\train_polly_qlora.py",
+            "scripts\\train_polly_sacred_tongues.py",
+            "scripts\\train_polly_v2.py",
+            "scripts\\train_projector.py",
+            "scripts\\train_smollm2_kaggle.py",
+            "scripts\\training_auditor.py",
+            "scripts\\training_dataset_inventory.py",
+            "scripts\\unified_training_pipeline.py",
+            "scripts\\validate_training_data.py",
+            "scripts\\web_research_training_pipeline.py",
+            "scripts\\aetherbrowser\\api_server.py",
+            "scripts\\benchmark\\chemistry_cli_capability.py",
+            "scripts\\benchmark\\cli_competitive_benchmark.py",
+            "scripts\\benchmark\\cli_quest_wrapper.py",
+            "scripts\\benchmark\\evalplus_hf_adapter_mini.py",
+            "scripts\\benchmark\\evalplus_hf_smoke.py",
+            "scripts\\benchmark\\external_agentic_eval_driver.py",
+            "scripts\\benchmark\\governance_security_eval.py",
+            "scripts\\benchmark\\longform_cli_benchmark.py",
+            "scripts\\benchmark\\operator_agent_bus_eval.py",
+            "scripts\\benchmark\\pipeline14_adversarial_eval.py",
+            "scripts\\benchmark\\public_agentic_cli_suite.py",
+            "scripts\\benchmark\\research_bridge_citation_eval.py",
+            "scripts\\benchmark\\scbe_code_eval.py",
+            "scripts\\benchmark\\terminus_training_runner.py",
+            "scripts\\benchmark\\trajectory_risk_eval.py",
+            "scripts\\system\\aetherbrowser_model_cli.py",
+            "scripts\\system\\build_ai_training_run_ledger.py",
+            "scripts\\system\\build_cleanup_training_dataset.py",
+            "scripts\\system\\build_static_analysis_training_dataset.py",
+            "scripts\\system\\build_training_hub.py",
+            "scripts\\system\\build_training_surface_sync_plan.py",
+            "scripts\\system\\consolidate_ai_training.py",
+            "scripts\\system\\create_workcell_cli_lifetime_stripe_link.py",
+            "scripts\\system\\extract_specialist_training_records.py",
+            "scripts\\system\\geoseal_coding_training_system.py",
+            "scripts\\system\\model_server.py"
+          ],
+          "paths_truncated": true
+        },
+        "instructions": {
+          "count": 3,
+          "paths": [
+            "AGENTS.md",
+            "config\\AGENTS.md",
+            "docs\\AGENTS.md"
+          ],
+          "paths_truncated": false
+        },
+        "maps": {
+          "count": 5,
+          "paths": [
+            "SYSTEM_MAP.md",
+            "docs\\ARCHITECTURE.md",
+            "docs\\SCBE_FULL_SYSTEM_MAP.md",
+            "docs\\specs\\ARCHITECTURE.md",
+            "formal\\lean\\SYSTEM_MAP.md"
+          ],
+          "paths_truncated": false
+        },
+        "tests": {
+          "count": 814,
+          "paths": [
+            "docs\\TEST_AUDIT_REPORT.md",
+            "docs\\TEST_FAILURE_ANALYSIS.md",
+            "examples\\SCBEAgent\\test\\test_main.py",
+            "python\\scbe\\test_opcode_charge.py",
+            "scripts\\test_aetherbrowse_api.ps1",
+            "scripts\\test_context_grid.py",
+            "scripts\\test_full_system.py",
+            "scripts\\test_governance_adversarial.py",
+            "scripts\\test_hydra_switchboard_e2e.py",
+            "scripts\\test_offset_spin_equivalence.py",
+            "scripts\\test_phi_phase_cross_scale.py",
+            "scripts\\test_sacred_tongues_tokenizer.py",
+            "scripts\\publish\\test_readers.py",
+            "src\\symphonic_cipher\\scbe_aethermoore\\test_scbe_system.py",
+            "src\\symphonic_cipher\\scbe_aethermoore\\axiom_grouped\\tests\\test_axiom_grouped.py",
+            "src\\symphonic_cipher\\scbe_aethermoore\\axiom_grouped\\tests\\test_dual_mode_pure.py",
+            "src\\symphonic_cipher\\tests\\test_axiom_verification.py",
+            "src\\symphonic_cipher\\tests\\test_core.py",
+            "src\\symphonic_cipher\\tests\\test_cpse_physics.py",
+            "src\\symphonic_cipher\\tests\\test_flat_slope.py",
+            "src\\symphonic_cipher\\tests\\test_fourteen_layer.py",
+            "src\\symphonic_cipher\\tests\\test_full_system.py",
+            "src\\symphonic_cipher\\tests\\test_harmonic_scaling.py",
+            "src\\symphonic_cipher\\tests\\test_patent_modules.py",
+            "symphonic_cipher\\scbe_aethermoore\\test_scbe_system.py",
+            "symphonic_cipher\\scbe_aethermoore\\axiom_grouped\\tests\\test_axiom_grouped.py",
+            "symphonic_cipher\\scbe_aethermoore\\axiom_grouped\\tests\\test_dual_mode_pure.py",
+            "symphonic_cipher\\tests\\test_axiom_verification.py",
+            "symphonic_cipher\\tests\\test_core.py",
+            "symphonic_cipher\\tests\\test_cpse_physics.py",
+            "symphonic_cipher\\tests\\test_flat_slope.py",
+            "symphonic_cipher\\tests\\test_fourteen_layer.py",
+            "symphonic_cipher\\tests\\test_full_system.py",
+            "symphonic_cipher\\tests\\test_harmonic_scaling.py",
+            "symphonic_cipher\\tests\\test_patent_modules.py",
+            "tests\\acceptance.tamper.test.ts",
+            "tests\\agent_dispatch_auth.test.ts",
+            "tests\\geoseal-operator-space.test.ts",
+            "tests\\hydra-terminal-browse.test.ts",
+            "tests\\netlify_functions.test.ts",
+            "tests\\nonce_reuse_and_provider_switch.test.ts",
+            "tests\\shell-executor.test.ts",
+            "tests\\test_aaoe.py",
+            "tests\\test_action_map_protocol.py",
+            "tests\\test_advanced_mathematics.py",
+            "tests\\test_aether_bridge.py",
+            "tests\\test_aether_desk.py",
+            "tests\\test_aetherbrowse_cli.py",
+            "tests\\test_aetherbrowse_swarm_runner.py",
+            "tests\\test_aetherbrowser_huggingface_nav.py",
+            "tests\\test_aetherbrowser_live_smoke.py",
+            "tests\\test_aetherbrowser_model_cli.py",
+            "tests\\test_aetherbrowser_search.py",
+            "tests\\test_aethermoor_bus_mobile_shell.py",
+            "tests\\test_aethermoor_spiral_engine.py",
+            "tests\\test_aethermoore.py",
+            "tests\\test_aethermoore_patents.py",
+            "tests\\test_aethermoore_validation.py",
+            "tests\\test_aetherpp_lowering.py",
+            "tests\\test_aetherpp_parser.py",
+            "tests\\test_agent_chat_local_first.py",
+            "tests\\test_agent_router_bridge_tasks.py",
+            "tests\\test_agent_router_result_quality.py",
+            "tests\\test_agent_search_free_sources.py",
+            "tests\\test_agent_search_zero_credit.py",
+            "tests\\test_agent_storage_zero_credit.py",
+            "tests\\test_agent_task_run_and_external_eval.py",
+            "tests\\test_agentbus_self_review.py",
+            "tests\\test_agentbus_user_e2e.py",
+            "tests\\test_agentic_benchmark_ladder.py",
+            "tests\\test_agentic_sphere_grid.py",
+            "tests\\test_ai_browser.py",
+            "tests\\test_ai_orchestration.py",
+            "tests\\test_ai_think_mode.py",
+            "tests\\test_allatonce_observer.py",
+            "tests\\test_ambient_tokenizer_coherence.py",
+            "tests\\test_analog_solve.py",
+            "tests\\test_answer_stage.py",
+            "tests\\test_api_header_compat.py",
+            "tests\\test_api_key_hashing.py",
+            "tests\\test_arxiv_pipeline.py",
+            "tests\\test_ask.py",
+            "tests\\test_ast_cube_encoder.py",
+            "tests\\test_ast_cube_rust.py",
+            "tests\\test_asymmetric_movement.py",
+            "tests\\test_atomic_tokenizer_rename_benchmark.py",
+            "tests\\test_audio_axis_wav.py",
+            "tests\\test_audio_field_observables.py",
+            "tests\\test_audio_gate_spectrum_report.py",
+            "tests\\test_audit_export_bundle.py",
+            "tests\\test_augment_binary_interpretation_matrix.py",
+            "tests\\test_auto_file_tracker.py",
+            "tests\\test_auto_ledger_offline.py",
+            "tests\\test_base_failure_filter.py",
+            "tests\\test_beginner_demo.py",
+            "tests\\test_better_corpus.py",
+            "tests\\test_biblical_null_space.py",
+            "tests\\test_bicameral.py",
+            "tests\\test_bijective_dna.py",
+            "tests\\test_binary_spec_covers_imports.py"
+          ],
+          "paths_truncated": true
+        }
+      },
+      "largest_files": [
+        {
+          "path": "examples\\SCBEAgent\\uv.lock",
+          "bytes": 570173
+        },
+        {
+          "path": "src\\geoseal_cli.py",
+          "bytes": 255463
+        },
+        {
+          "path": "scripts\\scbe-system-cli.py",
+          "bytes": 248843
+        },
+        {
+          "path": "scbe.py",
+          "bytes": 235272
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 225540
+        },
+        {
+          "path": "scripts\\aetherbrowser\\api_server.py",
+          "bytes": 149966
+        },
+        {
+          "path": "symphonic_cipher\\harmonic_scaling_law.py",
+          "bytes": 134093
+        },
+        {
+          "path": "src\\symphonic_cipher\\harmonic_scaling_law.py",
+          "bytes": 133116
+        },
+        {
+          "path": "scripts\\generate_tongue_curriculum_sft.py",
+          "bytes": 112735
+        },
+        {
+          "path": "tests\\test_industry_grade.py",
+          "bytes": 107885
+        },
+        {
+          "path": "src\\governance\\runtime_gate.py",
+          "bytes": 106827
+        },
+        {
+          "path": "symphonic_cipher\\tests\\test_harmonic_scaling.py",
+          "bytes": 105100
+        },
+        {
+          "path": "src\\symphonic_cipher\\tests\\test_harmonic_scaling.py",
+          "bytes": 104193
+        },
+        {
+          "path": "scripts\\generate_tokenizer_master_class_sft.py",
+          "bytes": 100678
+        },
+        {
+          "path": "scripts\\generate_10th_grade_tutorials.py",
+          "bytes": 98990
+        },
+        {
+          "path": "src\\crypto\\quantum_frequency_bundle.py",
+          "bytes": 96380
+        },
+        {
+          "path": "workflows\\n8n\\scbe_n8n_bridge.py",
+          "bytes": 94710
+        },
+        {
+          "path": "tests\\aethermoore_aqm.png",
+          "bytes": 87407
+        },
+        {
+          "path": "scripts\\benchmark\\openclaw_swarm_benchmark.py",
+          "bytes": 79871
+        },
+        {
+          "path": "scripts\\system\\generate_polyglot_sft.py",
+          "bytes": 79816
+        }
+      ],
+      "git": {
+        "root": "C:/Users/issda/SecurityReview/scbe-hardening-20260919",
+        "status_available": true,
+        "status_lines": [],
+        "status_truncated": false
+      }
+    }
+  ]
+}
