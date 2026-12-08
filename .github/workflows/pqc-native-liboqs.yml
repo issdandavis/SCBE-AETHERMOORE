@@ -68,7 +68,7 @@ jobs:
 
       - name: Cache native liboqs
         id: cache-liboqs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .oqs
           key: ${{ runner.os }}-liboqs-${{ env.LIBOQS_VERSION }}-shared-v1
