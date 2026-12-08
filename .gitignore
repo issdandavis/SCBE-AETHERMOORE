@@ -349,6 +349,10 @@ artifacts/arc-data/
 products/*.zip
 docs/proposals/*.zip
 
+# Private DARPA CLARA submission packet and pricing workbook. This repository is
+# public; keep the complete local packet out even when a generated file is not a zip.
+docs/proposals/DARPA_CLARA_CURE/
+
 # Stray root-level images (analysis screenshots, scratch PNGs). Intentional
 # repo images live under a named dir (kindle-app/, ui/, docs/...), never at root.
 /*.png
