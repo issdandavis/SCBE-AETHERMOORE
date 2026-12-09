@@ -69,12 +69,79 @@ does a fair reading of the text escape each theorem? It ran its own checks (in t
 Corrections made after the review: the Lean docstrings now carry each scope limit above. Row 8 in the first table
 should be read with this narrowing.
 
+## Naive coverage of every claim set (later the same day)
+
+`PATENT_COVERAGE.json` maps every claim of four claim sets to the theorems that decide its naive core.
+`patent_coverage.py` checks the map against an axiom receipt. CI runs it after `verify.py`, so a renamed, missing
+or non-standard theorem fails the build. The four claim sets:
+
+- **P:** the provisional specification.
+- **D12:** the 12 claims of 63/961,403, from the clean PDF on Google Drive.
+- **N28:** the 28 claims of `[1403].docx`, the best candidate for 19/691,526.
+- **S12:** claims 13-24 of the second provisional, for which no filing receipt was found.
+
+| Set | Claims | Decided in Lean | Not mathematical / empirical | Open problem |
+|---|---:|---:|---:|---:|
+| P | 11 | 10 | 1 | 0 |
+| D12 | 12 | 6 | 6 | 0 |
+| N28 | 28 | 27 | 1 | 0 |
+| S12 | 12 | 7 | 4 | 1 |
+
+"Decided" counts five statuses:
+
+- proved;
+- proved with a finding next to it;
+- refuted as written, with a corrected form proved;
+- proved relative to a stated cryptographic or Unicode hypothesis;
+- structural.
+
+New findings from this pass:
+
+1. **N28-1 / N28-23.** The runtime merge (`_escalate_decision`) never lowers severity among ALLOW to DENY. REROUTE
+   absorbs everything, including DENY, so one check proposing REROUTE turns another check's DENY into REROUTE and
+   then into an allowed replacement (`c1_reroute_absorbs_deny`). Claim 23 intends this, but the claims should say it.
+2. **N28-6.** The claim gives no order for the adversarial and safe memories. On a hash in both sets, deny-first and
+   safe-first disagree (`c6_orders_disagree_on_overlap`). Recommend: deny-first, stated in the claim.
+3. **N28-8.** The persisted list (centroid, cost, count, trust history, adversarial memory) leaves out claim 6's safe
+   memory. After a restart those requests are checked again. This fails safe, but "continues from the restored
+   trajectory" is then not exact.
+4. **N28-11 against N28-22.** Claim 11 claims cheapest-reject-first short-circuiting. Claim 22 claims not disclosing
+   which predicate failed. The bytes satisfy 22 (`c22_payload_hides_reason`). Short-circuit timing names the stage
+   (`shortCircuitWork_names_stage`). Keep the short-circuit for the pre-filter and evaluate the container's predicates
+   all at once.
+5. **N28-24 against N28-1.** A request exactly on the session centroid has the lowest governance cost and the highest
+   null-space anomaly (`c24_centroid_tension`). The composite risk must say how the two are weighed.
+6. **D12-3.** The clean PDF's claim 3 states `T_phase = Q(t)(a(t) + u)` with "a translation vector". Plain translation
+   changes `d_H` and can leave the ball (`d3_plain_translation_breaks_invariance`). The provisional specification's
+   Möbius `⊕` keeps it (`ballArgument_phaseTransform`).
+7. **D12-4.** Embedding the same graph in a higher-dimensional manifold keeps its edges, so it cannot change whether a
+   Hamiltonian path exists (`d4_embedding_keeps_edges`). Lifting must add transitions or blocks
+   (`lifted_path_not_legal`).
+8. **S12-19.** "Fibonacci-weighted" and "φ-ratio weighted" are the same weights (`s19_phi_pow_fib`), and the listed
+   values are `φ^1 … φ^5` (`s19_listed_weights`). But the levels are not nested as written: a holder of RU alone
+   passes strict and fails standard (`s19_levels_not_nested`).
+9. **S12-24.** "Mathematically proven transcendental security" for π^φ asserts a fact nobody has proved:
+   - Gelfond-Schneider needs an algebraic base, and π is not algebraic.
+   - It would follow from Schanuel's conjecture, which is unproved.
+   - Transcendence of a public constant adds no secrecy to a key.
+
+   Recommend: drop "proven", and rest key secrecy on the KDF's secret input.
+
+Positive results worth keeping:
+
+- The decision gate is monotone for any thresholds, ordered or not.
+- The incremental centroid is the exact running mean and never leaves the ball.
+- The noise has exactly the target length.
+- `n = 3f + 1` quorums always share an honest agent.
+- `a + bφ` never collides on integer pairs, which is the quasicrystal projection's injectivity.
+- The tongue separator makes tokens uniquely decodable, the axis recoverable, and vocabularies disjoint.
+
 ## Independent re-check of the whole proof project
 
 `PatentAudit.lean` and the 17 existing `SCBE/*.lean` modules were compiled one by one, in dependency order, against
 the local Mathlib build at the pinned revision. A separate file then audited the axioms of every theorem.
 
-Result: 18/18 modules compile; 231/231 theorems reported; none missing; every one depends only on `propext`,
+Result after the per-claim coverage: 19/19 modules compile; 294/294 theorems reported; the coverage gate passes (50/51 mathematical claims decided, S12-24 open, 100 cited theorems all present with standard axioms); with a `sorryAx` planted on one theorem in a copy of the receipt the gate fails on that claim. First pass that day: 18/18 modules, 231/231 theorems reported; none missing; every one depends only on `propext`,
 `Classical.choice` and `Quot.sound` (some on fewer); no errors. This is outside the project's own CI, on this
 machine, with the pinned toolchain (Lean 4.19.0, Mathlib c44e0c8). It is a second compile, not an independent
 kernel replay. `PatentAudit.lean` was compiled before its docstrings got the scope notes above. Those edits

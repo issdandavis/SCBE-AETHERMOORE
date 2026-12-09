@@ -1,0 +1,674 @@
+{
+ "about": "Every claim of every known claim set, mapped to the Lean theorems that decide its naive mathematical core. Checked by patent_coverage.py against an axiom receipt (verify.py's validation.json or an equivalent). status: proved = the naive core holds as claimed; proved_with_finding = holds, and a theorem shows a gap or tension next to it; refuted_with_correction = false as written, and a corrected form is proved; relative = proved relative to a stated cryptographic or Unicode hypothesis; structural = a record or wiring property, proved by construction; not_mathematical = a deployment form, design choice or parameter; empirical = a measured rate that Lean cannot decide. open_problem = the claim asserts a mathematical fact nobody has proved or disproved; it cannot be decided in Lean today.",
+ "sources": {
+  "P": "provisional 63/961,403 specification text (PATENT_CONSOLIDATED/02_provisional_source/SCBE-AETHERMOORE-provisional-patent.md)",
+  "D12": "12-claim text of 63/961,403: 'SCBE-AETHERMOORE USPTO Patent Application - CLEAN.pdf' on Google Drive (80,483 bytes; the local copy is an unreadable OneDrive placeholder), same claims as the internal drafting note of 2026-03-02 pasted by Issac 2026-12-09; not bound to the filed bytes by a receipt",
+  "N28": "28-claim set of the recovered [1403].docx, strongest local candidate for nonprovisional 19/691,526 (not cryptographically bound to the filed bytes)",
+  "S12": "second provisional 'SCBE-AETHERMOORE Second Provisional Patent Application - February 2026.docx' (Downloads), claims 13-24 supplemental to 63/961,403; no filing receipt found for it"
+ },
+ "claims": [
+  {
+   "id": "P-breathing",
+   "kind": "math",
+   "status": "proved",
+   "summary": "Breathing T_b moves points radially: b > 1 outward, b < 1 inward",
+   "theorems": [
+    "SCBE.breathing_scales_distance"
+   ]
+  },
+  {
+   "id": "P-threshold",
+   "kind": "math",
+   "status": "refuted_with_correction",
+   "summary": "threshold base*exp(b) with breathing tightens as threat rises",
+   "theorems": [
+    "SCBE.PatentAudit.accepts_mono_of_one_le",
+    "SCBE.PatentAudit.loosens_strictly",
+    "SCBE.PatentAudit.fixed_threshold_tightens",
+    "SCBE.PatentAudit.fixed_threshold_tightens_strictly"
+   ],
+   "note": "refutation proved with the trusted centre at the origin; off the origin mixed (fidelity review)"
+  },
+  {
+   "id": "P-phase",
+   "kind": "math",
+   "status": "proved",
+   "summary": "Q(a (+) u) preserves d_H",
+   "theorems": [
+    "SCBE.ballArgument_phaseTransform",
+    "SCBE.ballArgument_mobiusAdd",
+    "SCBE.ballArgument_isometry"
+   ]
+  },
+  {
+   "id": "P-dH-growth",
+   "kind": "math",
+   "status": "refuted_with_correction",
+   "summary": "d_H grows exponentially toward the boundary",
+   "theorems": [
+    "SCBE.CoreTheorems.dist_origin_exp_le"
+   ],
+   "note": "it diverges like a logarithm; suggested wording: d_H diverges as ||x|| -> 1"
+  },
+  {
+   "id": "P-dirac-ore",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "Dirac / Ore decide Hamiltonicity of the CFG; both failing means likely not Hamiltonian",
+   "theorems": [
+    "SCBE.PatentAudit.dirac_holds_but_no_directed_path",
+    "SCBE.PatentAudit.straight_line_fails_dirac_has_path"
+   ],
+   "note": "true under directed criteria (Ghouila-Houri); the undirected test is the wrong test for a directed G"
+  },
+  {
+   "id": "P-lifting",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "lifting makes the CFG Hamiltonian",
+   "theorems": [
+    "SCBE.PatentAudit.lifted_path_not_legal",
+    "SCBE.PatentAudit.switch_has_no_ham_path",
+    "SCBE.PatentClaims.d4_embedding_keeps_edges"
+   ],
+   "note": "a lifted Hamiltonian path contains a transition the program lacks"
+  },
+  {
+   "id": "P-runtime-deviation",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "deviation of the instruction pointer from the principal curve detects CF violations",
+   "theorems": [
+    "SCBE.PatentAudit.stateOnly_blind",
+    "SCBE.PatentAudit.hijack_same_alarm",
+    "SCBE.execution_legal"
+   ],
+   "note": "a state-only score cannot see reordered transitions; the edge check (execution_legal) can"
+  },
+  {
+   "id": "P-fail-to-noise",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "rejection returns noise so an attacker cannot tell the reason",
+   "theorems": [
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentAudit.shortCircuitWork_names_stage",
+    "SCBE.PatentAudit.shortCircuit_distinguishes",
+    "SCBE.PatentAudit.fullWork_constant"
+   ],
+   "note": "the payload hides the reason; short-circuit timing names the stage"
+  },
+  {
+   "id": "P-lyapunov",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "dV/dt < 0 on all trajectories; no limit cycles; mean-square stability",
+   "theorems": [
+    "SCBE.PatentAudit.no_cycle",
+    "SCBE.PatentAudit.converges",
+    "SCBE.Langues.descentRun_reaches_ideal",
+    "SCBE.Langues.specV_strictMono_phase"
+   ],
+   "note": "discrete version proved; the text's V rises with the phase; V is never constructed; mean-square needs a noise model"
+  },
+  {
+   "id": "P-hopfield",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "convergence failure of the Hopfield check signals an anomaly",
+   "theorems": [
+    "SCBE.PatentAudit.converges"
+   ],
+   "note": "narrow: under asynchronous symmetric updates every input converges; synchronous nets cycle for unrelated reasons"
+  },
+  {
+   "id": "P-rates",
+   "kind": "empirical",
+   "status": "empirical",
+   "summary": "90%+ detection, < 0.5% overhead, O(1) check",
+   "theorems": []
+  },
+  {
+   "id": "D12-1",
+   "kind": "math",
+   "status": "proved",
+   "summary": "embed in the ball, d_H to a trusted realm, grant on threshold, breathing adjusts boundaries",
+   "theorems": [
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.poincareArgument_at_least_one",
+    "SCBE.breathing_scales_distance",
+    "SCBE.PatentAudit.fixed_threshold_tightens"
+   ]
+  },
+  {
+   "id": "D12-2",
+   "kind": "math",
+   "status": "proved",
+   "summary": "b > 1 expands toward the boundary, b < 1 contracts",
+   "theorems": [
+    "SCBE.breathing_scales_distance",
+    "SCBE.PatentAudit.fixed_threshold_tightens_strictly"
+   ]
+  },
+  {
+   "id": "D12-3",
+   "kind": "math",
+   "status": "refuted_with_correction",
+   "summary": "phase transform Q(t)(a(t) + u) keeps d_H invariant",
+   "theorems": [
+    "SCBE.PatentClaims.d3_plain_translation_breaks_invariance",
+    "SCBE.ballArgument_phaseTransform"
+   ],
+   "note": "CLEAN.pdf says 'a(t) is a translation vector' in words as well as the formula; plain + is false and can leave the ball; with Mobius (+) (the provisional spec's formula) it holds"
+  },
+  {
+   "id": "D12-4",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "TLCFI method: Hamiltonian test, lifting, principal curve, deviation threshold",
+   "theorems": [
+    "SCBE.PatentAudit.dirac_holds_but_no_directed_path",
+    "SCBE.PatentClaims.d4_embedding_keeps_edges",
+    "SCBE.PatentAudit.lifted_path_not_legal",
+    "SCBE.PatentAudit.hijack_same_alarm"
+   ]
+  },
+  {
+   "id": "D12-5",
+   "kind": "design",
+   "status": "not_mathematical",
+   "summary": "4D hyper-torus or 6D symplectic space",
+   "theorems": [],
+   "note": "d4_embedding_keeps_edges applies to any choice"
+  },
+  {
+   "id": "D12-6",
+   "kind": "design",
+   "status": "not_mathematical",
+   "summary": "PCA or Node2Vec + UMAP",
+   "theorems": [],
+   "note": "stateOnly_blind applies to any state-only curve"
+  },
+  {
+   "id": "D12-7",
+   "kind": "design",
+   "status": "not_mathematical",
+   "summary": "threshold delta = 0.05 (CLEAN.pdf adds: over 90% detection for ROP and data-flow attacks)",
+   "theorems": [],
+   "note": "a parameter; meaningful only with the embedding's scale"
+  },
+  {
+   "id": "D12-8",
+   "kind": "math",
+   "status": "proved",
+   "summary": "system: authorization + CFI modules + integration layer linking context to execution paths",
+   "theorems": [
+    "SCBE.authorizedStep_contract",
+    "SCBE.aggregate_allow_iff",
+    "SCBE.execution_legal"
+   ]
+  },
+  {
+   "id": "D12-9",
+   "kind": "empirical",
+   "status": "empirical",
+   "summary": "reduces false positives by up to 20% vs Euclidean baselines",
+   "theorems": [],
+   "note": "the one existing measurement (trust AUC vs cosine) is a null; whether that bears on the claim is an attorney question"
+  },
+  {
+   "id": "D12-10",
+   "kind": "empirical",
+   "status": "empirical",
+   "summary": "O(1) query overhead vs 10-20% for label-based CFI",
+   "theorems": []
+  },
+  {
+   "id": "D12-11",
+   "kind": "math",
+   "status": "proved",
+   "summary": "medium: the D12-1..4 steps",
+   "theorems": [
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.breathing_scales_distance",
+    "SCBE.ballArgument_phaseTransform",
+    "SCBE.PatentAudit.stateOnly_blind"
+   ]
+  },
+  {
+   "id": "D12-12",
+   "kind": "design",
+   "status": "not_mathematical",
+   "summary": "pre-compute embeddings",
+   "theorems": []
+  },
+  {
+   "id": "N28-1",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "embed (tanh + eps clamp), centroid, d_H, nonlinear increasing cost, composite risk, drift adjustment, decision",
+   "theorems": [
+    "SCBE.PatentClaims.c1_clamp_inside",
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.harmonicCost_strict",
+    "SCBE.PatentClaims.c1_cost_not_linear",
+    "SCBE.PatentClaims.c1_gate_monotone",
+    "SCBE.PatentClaims.c1_more_drift_never_less_restrictive",
+    "SCBE.PatentClaims.c1_monotone_adjuster",
+    "SCBE.PatentClaims.c1_escalate_comm",
+    "SCBE.PatentClaims.c1_escalate_assoc",
+    "SCBE.PatentClaims.c1_escalate_never_lowers",
+    "SCBE.PatentClaims.c1_reroute_absorbs_deny"
+   ],
+   "note": "a REROUTE proposal turns another check's DENY into REROUTE"
+  },
+  {
+   "id": "N28-2",
+   "kind": "math",
+   "status": "proved",
+   "summary": "d_H formula",
+   "theorems": [
+    "SCBE.poincareArgument_at_least_one",
+    "SCBE.poincareArgument_symmetric",
+    "SCBE.poincareArgument_self"
+   ]
+  },
+  {
+   "id": "N28-3",
+   "kind": "math",
+   "status": "proved",
+   "summary": "cost forms R^(d^2), 1/(1+d+2pd), pi^(phi d)",
+   "theorems": [
+    "SCBE.harmonicCost_strict",
+    "SCBE.safetyScore_positive",
+    "SCBE.safetyScore_le_one",
+    "SCBE.safetyScore_antitone",
+    "SCBE.PatentClaims.c3_piPhi_strict",
+    "SCBE.PatentClaims.c3_piPhi_at_least_one"
+   ]
+  },
+  {
+   "id": "N28-4",
+   "kind": "math",
+   "status": "proved",
+   "summary": "six weights phi^k, exponentially increasing",
+   "theorems": [
+    "SCBE.tongue_weight_positive",
+    "SCBE.PatentClaims.c4_weights_increase",
+    "SCBE.PatentClaims.c4_constant_ratio"
+   ]
+  },
+  {
+   "id": "N28-5",
+   "kind": "math",
+   "status": "proved",
+   "summary": "centroid_new = (n c_old + coord)/(n+1)",
+   "theorems": [
+    "SCBE.PatentClaims.c5_fold_sum",
+    "SCBE.PatentClaims.c5_is_the_mean",
+    "SCBE.PatentClaims.c5_step_stays_in_ball",
+    "SCBE.PatentClaims.c5_centroid_in_ball"
+   ]
+  },
+  {
+   "id": "N28-6",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "hash memories: adversarial -> deny, safe -> allow, no distance",
+   "theorems": [
+    "SCBE.PatentClaims.c6_adversarial_denied",
+    "SCBE.PatentClaims.c6_safe_allowed",
+    "SCBE.PatentClaims.c6_orders_disagree_on_overlap"
+   ],
+   "note": "the claim does not order the two checks; on a hash in both sets they disagree"
+  },
+  {
+   "id": "N28-7",
+   "kind": "math",
+   "status": "proved",
+   "summary": "deterministic hash-chain noise of target length, reproducible from the content hash",
+   "theorems": [
+    "SCBE.PatentClaims.c7_noise_length",
+    "SCBE.PatentClaims.c22_payload_hides_reason"
+   ]
+  },
+  {
+   "id": "N28-8",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "persist and restore the session state",
+   "theorems": [
+    "SCBE.PatentClaims.c8_restart_transparent"
+   ],
+   "note": "the persisted list omits the safe-memory set of claim 6; after a restart those requests are re-checked (fails safe)"
+  },
+  {
+   "id": "N28-9",
+   "kind": "math",
+   "status": "proved",
+   "summary": "system form of claim 1 with persisted state",
+   "theorems": [
+    "SCBE.PatentClaims.c1_more_drift_never_less_restrictive",
+    "SCBE.PatentClaims.c8_restart_transparent",
+    "SCBE.PatentClaims.c5_centroid_in_ball"
+   ]
+  },
+  {
+   "id": "N28-10",
+   "kind": "math",
+   "status": "proved",
+   "summary": "quarantine restricts tools, deadline, permissions",
+   "theorems": [
+    "SCBE.PatentClaims.c10_quarantine_never_widens",
+    "SCBE.PatentClaims.c10_deadline_capped"
+   ]
+  },
+  {
+   "id": "N28-11",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "pre-filter stack, cheapest reject first, printable-ASCII coverage",
+   "theorems": [
+    "SCBE.PatentClaims.c11_coverage_in_unit",
+    "SCBE.PatentAudit.shortCircuitWork_names_stage"
+   ],
+   "note": "short-circuit order is claimed here; its timing names the failing gate, in tension with claim 22's non-disclosure"
+  },
+  {
+   "id": "N28-12",
+   "kind": "crypto",
+   "status": "relative",
+   "summary": "ML-DSA-65 signed receipts, ML-KEM-768, executor verifies before executing",
+   "theorems": [
+    "SCBE.PatentClaims.c12_executes_only_verified",
+    "SCBE.PatentClaims.c12_honest_receipt_executes"
+   ],
+   "note": "unforgeability is ML-DSA's (FIPS 204), a hypothesis"
+  },
+  {
+   "id": "N28-13",
+   "kind": "structural",
+   "status": "structural",
+   "summary": "audit receipt carries decision, cost, signals, query count, cumulative cost",
+   "theorems": [
+    "SCBE.PatentClaims.c13_receipt_carries"
+   ]
+  },
+  {
+   "id": "N28-14",
+   "kind": "deployment",
+   "status": "not_mathematical",
+   "summary": "REST API, agent bus, CLI, client library",
+   "theorems": []
+  },
+  {
+   "id": "N28-15",
+   "kind": "math",
+   "status": "proved",
+   "summary": "bijective encode/decode + canonical AST tamper signal",
+   "theorems": [
+    "SCBE.PatentClaims.c15_no_false_positive",
+    "SCBE.PatentClaims.c15_fires_on_divergence",
+    "SCBE.codec_roundtrip"
+   ]
+  },
+  {
+   "id": "N28-16",
+   "kind": "crypto",
+   "status": "relative",
+   "summary": "SHA-256 fingerprint of the canonical AST ignores whitespace and comments",
+   "theorems": [
+    "SCBE.PatentClaims.c16_fingerprint_invariant"
+   ],
+   "note": "distinct ASTs -> distinct digests is collision resistance, a hypothesis"
+  },
+  {
+   "id": "N28-17",
+   "kind": "math",
+   "status": "proved",
+   "summary": "confusable-identifier score as a fraction",
+   "theorems": [
+    "SCBE.PatentClaims.c17_score_in_unit",
+    "SCBE.PatentClaims.c17_score_monotone"
+   ]
+  },
+  {
+   "id": "N28-18",
+   "kind": "math",
+   "status": "proved",
+   "summary": "syntax -> deny, structural -> quarantine, normalization -> allow",
+   "theorems": [
+    "SCBE.PatentClaims.c18_syntax_denied",
+    "SCBE.PatentClaims.c18_severity_order"
+   ]
+  },
+  {
+   "id": "N28-19",
+   "kind": "math",
+   "status": "relative",
+   "summary": "NFC + UTF-8 stub keeps the round trip on ASCII",
+   "theorems": [
+    "SCBE.PatentClaims.c19_ascii_fixed",
+    "SCBE.PatentClaims.c19_stub_roundtrip"
+   ],
+   "note": "NFC fixes ASCII is a Unicode fact, a hypothesis"
+  },
+  {
+   "id": "N28-20",
+   "kind": "structural",
+   "status": "structural",
+   "summary": "tamper signal, class and fingerprint recorded in an audit trail",
+   "theorems": [
+    "SCBE.PatentClaims.c13_receipt_carries"
+   ]
+  },
+  {
+   "id": "N28-21",
+   "kind": "math",
+   "status": "proved",
+   "summary": "N >= 3 predicate container; any failure returns hash-chain noise",
+   "theorems": [
+    "SCBE.PatentClaims.c21_unlock_iff",
+    "SCBE.aggregate_allow_iff",
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentClaims.c7_noise_length"
+   ]
+  },
+  {
+   "id": "N28-22",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "deterministic noise avoids disclosing which predicate failed",
+   "theorems": [
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentAudit.shortCircuit_distinguishes",
+    "SCBE.PatentAudit.fullWork_constant"
+   ],
+   "note": "bytes hide it; a short-circuit evaluation would leak it in time; evaluate all, then combine"
+  },
+  {
+   "id": "N28-23",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "reroute to a lower-risk replacement and allow it",
+   "theorems": [
+    "SCBE.PatentClaims.c23_reroute_allows",
+    "SCBE.PatentClaims.c1_reroute_absorbs_deny"
+   ]
+  },
+  {
+   "id": "N28-24",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "null-space anomaly when all per-axis deviations are below threshold",
+   "theorems": [
+    "SCBE.PatentClaims.c24_at_most_one",
+    "SCBE.PatentClaims.c24_antitone",
+    "SCBE.PatentClaims.c24_centroid_tension"
+   ],
+   "note": "a request on the centroid has the lowest cost (claim 1) and the highest anomaly (claim 24)"
+  },
+  {
+   "id": "N28-25",
+   "kind": "math",
+   "status": "proved",
+   "summary": "juggling: higher-risk tasks get higher arcs",
+   "theorems": [
+    "SCBE.PatentClaims.arcOf_monotone",
+    "SCBE.PatentClaims.c25_arc_monotone_risk",
+    "SCBE.PatentClaims.c25_arc_monotone_inertia"
+   ]
+  },
+  {
+   "id": "N28-26",
+   "kind": "math",
+   "status": "proved",
+   "summary": "prefix x suffix alphabet bijects onto bytes; axis designator makes vocabularies disjoint and the axis recoverable",
+   "theorems": [
+    "SCBE.PatentClaims.c26_grid_bijective",
+    "SCBE.PatentClaims.c26_split_unique",
+    "SCBE.PatentClaims.c26_axis_recoverable",
+    "SCBE.PatentClaims.c26_vocabularies_disjoint",
+    "SCBE.codec_roundtrip"
+   ]
+  },
+  {
+   "id": "N28-27",
+   "kind": "math",
+   "status": "proved",
+   "summary": "six phase offsets 2 pi k / 6, sixty degrees apart",
+   "theorems": [
+    "SCBE.PatentClaims.c27_uniform_spacing",
+    "SCBE.PatentClaims.c27_full_turn"
+   ]
+  },
+  {
+   "id": "N28-28",
+   "kind": "math",
+   "status": "proved",
+   "summary": "the same bytes under distinct axes give distinct token sequences",
+   "theorems": [
+    "SCBE.PatentClaims.c28_same_bytes_distinct"
+   ]
+  },
+  {
+   "id": "S12-13",
+   "kind": "math",
+   "status": "proved",
+   "summary": "PHDM-21D: agent vectors in a 21-dimensional Poincare ball with phase-breath modulation",
+   "theorems": [
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.breathing_scales_distance",
+    "SCBE.ballArgument_phaseTransform"
+   ],
+   "note": "the embedding theorem holds in every inner product space, so in 21 dimensions; sub-millisecond latency is empirical"
+  },
+  {
+   "id": "S12-14",
+   "kind": "deployment",
+   "status": "not_mathematical",
+   "summary": "HuggingFace-compatible deployment",
+   "theorems": []
+  },
+  {
+   "id": "S12-15",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "BFT consensus, no central coordinator",
+   "theorems": [
+    "SCBE.PatentSecond.s15_bft_honest_witness",
+    "SCBE.SpecAudit.quorum_overlap",
+    "SCBE.SpecAudit.three_centres_overlap_one"
+   ],
+   "note": "n = 3f+1 with quorums of 2f+1 always share an honest agent; 3 centres with quorum 2 tolerate no Byzantine centre"
+  },
+  {
+   "id": "S12-16",
+   "kind": "design",
+   "status": "not_mathematical",
+   "summary": "HYDRA orchestration",
+   "theorems": []
+  },
+  {
+   "id": "S12-17",
+   "kind": "deployment",
+   "status": "not_mathematical",
+   "summary": "Notion -> training data -> HuggingFace pipeline",
+   "theorems": []
+  },
+  {
+   "id": "S12-18",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "bounded score 1/(1+d_H+2pd) replaces R^(d^2), preserving the security invariants",
+   "theorems": [
+    "SCBE.safetyScore_positive",
+    "SCBE.safetyScore_le_one",
+    "SCBE.safetyScore_antitone",
+    "SCBE.cost_and_score_have_opposite_orders"
+   ],
+   "note": "ordering is preserved exactly; 'preserving Lyapunov stability' has no V to preserve (see P-lyapunov)"
+  },
+  {
+   "id": "S12-19",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "six tongues, Fibonacci / phi-ratio weights, three escalation levels",
+   "theorems": [
+    "SCBE.PatentSecond.s19_phi_pow_fib",
+    "SCBE.PatentSecond.s19_phi_bounds",
+    "SCBE.PatentSecond.s19_listed_weights",
+    "SCBE.PatentSecond.s19_critical_implies_strict",
+    "SCBE.PatentSecond.s19_levels_not_nested"
+   ],
+   "note": "Fibonacci and phi weights agree and the listed values are phi^k; but standard (KO) and strict (RU) are not nested as written"
+  },
+  {
+   "id": "S12-20",
+   "kind": "math",
+   "status": "proved",
+   "summary": "GeoSeal phase and distance scoring with 6-tonic oscillation",
+   "theorems": [
+    "SCBE.PatentClaims.c27_uniform_spacing",
+    "SCBE.safetyScore_antitone"
+   ],
+   "note": "naive reading only; the claim language does not define the scoring"
+  },
+  {
+   "id": "S12-21",
+   "kind": "deployment",
+   "status": "not_mathematical",
+   "summary": "multi-cloud deployment",
+   "theorems": []
+  },
+  {
+   "id": "S12-22",
+   "kind": "crypto",
+   "status": "relative",
+   "summary": "dual-lattice consensus: ML-KEM-768 + ML-DSA-65",
+   "theorems": [
+    "SCBE.PatentClaims.c12_executes_only_verified",
+    "SCBE.aggregate_allow_iff"
+   ],
+   "note": "both checks must pass; the schemes' security is a hypothesis; 'anti-fragile defense manifold' is undefined"
+  },
+  {
+   "id": "S12-23",
+   "kind": "math",
+   "status": "proved",
+   "summary": "6D -> 3D quasicrystal projection (plus chromatic fingerprint, voxel schema)",
+   "theorems": [
+    "SCBE.PatentSecond.s23_phi_lattice_injective"
+   ],
+   "note": "lattice points never collide because phi is irrational; fingerprint and schema are structural"
+  },
+  {
+   "id": "S12-24",
+   "kind": "math",
+   "status": "open_problem",
+   "summary": "pi^phi key derivation with mathematically proven transcendental security",
+   "theorems": [],
+   "note": "no proof that pi^phi is transcendental is known: Gelfond-Schneider needs an algebraic base; it follows from Schanuel's conjecture, which is unproved; and transcendence of a public constant adds no secrecy to a key"
+  }
+ ]
+}

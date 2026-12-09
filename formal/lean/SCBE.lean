@@ -15,3 +15,5 @@ import SCBE.CoreTheorems
 import SCBE.PlanetKey
 import SCBE.SpecAudit
 import SCBE.PatentAudit
+import SCBE.PatentClaims
+import SCBE.PatentSecond
