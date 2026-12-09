@@ -27,7 +27,7 @@ to keep next to the primary mechanism, with the decision record naming which one
 | 5 | III.3.5: alert when `‖runtime_state(t) − C(s_current)‖ > δ` (deviation of the instruction pointer from the curve) | `stateOnly_blind`, `hijack_same_alarm`: an alarm computed from the current state alone gives the same verdict to any two traces through the same blocks. A reordered (return-oriented) trace through legal blocks raises no alarm when the legal run raises none. The edge check tells the two apart | Detector cannot see the transition, which is what a ROP/JOP chain corrupts | Keep the curve deviation as an anomaly score. Add the edge check, which `Routing.lean` already proves for the guarded step ("every executed edge is legal") |
 | 6 | Innovation 3: fail-to-noise prevents telling apart "wrong intent, wrong phase, wrong signature, DoS" | `shortCircuitWork_names_stage`, `shortCircuit_distinguishes`: a pipeline that stops at the first failing check does work equal to that check's position. `src/api/orderedRejection.ts` does this (6 stages, cheapest first, "First failure short-circuits"), so the time to the noise names the stage | Side channel against the property claimed. The noise payload itself is not at fault | Run every stage, then combine (`Composition.lean`: the aggregate allows only when every check allows), then emit noise. `fullWork_constant`: the work is then the same for every request. Pad the response length too |
 | 7 | Innovation 4: "dV/dt < 0 along all system trajectories", "mean-square stability", "no limit cycles" | Positive: `no_cycle`, a strict discrete Lyapunov function rules out oscillation; `converges`, on a finite state space every run settles. Against: `Langues.specV_strictMono_phase` (already proved) shows the text's `V = L(x,t) − L(μ,t)` **rises** with the phase while the state stands still, so `dV/dt < 0` along all trajectories fails for it. "Mean-square" is a property of stochastic systems; the text gives no noise model | The proof is a sketch (as already recorded); one sub-claim is false for the stated V | State Innovation 4 for the discrete enforcement map, with V defined on the deviation only. `no_cycle` and `converges` then give "no oscillation" and "settles". `Langues.lean`'s clamped descent reaches the ideal in finite steps under any breathing schedule. Say "asymptotic", or add a noise model to claim mean-square |
-| 8 | Innovation 3: "converges to a stable energy minimum if the request is authentic. Convergence failure ... signals an anomaly" | `converges`: with a strict energy (Hopfield, asynchronous updates, symmetric weights, zero self-weights) every input settles, authentic or forged | A check that never fires | Keep the residual energy (how far the settled state is from the stored trusted patterns) as the signal. Drop convergence failure |
+| 8 | Innovation 3: "converges to a stable energy minimum if the request is authentic. Convergence failure ... signals an anomaly" | `converges`: IF updates are asynchronous with symmetric weights and zero self-weights (not stated in the text), every input settles, authentic or forged. Narrowed after the fidelity review | Under those dynamics, half the signal never fires. Under synchronous updates it fires for a reason unrelated to authenticity | Keep the residual energy (how far the settled state is from the stored trusted patterns) as the signal. Drop convergence failure |
 
 Not new, already proved elsewhere, and relevant to the same text:
 
@@ -50,6 +50,32 @@ Not new, already proved elsewhere, and relevant to the same text:
 | Shortcut regex used by `verify.py` | clean | no `sorry`, `admit`, `native_decide`, `axiom` |
 | Fidelity (strawman) review | see the section below | fresh reviewer agent, given the patent text, the Lean file and `orderedRejection.ts` |
 
-## Fidelity review
+## Fidelity review (fresh reviewer, 2026-12-09)
 
-Pending at the time of the first commit. Its verdicts are added in a follow-up commit.
+A separate agent read the provisional, this Lean file and `orderedRejection.ts` and argued the owner's side: where
+does a fair reading of the text escape each theorem? It ran its own checks (in the session scratchpad:
+`pbhg_check.py`, `timing.cjs`, `hopfield_check.py`). It found the math correct everywhere. Its verdicts on fidelity:
+
+| Row | Verdict | Caveat |
+|---|---|---|
+| 1 PBHG | stands with caveat | "Never tightens" is proved with the trusted centre at the origin only. Off the origin (centre at `d_H` 1.5) the reviewer measured a mixed picture. With only `u` breathing, some requests tighten. With `u` and the centre both breathing, a step from `b = 1` to `b = 1.1` tightened 768 requests and loosened 94 (base 0.5). At `b = 3` nothing tightened in any setting. Some request loosened in every case tried. Five of the six realm centres in the code are off the origin |
+| 2 Dirac / 3 Ore | stands with caveat | With a directed criterion (Ghouila-Houri, Woodall) the text's sentence is true, and the 4-block graph does not meet it. The finding is that the undirected test is the wrong test for a directed G. The straight-line example has a Hamiltonian *path* but no *cycle*. A stronger point: every CFG whose entry block has in-degree 0 fails the directed tests, and every CFG with 5 or more blocks and a block with at most 2 neighbours fails the undirected ones. So "both fail" carries no information on real CFGs |
+| 4 Lifting | stands with caveat | Proved for the same block set. With added waypoint vertices, the same holds for the order in which the path visits the original blocks, but that step is not formalised. The finding bites because III.3.4 calls the curve "the canonical execution path" |
+| 5 State-only | stands with caveat | Faithful to III.3.5's nearest-point projection. A reading that escapes: III.3.4's supervised option maps pairs `(v_i, v_{i+1})`, which is transition-aware. The example is block reuse, not gadget-level ROP. Data-only attacks follow legal paths and are invisible under every reading |
+| 6 Fail-to-noise | stands with caveat | The noise itself is good: a constant 88-character random payload, measured. The unit-cost model overstates the leak. Measured locally, the stages fall into three timing groups ({S0}, {S2}, {S3..S5}), microseconds apart. The module is imported only by a unit test, not deployed. Its result object also carries `rejectedAt` and the rationale text, which must never reach a caller |
+| 7 Lyapunov | stands with caveat | The Lean proves the discrete implication (a strict V means no cycles) and needs a finite space to settle. The text claims continuous time on a 9-D manifold with outside threat input, and mean-square stability. Neither is covered. The real gap is that V is never constructed |
+| 8 Hopfield | **strawman as first stated; narrowed** | "Never fires" holds only for one-unit-at-a-time updates, symmetric weights, zero self-weights and no step budget. The text states none of these, and the energy decrease is assumed in Lean, not proved. With synchronous updates, 2,464 of 3,000 random symmetric 12-unit nets ended in 2-cycles. What survives: under asynchronous dynamics the convergence-failure half of the signal is dead weight. The residual-energy half is untouched |
+
+Corrections made after the review: the Lean docstrings now carry each scope limit above. Row 8 in the first table
+should be read with this narrowing.
+
+## Independent re-check of the whole proof project
+
+`PatentAudit.lean` and the 17 existing `SCBE/*.lean` modules were compiled one by one, in dependency order, against
+the local Mathlib build at the pinned revision. A separate file then audited the axioms of every theorem.
+
+Result: 18/18 modules compile; 231/231 theorems reported; none missing; every one depends only on `propext`,
+`Classical.choice` and `Quot.sound` (some on fewer); no errors. This is outside the project's own CI, on this
+machine, with the pinned toolchain (Lean 4.19.0, Mathlib c44e0c8). It is a second compile, not an independent
+kernel replay. `PatentAudit.lean` was compiled before its docstrings got the scope notes above. Those edits
+touch comments only, and the edited file was compiled again afterwards (23/23 proved).

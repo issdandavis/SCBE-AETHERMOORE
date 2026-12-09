@@ -65,7 +65,9 @@ theorem key_lt {b₁ b₂ : ℝ} (h1 : 1 ≤ b₁) (h12 : b₁ < b₂) :
     _ = b₁ * (Real.exp b₁ * Real.exp (b₂ - b₁)) := by ring
 
 /-- For `1 ≤ b₁ ≤ b₂`, whatever the gate accepted at the lower threat level it still accepts at the
-higher one: in the regime the text calls "threat rising", the gate never tightens. -/
+higher one: in the regime the text calls "threat rising", the gate never tightens. Scope: the trusted
+centre at the origin, the setting of `breathing_scales_distance`. Off the origin the fidelity review
+(2026-12-09) found the picture mixed for small steps in `b`; see the report. -/
 theorem accepts_mono_of_one_le {base b₁ b₂ d : ℝ} (hbase : 0 < base) (h1 : 1 ≤ b₁) (h12 : b₁ ≤ b₂)
     (h : accepts base b₁ d) : accepts base b₂ d := by
   unfold accepts at *
@@ -80,7 +82,8 @@ theorem accepts_mono_of_one_le {base b₁ b₂ d : ℝ} (hbase : 0 < base) (h1 :
       _ = b₁ * (base * Real.exp b₂) := by ring
   exact lt_of_mul_lt_mul_left this hb1.le
 
-/-- And strictly: for every `1 ≤ b₁ < b₂` some request refused at `b₁` is accepted at `b₂`. -/
+/-- And strictly: for every `1 ≤ b₁ < b₂` some request refused at `b₁` is accepted at `b₂` (trusted
+centre at the origin; off the origin the fidelity review found a loosened request in every case tried). -/
 theorem loosens_strictly {base b₁ b₂ : ℝ} (hbase : 0 < base) (h1 : 1 ≤ b₁) (h12 : b₁ < b₂) :
     ∃ d, 0 < d ∧ ¬ accepts base b₁ d ∧ accepts base b₂ d := by
   have hb1 : 0 < b₁ := by linarith
@@ -167,15 +170,18 @@ def twoEntry : B4 → B4 → Bool
 
 /-- Dirac's hypothesis holds (every block has degree `≥ n / 2 = 2`), and the undirected path
 a - b - c - d exists, yet the directed graph has no Hamiltonian path. III.3.2 applies
-Dirac's result to the directed graph G of III.3.1. -/
+Dirac's result to the directed graph G of III.3.1. Scope: degree read as undirected (or in + out)
+degree. Under a directed criterion such as Ghouila-Houri the hypothesis fails here, and the sentence
+is then true; the finding is that the undirected test is the wrong test for G. -/
 theorem dirac_holds_but_no_directed_path :
     (∀ v, 2 ≤ udeg twoEntry v) ∧ ∀ p, ¬ IsHamPath (fun x y => twoEntry x y = true) p := by
   refine ⟨by intro v; cases v <;> decide, ?_⟩
   exact no_ham_of_quads _ (by decide)
 
 /-- The most common graph of all, straight-line code a → b → c → d: Dirac fails (end blocks have
-degree 1 < 2), Ore fails (non-adjacent a, c: 1 + 2 < 4), and it has a Hamiltonian path. "If both
-fail, the graph is likely not Hamiltonian" (III.3.2) is wrong on it. -/
+degree 1 < 2), Ore fails (non-adjacent a, c: 1 + 2 < 4), and it has a Hamiltonian path. Scope: a
+Hamiltonian PATH, which is what III.3.2 says CFI wants; it has no Hamiltonian cycle, which is what
+Dirac and Ore conclude. "Likely" is a heuristic; one graph shows the test is uninformative here. -/
 def straight : B4 → B4 → Bool
   | a, b => true | b, c => true | c, d => true | _, _ => false
 
@@ -186,7 +192,9 @@ theorem straight_line_fails_dirac_has_path :
 
 /-- III.3.3: if the program's graph `E` has no Hamiltonian path, then a Hamiltonian path of ANY
 lifted or augmented graph `E'` on the same blocks is not a legal control-flow path of the program:
-somewhere it steps along a transition the program does not have. -/
+somewhere it steps along a transition the program does not have. Scope: the same block set. With
+added waypoint vertices the same holds for the order in which the path visits the original blocks;
+that projection step is not formalised here. -/
 theorem lifted_path_not_legal {V : Type} (E E' : V → V → Prop) (hnone : ∀ p, ¬ IsHamPath E p)
     (p : List V) (hp : IsHamPath E' p) : ¬ p.Chain' E :=
   fun h => hnone p ⟨hp.1, hp.2.1, h⟩
@@ -232,7 +240,8 @@ def shortCircuitWork : List Bool → Nat
   | false :: _ => 1
 
 /-- Failing first at stage `i` costs exactly `i + 1` units, whatever comes after: the time to the
-noise names the stage that failed (timestamp, replay, nonce, context, trust, policy). -/
+noise names the stage that failed (timestamp, replay, nonce, context, trust, policy). Scope: a unit
+cost per stage. Measured locally (fidelity review) the real stages fall into three timing groups. -/
 theorem shortCircuitWork_names_stage (i : Nat) (rest : List Bool) :
     shortCircuitWork (List.replicate i true ++ false :: rest) = i + 1 := by
   induction i with
@@ -276,9 +285,12 @@ theorem no_cycle {X : Type} (f : X → X) (V : X → ℝ) (hV : ∀ x, f x ≠ x
   rw [hback] at h2
   linarith
 
-/-- On a finite state space every run settles at a fixed point. For Innovation 3: with Hopfield's
-energy (asynchronous updates, symmetric weights, zero self-weights), every request converges,
-authentic or forged, so "convergence failure" (II.2, Innovation 3) is a signal that never fires. -/
+/-- On a finite state space every run settles at a fixed point. For Innovation 3, narrowly: IF the
+network updates one unit at a time with symmetric weights and zero self-weights, and has no step
+budget (none of which the text states), Hopfield's energy meets `hV` (classical, assumed here, not
+proved) and every request converges, authentic or forged. With synchronous updates 2-cycles occur
+(fidelity review: 2,464 of 3,000 random symmetric 12-unit nets), so the signal then fires for a
+reason unrelated to authenticity. The residual-energy half of the signal is not affected. -/
 theorem converges {X : Type} [Finite X] (f : X → X) (V : X → ℝ)
     (hV : ∀ x, f x ≠ x → V (f x) < V x) (x : X) : ∃ n, f (f^[n] x) = f^[n] x := by
   by_contra hcon
