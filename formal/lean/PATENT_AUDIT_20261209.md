@@ -136,12 +136,76 @@ Positive results worth keeping:
 - `a + bφ` never collides on integer pairs, which is the quasicrystal projection's injectivity.
 - The tongue separator makes tokens uniquely decodable, the axis recoverable, and vocabularies disjoint.
 
+## The filed set, the quines, and what matters to the goals
+
+**Which text was filed.** All five recovered nonprovisional DOCX files were written by a script: python-docx is the
+author, the date is the template's, and the revision is 1. The script is `scripts/legal/assemble_patent_spec_docx.py`,
+added on 2026-05-27 in a commit co-authored with Claude Sonnet 4.6. It reads `docs/legal/PATENT_CLAIMS_EXPANDED_v2.md`.
+Who wrote the claim text does not affect inventorship. At 00:04 on 2026-05-28, the filing day, that claims file opens
+17 of `[1229]`'s 25 claims word for word, and it has none of the 28-claim set's claims 26-28. Those first appear on
+2026-05-30. So `[1229]` (N25) is the better candidate for 19/691,526, as Issac said. Claims 26-28 of N28 were written
+after the filing.
+
+**What N25 words differently, and what that changes:**
+
+- **Claim 1:** "super-exponentially as the point approaches the boundary". This holds in `d_H`
+  (`n25_1_beats_every_exponential`). It does not hold in Euclidean closeness, where `d_H` grows like a logarithm.
+- **Claims 7, 21, 22:** the noise is "indistinguishable from a valid output to an observer not holding the keys".
+  The code's derivation takes no key (`SHA-256("fail-to-noise:" + content hash)`), so anyone holding the request
+  recomputes it and recognises a denial (`n25_7_unkeyed_noise_recognizable`). This is the most important open gap.
+  Fix: key the derivation (HMAC under a server secret) and evaluate the container's predicates all at once.
+- **Claim 23:** smoothed swarm trust "thereby" gives Byzantine fault tolerance. One invalid vote from a fully trusted
+  agent is not excluded when the threshold is at most α (`n25_23_one_bad_vote_not_excluded`). The safety comes from
+  quorum overlap (`s15_bft_honest_witness`).
+- **Claim 24:** with zero bias, the exact inverse of a legitimate pattern has the same Hopfield energy as the
+  pattern (`n25_24_zero_bias_inverse_looks_legitimate`).
+
+**Quines across layers** (`PatentQuines.lean`, candidate continuation material):
+
+- **Semantic quines:** fixed points. For an idempotent operation the fixed sources are exactly its outputs. A layer
+  stack keeps every common fixed point. Bijective round trips fix every input, and the claim-15 tamper signal fires
+  exactly where that fails.
+- **Rotation:** a full-period rotation returns the source, and the six tongues rotate with order 6.
+- **Quine cube:** every generation's chart is a bijection, charts compose, and the phase cycle is exactly 192.
+- **State quine:** checked against the actual code, gate 4 compared only neighbouring goals. A goal went
+  114 to 97 under its original roots in two accepted steps. Fixed the same day: gate 4 now checks the whole goal
+  history (`C:\dev` commit `4a292aece`, new self-test case 7). Proved: with the history check no sequence of steps
+  launders a goal (`q_history_consistent`). Still open: made-up roots alone pass, so the roots must be verified
+  against the real context.
+- **Breeding:** crossover only inherits, and elitism never lets the best fitness fall. Opcode meanings and tongue
+  charts are outside the genome.
+
+**What matters to the goals.** `PATENT_COVERAGE.json` now has a `goals` map. It lists the system's nine goals, the
+theorems that carry each one and the ones that threaten it, and the gate checks every listed theorem. In short:
+
+- **Hold:**
+  - drift costs more;
+  - decisions never weaken among ALLOW to DENY;
+  - only legal control flow executes, through the edge check;
+  - tampering shows through bijective layers;
+  - the agent cannot rewrite its goal (after the fix);
+  - consensus is safe with `3f+1` quorums;
+  - enforcement is stable in discrete form;
+  - the geometry stays in the ball with Möbius addition.
+- **Open gap:** "a rejection reveals nothing". The bytes hide the reason, but unkeyed noise and short-circuit timing
+  give it away.
+- **Weak spots to state in the claims:** REROUTE can replace a DENY; the memory order is unstated; and curve
+  deviation alone cannot see reordered transitions.
+
+**Next cases.** Not yet covered:
+
+- the Spiralverse Protocol Master Patent Document v2.2 (January 2025, before the rename);
+- the 21-claim drift draft;
+- the 29/32-claim V5;
+- the attorney-review specification;
+- the 47-claim CIP inventory.
+
 ## Independent re-check of the whole proof project
 
 `PatentAudit.lean` and the 17 existing `SCBE/*.lean` modules were compiled one by one, in dependency order, against
 the local Mathlib build at the pinned revision. A separate file then audited the axioms of every theorem.
 
-Result after the per-claim coverage: 19/19 modules compile; 294/294 theorems reported; the coverage gate passes (50/51 mathematical claims decided, S12-24 open, 100 cited theorems all present with standard axioms); with a `sorryAx` planted on one theorem in a copy of the receipt the gate fails on that claim. First pass that day: 18/18 modules, 231/231 theorems reported; none missing; every one depends only on `propext`,
+Result after the quines and the 25-claim set: 21/21 modules compile; 320/320 theorems reported, standard axioms only; the gate passes with 79/80 mathematical claims decided across six sets, S12-24 open, and all nine goals carried. Earlier the same day: 19/19 modules compile; 294/294 theorems reported; the coverage gate passes (50/51 mathematical claims decided, S12-24 open, 100 cited theorems all present with standard axioms); with a `sorryAx` planted on one theorem in a copy of the receipt the gate fails on that claim. First pass that day: 18/18 modules, 231/231 theorems reported; none missing; every one depends only on `propext`,
 `Classical.choice` and `Quot.sound` (some on fewer); no errors. This is outside the project's own CI, on this
 machine, with the pinned toolchain (Lean 4.19.0, Mathlib c44e0c8). It is a second compile, not an independent
 kernel replay. `PatentAudit.lean` was compiled before its docstrings got the scope notes above. Those edits

@@ -3,8 +3,11 @@
  "sources": {
   "P": "provisional 63/961,403 specification text (PATENT_CONSOLIDATED/02_provisional_source/SCBE-AETHERMOORE-provisional-patent.md)",
   "D12": "12-claim text of 63/961,403: 'SCBE-AETHERMOORE USPTO Patent Application - CLEAN.pdf' on Google Drive (80,483 bytes; the local copy is an unreadable OneDrive placeholder), same claims as the internal drafting note of 2026-03-02 pasted by Issac 2026-12-09; not bound to the filed bytes by a receipt",
-  "N28": "28-claim set of the recovered [1403].docx, strongest local candidate for nonprovisional 19/691,526 (not cryptographically bound to the filed bytes)",
-  "S12": "second provisional 'SCBE-AETHERMOORE Second Provisional Patent Application - February 2026.docx' (Downloads), claims 13-24 supplemental to 63/961,403; no filing receipt found for it"
+  "N28": "28-claim set of the recovered [1403].docx, strongest local candidate for nonprovisional 19/691,526 (not cryptographically bound to the filed bytes); claims 26-28 first appear in the claims source on 2026-05-30, two days after the 2026-05-28 receipt",
+  "S12": "second provisional 'SCBE-AETHERMOORE Second Provisional Patent Application - February 2026.docx' (Downloads), claims 13-24 supplemental to 63/961,403; no filing receipt found for it",
+  "N25": "25-claim [1229].docx (Downloads copy byte-identical to the recovered one, SHA-256 865b7215...). Best candidate for the 19/691,526 filing of 2026-05-28: its claims source at 00:04 that day opens 17 of 25 claims word for word and has none of N28's claims 26-28 (added 2026-05-30). Assembled by scripts/legal/assemble_patent_spec_docx.py",
+  "Q": "quine mechanisms in the Clay code (clay_home/semantic_quine.py, clay_home/state_quine.py, clay-quines/clay-math/clay_math/opcode_quine_cube.py and opcode_hatchery.py): candidate continuation material, not a filed claim set",
+  "NEXT": "not yet covered: Spiralverse Protocol Master Patent Document v2.2 (Downloads/MASTER_PATENT_DOCUMENT.md, January 2025, pre-rename), the 21-claim drift draft, the 29/32-claim V5, the attorney-review spec 1-10, the 47-claim CIP inventory"
  },
  "claims": [
   {
@@ -669,6 +672,461 @@
    "summary": "pi^phi key derivation with mathematically proven transcendental security",
    "theorems": [],
    "note": "no proof that pi^phi is transcendental is known: Gelfond-Schneider needs an algebraic base; it follows from Schanuel's conjecture, which is unproved; and transcendence of a public constant adds no secrecy to a key"
+  },
+  {
+   "id": "N25-1",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "embed (tanh + eps clamp), centroid, d_H, nonlinear increasing cost, composite risk, drift adjustment, decision",
+   "theorems": [
+    "SCBE.PatentClaims.c1_clamp_inside",
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.harmonicCost_strict",
+    "SCBE.PatentClaims.c1_cost_not_linear",
+    "SCBE.PatentClaims.c1_gate_monotone",
+    "SCBE.PatentClaims.c1_more_drift_never_less_restrictive",
+    "SCBE.PatentClaims.c1_monotone_adjuster",
+    "SCBE.PatentClaims.c1_escalate_comm",
+    "SCBE.PatentClaims.c1_escalate_assoc",
+    "SCBE.PatentClaims.c1_escalate_never_lowers",
+    "SCBE.PatentClaims.c1_reroute_absorbs_deny",
+    "SCBE.PatentN25.n25_1_beats_every_exponential",
+    "SCBE.CoreTheorems.dist_origin_exp_le"
+   ],
+   "note": "'super-exponentially as the point approaches the boundary': true in d_H (R^(d^2) beats every B^d); in Euclidean closeness to the boundary d_H grows only like a logarithm"
+  },
+  {
+   "id": "N25-2",
+   "kind": "math",
+   "status": "proved",
+   "summary": "d_H formula",
+   "theorems": [
+    "SCBE.poincareArgument_at_least_one",
+    "SCBE.poincareArgument_symmetric",
+    "SCBE.poincareArgument_self"
+   ]
+  },
+  {
+   "id": "N25-3",
+   "kind": "math",
+   "status": "proved",
+   "summary": "cost forms R^(d^2) or 1/(1+d+2pd) (no pi^phi form in this set)",
+   "theorems": [
+    "SCBE.harmonicCost_strict",
+    "SCBE.safetyScore_positive",
+    "SCBE.safetyScore_le_one",
+    "SCBE.safetyScore_antitone"
+   ]
+  },
+  {
+   "id": "N25-4",
+   "kind": "math",
+   "status": "proved",
+   "summary": "six weights phi^k, exponentially increasing",
+   "theorems": [
+    "SCBE.tongue_weight_positive",
+    "SCBE.PatentClaims.c4_weights_increase",
+    "SCBE.PatentClaims.c4_constant_ratio"
+   ]
+  },
+  {
+   "id": "N25-5",
+   "kind": "math",
+   "status": "proved",
+   "summary": "centroid_new = (n c_old + coord)/(n+1)",
+   "theorems": [
+    "SCBE.PatentClaims.c5_fold_sum",
+    "SCBE.PatentClaims.c5_is_the_mean",
+    "SCBE.PatentClaims.c5_step_stays_in_ball",
+    "SCBE.PatentClaims.c5_centroid_in_ball"
+   ]
+  },
+  {
+   "id": "N25-6",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "hash memories: adversarial -> deny, safe -> allow, no distance",
+   "theorems": [
+    "SCBE.PatentClaims.c6_adversarial_denied",
+    "SCBE.PatentClaims.c6_safe_allowed",
+    "SCBE.PatentClaims.c6_orders_disagree_on_overlap"
+   ],
+   "note": "same ordering gap as N28-6; 1229 adds 'prior to said transforming'"
+  },
+  {
+   "id": "N25-7",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "deterministic hash-chain noise of target length, reproducible from the content hash",
+   "theorems": [
+    "SCBE.PatentClaims.c7_noise_length",
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentN25.n25_7_unkeyed_noise_recognizable"
+   ],
+   "note": "'indistinguishable from a valid output to an observer not holding the governance keys': the derivation takes no key, so anyone holding the request recomputes it; key it (HMAC) to make the condition meaningful"
+  },
+  {
+   "id": "N25-8",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "persist and restore the session state",
+   "theorems": [
+    "SCBE.PatentClaims.c8_restart_transparent"
+   ],
+   "note": "persisted list names the adversarial memory of claim 6 but not its safe memory"
+  },
+  {
+   "id": "N25-9",
+   "kind": "math",
+   "status": "proved",
+   "summary": "system form of claim 1 with persisted state",
+   "theorems": [
+    "SCBE.PatentClaims.c1_more_drift_never_less_restrictive",
+    "SCBE.PatentClaims.c8_restart_transparent",
+    "SCBE.PatentClaims.c5_centroid_in_ball"
+   ]
+  },
+  {
+   "id": "N25-10",
+   "kind": "math",
+   "status": "proved",
+   "summary": "quarantine restricts tools, deadline, permissions",
+   "theorems": [
+    "SCBE.PatentClaims.c10_quarantine_never_widens",
+    "SCBE.PatentClaims.c10_deadline_capped"
+   ]
+  },
+  {
+   "id": "N25-11",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "pre-filter stack, cheapest reject first, printable-ASCII coverage",
+   "theorems": [
+    "SCBE.PatentClaims.c11_coverage_in_unit",
+    "SCBE.PatentAudit.shortCircuitWork_names_stage"
+   ]
+  },
+  {
+   "id": "N25-12",
+   "kind": "crypto",
+   "status": "relative",
+   "summary": "ML-DSA-65 signed receipts, ML-KEM-768, executor verifies before executing",
+   "theorems": [
+    "SCBE.PatentClaims.c12_executes_only_verified",
+    "SCBE.PatentClaims.c12_honest_receipt_executes"
+   ]
+  },
+  {
+   "id": "N25-13",
+   "kind": "structural",
+   "status": "structural",
+   "summary": "audit receipt carries decision, cost, signals, query count, cumulative cost",
+   "theorems": [
+    "SCBE.PatentClaims.c13_receipt_carries"
+   ]
+  },
+  {
+   "id": "N25-14",
+   "kind": "deployment",
+   "status": "not_mathematical",
+   "summary": "REST API, agent bus, CLI, client library",
+   "theorems": []
+  },
+  {
+   "id": "N25-15",
+   "kind": "math",
+   "status": "proved",
+   "summary": "bijective encode/decode + canonical AST tamper signal",
+   "theorems": [
+    "SCBE.PatentClaims.c15_no_false_positive",
+    "SCBE.PatentClaims.c15_fires_on_divergence",
+    "SCBE.codec_roundtrip"
+   ]
+  },
+  {
+   "id": "N25-16",
+   "kind": "crypto",
+   "status": "relative",
+   "summary": "SHA-256 fingerprint of the canonical AST ignores whitespace and comments",
+   "theorems": [
+    "SCBE.PatentClaims.c16_fingerprint_invariant"
+   ]
+  },
+  {
+   "id": "N25-17",
+   "kind": "math",
+   "status": "proved",
+   "summary": "confusable-identifier score as a fraction",
+   "theorems": [
+    "SCBE.PatentClaims.c17_score_in_unit",
+    "SCBE.PatentClaims.c17_score_monotone"
+   ]
+  },
+  {
+   "id": "N25-18",
+   "kind": "math",
+   "status": "proved",
+   "summary": "syntax -> deny, structural -> quarantine, normalization -> allow",
+   "theorems": [
+    "SCBE.PatentClaims.c18_syntax_denied",
+    "SCBE.PatentClaims.c18_severity_order"
+   ]
+  },
+  {
+   "id": "N25-19",
+   "kind": "math",
+   "status": "relative",
+   "summary": "NFC + UTF-8 stub keeps the round trip on ASCII",
+   "theorems": [
+    "SCBE.PatentClaims.c19_ascii_fixed",
+    "SCBE.PatentClaims.c19_stub_roundtrip"
+   ]
+  },
+  {
+   "id": "N25-20",
+   "kind": "structural",
+   "status": "structural",
+   "summary": "tamper signal, class and fingerprint recorded in an audit trail",
+   "theorems": [
+    "SCBE.PatentClaims.c13_receipt_carries"
+   ]
+  },
+  {
+   "id": "N25-21",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "N predicates incl. execution-path (authorized call chain) and quorum; failure returns noise indistinguishable from an unlocked container",
+   "theorems": [
+    "SCBE.PatentClaims.c21_unlock_iff",
+    "SCBE.execution_legal",
+    "SCBE.PatentSecond.s15_bft_honest_witness",
+    "SCBE.PatentN25.n25_7_unkeyed_noise_recognizable"
+   ],
+   "note": "unkeyed noise is recognisable by anyone holding the request"
+  },
+  {
+   "id": "N25-22",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "every output path indistinguishable to an observer without all predicate keys",
+   "theorems": [
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentN25.n25_7_unkeyed_noise_recognizable",
+    "SCBE.PatentAudit.shortCircuit_distinguishes",
+    "SCBE.PatentAudit.fullWork_constant"
+   ],
+   "note": "bytes hide the failing predicate; unkeyed noise and short-circuit timing do not"
+  },
+  {
+   "id": "N25-23",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "swarm trust EMA, self-exclusion below a threshold, 'thereby' BFT",
+   "theorems": [
+    "SCBE.PatentN25.n25_23_trust_in_unit",
+    "SCBE.PatentN25.n25_23_one_bad_vote_not_excluded",
+    "SCBE.PatentSecond.s15_bft_honest_witness"
+   ],
+   "note": "one invalid vote from a fully trusted agent is never excluded when threshold <= alpha; BFT safety comes from quorum overlap, not from exclusion"
+  },
+  {
+   "id": "N25-24",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "Hopfield energy E(c) = -1/2 c'Wc' + theta'c' flags novel intent",
+   "theorems": [
+    "SCBE.PatentN25.n25_24_sign_flip",
+    "SCBE.PatentN25.n25_24_zero_bias_inverse_looks_legitimate"
+   ],
+   "note": "with zero bias the exact inverse of a legitimate pattern has the same energy"
+  },
+  {
+   "id": "N25-25",
+   "kind": "math",
+   "status": "proved",
+   "summary": "juggling: higher-risk tasks get higher arcs",
+   "theorems": [
+    "SCBE.PatentClaims.arcOf_monotone",
+    "SCBE.PatentClaims.c25_arc_monotone_risk",
+    "SCBE.PatentClaims.c25_arc_monotone_inertia"
+   ]
+  },
+  {
+   "id": "Q-semantic",
+   "kind": "math",
+   "status": "proved",
+   "summary": "an expression is a fixed point of itself; layer stacks keep common fixed points; bijective round trips fix every input",
+   "theorems": [
+    "SCBE.PatentQuines.q_identity_rung",
+    "SCBE.PatentQuines.q_idempotent_fixed_iff_output",
+    "SCBE.PatentQuines.q_stack_fixed",
+    "SCBE.PatentQuines.q_roundtrip_fixes_all"
+   ]
+  },
+  {
+   "id": "Q-rotation",
+   "kind": "math",
+   "status": "proved",
+   "summary": "a full-period rotation returns the source; six tongues rotate with order 6",
+   "theorems": [
+    "SCBE.PatentQuines.q_rotation_full_period",
+    "SCBE.PatentQuines.q_tongue_rotation_order"
+   ]
+  },
+  {
+   "id": "Q-cube",
+   "kind": "math",
+   "status": "proved",
+   "summary": "each generation's chart (bit permutation + XOR) is a bijection; charts compose; the phase returns exactly at 192",
+   "theorems": [
+    "SCBE.PatentQuines.q_chart_left_inverse",
+    "SCBE.PatentQuines.q_chart_right_inverse",
+    "SCBE.PatentQuines.q_chart_bijective",
+    "SCBE.PatentQuines.q_chart_compose",
+    "SCBE.PatentQuines.q_cycle_192",
+    "SCBE.PatentQuines.q_cycle_192_minimal"
+   ]
+  },
+  {
+   "id": "Q-state",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "constructor survives; refusals change nothing; the goal cannot be laundered",
+   "theorems": [
+    "SCBE.PatentQuines.q_constructor_survives",
+    "SCBE.PatentQuines.q_refusal_changes_nothing",
+    "SCBE.PatentQuines.q_neighbour_check_launders",
+    "SCBE.PatentQuines.q_history_consistent",
+    "SCBE.PatentQuines.q_history_stops_laundering"
+   ],
+   "note": "neighbour-only gate 4 laundered 114 -> 97 under the original roots in two steps; fixed in state_quine.py (C:\\dev 4a292aece); made-up roots alone still pass and must be verified by the compiler's caller"
+  },
+  {
+   "id": "Q-breeding",
+   "kind": "math",
+   "status": "proved",
+   "summary": "crossover only inherits and keeps the shorter length; elitism never lets the best fitness fall; meanings and charts are outside the genome",
+   "theorems": [
+    "SCBE.PatentQuines.q_cross_length",
+    "SCBE.PatentQuines.q_cross_inherits",
+    "SCBE.PatentQuines.q_elitism_never_falls"
+   ]
+  }
+ ],
+ "goals": [
+  {
+   "goal": "Adversarial drift costs more, and faster than linearly",
+   "carried_by": [
+    "SCBE.harmonicCost_strict",
+    "SCBE.PatentClaims.c1_cost_not_linear",
+    "SCBE.PatentN25.n25_1_beats_every_exponential",
+    "SCBE.PatentClaims.c1_more_drift_never_less_restrictive"
+   ],
+   "threatened_by": [
+    "SCBE.PatentAudit.loosens_strictly"
+   ],
+   "state": "holds; the base*exp(b) threshold of the provisional works against it (corrected: fixed threshold)"
+  },
+  {
+   "goal": "Decisions never weaken silently",
+   "carried_by": [
+    "SCBE.PatentClaims.c1_gate_monotone",
+    "SCBE.PatentClaims.c1_escalate_never_lowers",
+    "SCBE.aggregate_never_weakens"
+   ],
+   "threatened_by": [
+    "SCBE.PatentClaims.c1_reroute_absorbs_deny",
+    "SCBE.PatentClaims.c6_orders_disagree_on_overlap"
+   ],
+   "state": "holds among ALLOW..DENY; REROUTE can replace a DENY, and the memory order is unstated"
+  },
+  {
+   "goal": "A rejection reveals nothing",
+   "carried_by": [
+    "SCBE.PatentClaims.c22_payload_hides_reason",
+    "SCBE.PatentClaims.c7_noise_length"
+   ],
+   "threatened_by": [
+    "SCBE.PatentN25.n25_7_unkeyed_noise_recognizable",
+    "SCBE.PatentAudit.shortCircuitWork_names_stage"
+   ],
+   "state": "OPEN GAP: bytes hide the reason, but unkeyed noise is recognisable and short-circuit timing names the stage"
+  },
+  {
+   "goal": "Only legal control flow executes",
+   "carried_by": [
+    "SCBE.execution_legal",
+    "SCBE.authorizedStep_contract"
+   ],
+   "threatened_by": [
+    "SCBE.PatentAudit.stateOnly_blind",
+    "SCBE.PatentAudit.hijack_same_alarm",
+    "SCBE.PatentAudit.lifted_path_not_legal",
+    "SCBE.PatentAudit.dirac_holds_but_no_directed_path"
+   ],
+   "state": "carried by the edge check; the principal-curve deviation alone does not carry it"
+  },
+  {
+   "goal": "Tampering shows through bijective layers (quines)",
+   "carried_by": [
+    "SCBE.codec_roundtrip",
+    "SCBE.PatentClaims.c15_no_false_positive",
+    "SCBE.PatentClaims.c15_fires_on_divergence",
+    "SCBE.PatentQuines.q_roundtrip_fixes_all",
+    "SCBE.PatentQuines.q_chart_bijective",
+    "SCBE.PatentQuines.q_stack_fixed"
+   ],
+   "threatened_by": [],
+   "state": "holds"
+  },
+  {
+   "goal": "The agent cannot rewrite its goal",
+   "carried_by": [
+    "SCBE.PatentQuines.q_history_consistent",
+    "SCBE.PatentQuines.q_history_stops_laundering",
+    "SCBE.PatentQuines.q_constructor_survives"
+   ],
+   "threatened_by": [
+    "SCBE.PatentQuines.q_neighbour_check_launders"
+   ],
+   "state": "holds after the 2026-12-09 fix; made-up roots must still be verified against the real context"
+  },
+  {
+   "goal": "Consensus without a central coordinator",
+   "carried_by": [
+    "SCBE.PatentSecond.s15_bft_honest_witness",
+    "SCBE.SpecAudit.quorum_overlap"
+   ],
+   "threatened_by": [
+    "SCBE.SpecAudit.three_centres_overlap_one",
+    "SCBE.PatentN25.n25_23_one_bad_vote_not_excluded"
+   ],
+   "state": "holds with n = 3f+1 quorums; not from trust-based exclusion, and not with 3 centres"
+  },
+  {
+   "goal": "Enforcement is stable and does not oscillate",
+   "carried_by": [
+    "SCBE.PatentAudit.no_cycle",
+    "SCBE.PatentAudit.converges",
+    "SCBE.Langues.descentRun_reaches_ideal"
+   ],
+   "threatened_by": [
+    "SCBE.Langues.specV_strictMono_phase"
+   ],
+   "state": "holds for the discrete map with V on deviation only; the text's continuous V is not a Lyapunov function under phase"
+  },
+  {
+   "goal": "The geometry stays defined (inside the ball)",
+   "carried_by": [
+    "SCBE.CoreTheorems.tanhProject_norm_lt_one",
+    "SCBE.PatentClaims.c1_clamp_inside",
+    "SCBE.PatentClaims.c5_centroid_in_ball",
+    "SCBE.ballArgument_phaseTransform"
+   ],
+   "threatened_by": [
+    "SCBE.PatentClaims.d3_plain_translation_breaks_invariance"
+   ],
+   "state": "holds with Mobius addition; the 12-claim text's plain translation breaks it"
   }
  ]
 }
