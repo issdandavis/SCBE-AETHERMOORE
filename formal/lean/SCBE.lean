@@ -14,3 +14,4 @@ import SCBE.Langues
 import SCBE.CoreTheorems
 import SCBE.PlanetKey
 import SCBE.SpecAudit
+import SCBE.PatentAudit
