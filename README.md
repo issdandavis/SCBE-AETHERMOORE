@@ -377,7 +377,7 @@ Custom AI work is available for clients that need procurement-ready, clearance-s
 |---|---|---|
 | 14-layer governance pipeline | Runtime | Context embedding through risk decision and telemetry |
 | Sacred Tongues | Runtime / training | Six φ-weighted semantic axes |
-| Semantic projector | Runtime / benchmarked | 385×6 matrix mapping sentence embeddings to tongue coordinates |
+| Semantic projector | Benchmarked; opt-in runtime backend (`RuntimeGate` defaults to `stats`; `benchmarks/scbe/run_all.py` and the AetherBrowser API server default to `semantic`) | 385×6 ridge matrix (384-dim all-MiniLM-L6-v2 embedding + bias → 6 tongue logits → sigmoid), fit to hand-set class targets. Chain: `scripts/train_projector.py` → `artifacts/projectors/tongue_projector.npz` → `src/governance/runtime_gate.py` (`RuntimeGate`, `coords_backend="semantic"` or `"auto"`) |
 | Bijective tongue transport | Runtime / experimental | Byte/token round-trip layer for exact packet and code transport |
 | Agent move packets | Runtime / agentic | Command packets with atomic workflow units, byte/hex signatures, and six-tongue round-trip proof |
 | Fleet governance gate | Runtime / agentic | Command authority layer over move packets: operation class, posture, clearance, quorum, BFT size, degraded comms |

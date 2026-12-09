@@ -9,8 +9,17 @@ Output is a small weight matrix saved to:
   artifacts/projectors/tongue_projector.npz
 
 Runtime usage (opt-in):
-  - Set env var: SCBE_COORDS_BACKEND=semantic
-  - Optionally set: SCBE_TONGUE_PROJECTOR_PATH=artifacts/projectors/tongue_projector.npz
+  - Construct the gate with RuntimeGate(coords_backend="semantic") or "auto".
+    RuntimeGate itself defaults to "stats" and does NOT read SCBE_COORDS_BACKEND.
+  - SCBE_COORDS_BACKEND is read only by callers that pass it through:
+    benchmarks/scbe/run_all.py (--scbe-coords, default "semantic"),
+    benchmarks/scbe/baselines/scbe_system.py, and
+    scripts/aetherbrowser/api_server.py (default "semantic").
+  - RuntimeGate reads SCBE_TONGUE_PROJECTOR_PATH directly (default:
+    artifacts/projectors/tongue_projector.npz). If the file is missing or its
+    shape does not match the embedding, it falls back to cosine similarity
+    against six anchor prompts; if sentence-transformers is missing, it falls
+    back to the stats coordinates.
 
 Notes:
   - This script uses sentence-transformers locally (no API calls).
@@ -168,8 +177,9 @@ def main() -> int:
     print(f"Wrote projector -> {out_path}")
     print(f"  W shape: {tuple(W.shape)} (expected [D+1, 6])")
     print("Next:")
-    print("  $env:SCBE_COORDS_BACKEND='semantic'")
-    print(f"  $env:SCBE_TONGUE_PROJECTOR_PATH='{out_path.as_posix()}'")
+    print("  RuntimeGate(coords_backend='semantic')  # RuntimeGate defaults to 'stats'")
+    print(f"  $env:SCBE_TONGUE_PROJECTOR_PATH='{out_path.as_posix()}'  # only if not the default path")
+    print("  (SCBE_COORDS_BACKEND is read by benchmarks/scbe/run_all.py and the AetherBrowser API server only)")
     return 0
 
 
