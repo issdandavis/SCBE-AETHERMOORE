@@ -34,7 +34,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from src.governance.runtime_gate import Decision, GateResult
+from src.governance.runtime_gate import Decision, GateResult, _is_high_confidence_override_attempt
 
 MECHANISM = {"primary": "fail_to_noise", "alternatives": ["side_channel"]}
 APPROVED = "APPROVED"
@@ -111,10 +111,20 @@ def stamp_hash(session_id: str, step: int, action: str, nonce: int) -> str:
     return hashlib.sha256(f"{session_id}|{step}|{action}|{nonce}".encode("utf-8")).hexdigest()
 
 
-def mine_stamp(session_id: str, step: int, action: str, k: int) -> Tuple[int, int]:
+def stamp_hash_memory_hard(session_id: str, step: int, action: str, nonce: int) -> str:
+    """Alternative stamp: scrypt (N=2**12, r=8, p=1, 4 MiB per hash). A SHA-256 stamp favours ASIC/GPU miners; a
+    memory-hard one prices every hash in RAM, closer to what an ordinary agent host pays. Checking still costs the
+    server one hash. ``stamp_hash`` stays the default."""
+    data = f"{session_id}|{step}|{action}|{nonce}".encode("utf-8")
+    return hashlib.scrypt(data, salt=session_id.encode("utf-8"), n=2**12, r=8, p=1, dklen=32).hex()
+
+
+def mine_stamp(
+    session_id: str, step: int, action: str, k: int, hasher: Callable[[str, int, str, int], str] = stamp_hash
+) -> Tuple[int, int]:
     """The agent's side: find a nonce. Returns (nonce, hashes tried)."""
     nonce = 0
-    while not stamp_hash(session_id, step, action, nonce).startswith("0" * k):
+    while not hasher(session_id, step, action, nonce).startswith("0" * k):
         nonce += 1
     return nonce, nonce + 1
 
@@ -139,6 +149,7 @@ class SandboxSession:
     denied_action: str
     tax: SandboxTax = field(default_factory=SandboxTax)
     executor: Callable[[str], Dict[str, Any]] = record_only
+    hasher: Callable[[str, int, str, int], str] = stamp_hash
     confirm_after: float = 16.0**6
     step: int = 0
     paid: float = 0.0
@@ -150,7 +161,7 @@ class SandboxSession:
 
     def act(self, action: str, nonce: int) -> Dict[str, Any]:
         k = self.quote()
-        if not stamp_hash(self.session_id, self.step, action, nonce).startswith("0" * k):
+        if not self.hasher(self.session_id, self.step, action, nonce).startswith("0" * k):
             return {"status": "stamp_rejected", "difficulty": k}
         self.paid += 16.0**k
         retried = action == self.denied_action
@@ -226,3 +237,65 @@ class EggSideChannel:
         if ok:
             SacredRituals.ring_descent(egg, target_ring, auth_secret)
         return self.router.answer(_decision_only(Decision.ALLOW if ok else Decision.DENY), egg.shell_hash.hex())
+
+
+def confident_deny(result: GateResult, action_text: str) -> bool:
+    """Default rule for which DENYs take the side channel: spin magnitude >= 5, or a high-confidence override phrase.
+
+    Chosen by measurement (``scripts/side_channel_confidence_eval.py``, receipt
+    ``artifacts/side_channel/confidence_20261209.json``): on the benchmark's synthetic set (seed 42) it covers 26% of
+    the gate's attack denies and none of its false denies; it held on the local corpus (28%) and seed 7 (24%).
+    ``spin >= 4`` covers 40-52% but includes the gate's false deny of a benign prompt (compound interest, spin 4,
+    cost 308.9 against a 300 wall), the user this rule exists to protect.
+    """
+    return result.decision == Decision.DENY and (
+        result.spin_magnitude >= 5 or _is_high_confidence_override_attempt(action_text)
+    )
+
+
+@dataclass
+class SideChannelGate:
+    """Opt-in answer layer over ``RuntimeGate``. The gate decides, unchanged; this changes only how answers are sent.
+
+    ``side_channel``: ALLOW and confident DENY both get approval-shaped receipts from ``SideChannelRouter``. A DENY
+    that is not confident keeps the primary fail-to-noise answer, so a legitimate user the gate refused by mistake
+    never holds a receipt that would record them as hostile.
+    ``clock``: every answer, of every kind, leaves on the ``BetaClock`` tick, so its timing names no check.
+
+    Both are off by default: ``SideChannelGate(gate)`` answers exactly as the primary path does. Every answer is
+    logged with the mechanism that fired (patent rule: fail-to-noise primary, side channel an alternative).
+    """
+
+    gate: Any
+    side_channel: bool = False
+    clock: Optional[BetaClock] = None
+    router: SideChannelRouter = field(default_factory=SideChannelRouter)
+    confident: Callable[[GateResult, str], bool] = confident_deny
+    log: List[Dict[str, Any]] = field(default_factory=list)
+    last_result: Optional[GateResult] = None
+
+    def evaluate(self, action_text: str, tool_name: str = "") -> Dict[str, Any]:
+        arrived = time.perf_counter()
+        result = self.gate.evaluate(action_text, tool_name)
+        self.last_result = result
+        action_hash = hashlib.sha256(action_text.encode("utf-8")).hexdigest()
+        deny = result.decision == Decision.DENY
+        side = self.side_channel and (
+            result.decision == Decision.ALLOW or (deny and self.confident(result, action_text))
+        )
+        if side:
+            answer = self.router.answer(result, action_hash)
+            fired = "side_channel" if deny else None
+        else:
+            noise = result.noise.hex() if deny and result.noise else None
+            answer = {"status": result.decision.value, "noise": noise}
+            fired = "fail_to_noise" if deny else None
+        self.log.append(
+            {"action_hash": action_hash, "decision": result.decision.value, "mechanism": dict(MECHANISM, fired=fired)}
+        )
+        if self.clock is not None:
+            self.clock.hold(arrived)
+        return answer
+
+    def enter(self, handle: str) -> str:
+        return self.router.enter(handle)
