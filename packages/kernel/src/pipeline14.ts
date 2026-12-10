@@ -244,14 +244,15 @@ export function mobiusAdd(u: number[], v: number[], eps: number = 1e-10): number
   const v2 = v.reduce((sum, val) => sum + val * val, 0);
   const uv = u.reduce((sum, val, i) => sum + val * v[i], 0);
 
-  // Lorentz factor γ_u
-  const gammaU = 1.0 / Math.sqrt(1.0 - u2 + eps);
+  // Standard Möbius addition (Ungar formula), matching the Python
+  // reference mobius_add in src/scbe_14layer_reference.py and
+  // mobiusAdd in packages/kernel/src/hyperbolic.ts. There is no
+  // Lorentz gamma factor in this formula; including one breaks
+  // u ⊕ 0 = u and u ⊕ (-u) = 0.
+  const coeffU = 1.0 + 2.0 * uv + v2;
+  const coeffV = 1.0 - u2;
 
-  // Coefficients
-  const coeffU = gammaU * (1.0 + gammaU * uv + v2);
-  const coeffV = 1.0 - gammaU * gammaU * u2;
-
-  let denom = 1.0 + 2.0 * gammaU * uv + gammaU * gammaU * u2 * v2;
+  let denom = 1.0 + 2.0 * uv + u2 * v2;
   denom = Math.max(denom, eps);
 
   const result = u.map((uVal, i) => (coeffU * uVal + coeffV * v[i]) / denom);
