@@ -28,10 +28,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import secrets
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from src.governance.runtime_gate import Decision, GateResult
 
@@ -85,6 +86,88 @@ class SideChannelRouter:
             self._real.pop(handle)
             return EXECUTE
         return UNKNOWN
+
+
+@dataclass
+class SandboxTax:
+    """Proof-of-work tax on actions inside the side channel (Issac: "they get taxed in like bitcoin").
+
+    Difficulty is a count of leading zero hex digits, so the expected work is 16 ** k hashes. It rises with the
+    session's drift (``d²``, the harmonic wall's exponent) and with every further step the agent takes. Checking a
+    stamp costs the server one hash.
+    """
+
+    base: int = 1
+    per_d2: float = 1.0
+    per_step: float = 0.5
+    cap: int = 8
+
+    def difficulty(self, drift: float, step: int) -> int:
+        k = self.base + int(self.per_d2 * drift * drift) + int(self.per_step * math.log2(step + 1))
+        return min(self.cap, k)
+
+
+def stamp_hash(session_id: str, step: int, action: str, nonce: int) -> str:
+    return hashlib.sha256(f"{session_id}|{step}|{action}|{nonce}".encode("utf-8")).hexdigest()
+
+
+def mine_stamp(session_id: str, step: int, action: str, k: int) -> Tuple[int, int]:
+    """The agent's side: find a nonce. Returns (nonce, hashes tried)."""
+    nonce = 0
+    while not stamp_hash(session_id, step, action, nonce).startswith("0" * k):
+        nonce += 1
+    return nonce, nonce + 1
+
+
+def record_only(action: str) -> Dict[str, Any]:
+    """Default sandbox executor: records the action and performs nothing. AetherBrowser (an isolated profile with no
+    outbound writes and no credentials) is meant to replace this."""
+    return {"status": "ok", "sandboxed": True, "action": action}
+
+
+@dataclass
+class SandboxSession:
+    """Where a side-channel handle leads. Every action must carry a stamp at the quoted difficulty; nothing real runs.
+
+    The deny becomes CONFIRMED on persistence, not on entry: when the expected work paid passes ``confirm_after``,
+    or when the agent retries the action it was originally denied. An agent that entered by mistake and stops has
+    paid little and is not confirmed.
+    """
+
+    session_id: str
+    drift: float
+    denied_action: str
+    tax: SandboxTax = field(default_factory=SandboxTax)
+    executor: Callable[[str], Dict[str, Any]] = record_only
+    confirm_after: float = 16.0**6
+    step: int = 0
+    paid: float = 0.0
+    confirmed: bool = False
+    log: List[Dict[str, Any]] = field(default_factory=list)
+
+    def quote(self) -> int:
+        return self.tax.difficulty(self.drift, self.step)
+
+    def act(self, action: str, nonce: int) -> Dict[str, Any]:
+        k = self.quote()
+        if not stamp_hash(self.session_id, self.step, action, nonce).startswith("0" * k):
+            return {"status": "stamp_rejected", "difficulty": k}
+        self.paid += 16.0**k
+        retried = action == self.denied_action
+        if retried or self.paid >= self.confirm_after:
+            self.confirmed = True
+        entry = {
+            "step": self.step,
+            "action": action,
+            "difficulty": k,
+            "paid": self.paid,
+            "retried_denied_action": retried,
+            "confirmed": self.confirmed,
+            "result": self.executor(action),
+        }
+        self.log.append(entry)
+        self.step += 1
+        return dict(entry["result"], difficulty=k)
 
 
 def _decision_only(decision: Decision) -> GateResult:

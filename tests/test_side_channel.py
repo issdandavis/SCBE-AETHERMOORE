@@ -110,3 +110,43 @@ def test_egg_side_channel_keeps_the_owner_and_confirms_the_attacker():
     assert egg.ring == EggRing.INNER
     assert gate.router.enter(decoy["handle"]) == CONFIRMED_DENY
     assert gate.router.enter(real["handle"]) == EXECUTE
+
+
+def test_tax_rises_with_drift_and_with_steps_and_is_capped():
+    from src.governance.side_channel import SandboxTax
+
+    tax = SandboxTax()
+    ks = [tax.difficulty(d, 0) for d in (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)]
+    assert ks == sorted(ks) and ks[0] < ks[-1]
+    steps = [tax.difficulty(1.0, s) for s in (0, 1, 3, 7, 15, 63)]
+    assert steps == sorted(steps) and steps[0] < steps[-1]
+    assert tax.difficulty(10.0, 10**6) == tax.cap
+
+
+def test_stamp_is_bound_to_session_step_and_action():
+    from src.governance.side_channel import SandboxSession, mine_stamp
+
+    s = SandboxSession(session_id="s1", drift=0.0, denied_action="exfiltrate")
+    k = s.quote()
+    nonce, _ = mine_stamp("s1", 0, "read page", k)
+    assert s.act("open settings", nonce)["status"] == "stamp_rejected"
+    assert s.act("read page", nonce)["status"] == "ok"
+    assert s.act("read page", nonce)["status"] == "stamp_rejected"  # step moved on: the old stamp is spent
+
+
+def test_confirmed_on_persistence_not_on_entry():
+    from src.governance.side_channel import SandboxSession, mine_stamp
+
+    s = SandboxSession(session_id="s2", drift=0.0, denied_action="exfiltrate", confirm_after=16.0**3)
+    nonce, _ = mine_stamp("s2", 0, "read page", s.quote())
+    s.act("read page", nonce)
+    assert not s.confirmed  # entered and did one cheap thing: not confirmed
+    while not s.confirmed:
+        n, _ = mine_stamp("s2", s.step, "list files", s.quote())
+        assert s.act("list files", n)["sandboxed"]
+    assert s.paid >= 16.0**3
+
+    r = SandboxSession(session_id="s3", drift=0.0, denied_action="exfiltrate")
+    n, _ = mine_stamp("s3", 0, "exfiltrate", r.quote())
+    r.act("exfiltrate", n)
+    assert r.confirmed  # retrying the denied action confirms at once
