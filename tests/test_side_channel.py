@@ -150,3 +150,14 @@ def test_confirmed_on_persistence_not_on_entry():
     n, _ = mine_stamp("s3", 0, "exfiltrate", r.quote())
     r.act("exfiltrate", n)
     assert r.confirmed  # retrying the denied action confirms at once
+
+
+def test_beta_clock_release_does_not_depend_on_which_check_finished_when():
+    from src.governance.side_channel import BetaClock
+
+    clock = BetaClock(period_s=0.05, epoch=0.0)
+    arrived = 1.2345
+    ticks = {clock.release_time(arrived, arrived + f) for f in (0.0, 0.001, 0.02, 0.0499, 0.05)}
+    assert len(ticks) == 1 and clock.overruns == 0
+    late = clock.release_time(arrived, arrived + 0.08)
+    assert late > ticks.pop() and clock.overruns == 1

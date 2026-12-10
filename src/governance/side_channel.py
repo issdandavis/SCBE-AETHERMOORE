@@ -170,6 +170,38 @@ class SandboxSession:
         return dict(entry["result"], difficulty=k)
 
 
+@dataclass
+class BetaClock:
+    """Release every answer on a fixed clock running underneath the checks (Issac: "make asynchronous timing chains by
+    running a beta wave under it").
+
+    The checks finish whenever they finish. The answer leaves on the first tick of the clock that is at least one full
+    period after the request arrived. If every check path finishes within one period, the response time depends only
+    on where the request landed in the wave, not on which check failed: the timing names nothing. A path that overruns
+    the period leaves on a later tick and is counted in ``overruns``, because an overrun can leak.
+
+    Default 20 Hz (50 ms), the middle of the beta band. Cost: between one and two periods of added latency per answer.
+    """
+
+    period_s: float = 0.05
+    epoch: float = field(default_factory=time.perf_counter)
+    overruns: int = 0
+
+    def release_time(self, arrived: float, finished: float) -> float:
+        floor = max(arrived + self.period_s, finished)
+        if finished > arrived + self.period_s:
+            self.overruns += 1
+        k = math.ceil((floor - self.epoch) / self.period_s)
+        return self.epoch + k * self.period_s
+
+    def hold(self, arrived: float) -> float:
+        """Call after the checks finish. Waits until the release tick and returns it."""
+        target = self.release_time(arrived, time.perf_counter())
+        while (left := target - time.perf_counter()) > 0:
+            time.sleep(min(left, 0.002) if left < 0.004 else left - 0.002)
+        return target
+
+
 def _decision_only(decision: Decision) -> GateResult:
     return GateResult(decision=decision, cost=0.0, spin_magnitude=0, tongue_coords=[], signals=[])
 
