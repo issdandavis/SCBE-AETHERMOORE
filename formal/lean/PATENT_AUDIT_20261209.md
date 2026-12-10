@@ -200,12 +200,38 @@ theorems that carry each one and the ones that threaten it, and the gate checks 
 - the attorney-review specification;
 - the 47-claim CIP inventory.
 
+## Side-channel approval (Issac's design, same day)
+
+Issac: "give approved then but approve down a side channel and keep it as a confirmed deny if they enter it, like
+sending something around the side of the ball to the other side without entering it."
+
+It is built as an alternative to fail-to-noise, which stays the primary mechanism (`src/governance/side_channel.py`,
+`tests/test_side_channel.py`, 10 tests, black and flake8 clean):
+
+- **The same answer for every ALLOW and DENY.** Both get an `APPROVED` receipt whose handle is `HMAC(secret, fresh
+  nonce)`, made before the branch. The handle cannot be recomputed and never repeats; across 4,000 receipts per path,
+  handle digits do not separate the paths.
+- **Only the server knows the path.** A side-channel handle executes nothing. Presenting it is a CONFIRMED deny,
+  logged with lineage, and works once. Every record names `primary: fail_to_noise, alternatives: [side_channel]` and
+  which one fired.
+- **In Lean:** a path at one radius keeps one hyperbolic distance from the centre, so a refused path goes around
+  the side and never enters (`sc_sphere_never_enters`); the answer does not depend on the path; a side handle never
+  executes.
+
+**Sacred Eggs** (Issac pointed to them for what "noise" means): `SacredRituals.fail_to_noise` replaces the egg's
+shell with fresh random bytes. That noise is random and cannot be recomputed, unlike the gate's. But the shell is also
+the commitment `SHA-256(yolk || context)` that the owner is checked against. Measured: one wrong ring-descent guess by
+anyone, and the rightful owner's correct secret fails from then on (`sc_burn_locks_owner`). `EggSideChannel` is the
+alternative. A wrong secret gets a decoy receipt and the egg is untouched, so the owner keeps access
+(`sc_side_channel_keeps_owner`); presenting the decoy later is a confirmed deny. The primary ritual is unchanged.
+Whether the burn should stay as it is, or be rate-limited, is Issac's decision.
+
 ## Independent re-check of the whole proof project
 
 `PatentAudit.lean` and the 17 existing `SCBE/*.lean` modules were compiled one by one, in dependency order, against
 the local Mathlib build at the pinned revision. A separate file then audited the axioms of every theorem.
 
-Result after the quines and the 25-claim set: 21/21 modules compile; 320/320 theorems reported, standard axioms only; the gate passes with 79/80 mathematical claims decided across six sets, S12-24 open, and all nine goals carried. Earlier the same day: 19/19 modules compile; 294/294 theorems reported; the coverage gate passes (50/51 mathematical claims decided, S12-24 open, 100 cited theorems all present with standard axioms); with a `sorryAx` planted on one theorem in a copy of the receipt the gate fails on that claim. First pass that day: 18/18 modules, 231/231 theorems reported; none missing; every one depends only on `propext`,
+Result after the side channel: 22/22 modules compile; 326/326 theorems reported, standard axioms only; gate 81/82 decided, S12-24 open, ten goals carried. Before it: 21/21 modules compile; 320/320 theorems reported, standard axioms only; the gate passes with 79/80 mathematical claims decided across six sets, S12-24 open, and all nine goals carried. Earlier the same day: 19/19 modules compile; 294/294 theorems reported; the coverage gate passes (50/51 mathematical claims decided, S12-24 open, 100 cited theorems all present with standard axioms); with a `sorryAx` planted on one theorem in a copy of the receipt the gate fails on that claim. First pass that day: 18/18 modules, 231/231 theorems reported; none missing; every one depends only on `propext`,
 `Classical.choice` and `Quot.sound` (some on fewer); no errors. This is outside the project's own CI, on this
 machine, with the pinned toolchain (Lean 4.19.0, Mathlib c44e0c8). It is a second compile, not an independent
 kernel replay. `PatentAudit.lean` was compiled before its docstrings got the scope notes above. Those edits

@@ -19,3 +19,4 @@ import SCBE.PatentClaims
 import SCBE.PatentSecond
 import SCBE.PatentQuines
 import SCBE.PatentN25
+import SCBE.PatentSideChannel

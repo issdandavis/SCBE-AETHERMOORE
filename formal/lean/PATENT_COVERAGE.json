@@ -7,7 +7,8 @@
   "S12": "second provisional 'SCBE-AETHERMOORE Second Provisional Patent Application - February 2026.docx' (Downloads), claims 13-24 supplemental to 63/961,403; no filing receipt found for it",
   "N25": "25-claim [1229].docx (Downloads copy byte-identical to the recovered one, SHA-256 865b7215...). Best candidate for the 19/691,526 filing of 2026-05-28: its claims source at 00:04 that day opens 17 of 25 claims word for word and has none of N28's claims 26-28 (added 2026-05-30). Assembled by scripts/legal/assemble_patent_spec_docx.py",
   "Q": "quine mechanisms in the Clay code (clay_home/semantic_quine.py, clay_home/state_quine.py, clay-quines/clay-math/clay_math/opcode_quine_cube.py and opcode_hatchery.py): candidate continuation material, not a filed claim set",
-  "NEXT": "not yet covered: Spiralverse Protocol Master Patent Document v2.2 (Downloads/MASTER_PATENT_DOCUMENT.md, January 2025, pre-rename), the 21-claim drift draft, the 29/32-claim V5, the attorney-review spec 1-10, the 47-claim CIP inventory"
+  "NEXT": "not yet covered: Spiralverse Protocol Master Patent Document v2.2 (Downloads/MASTER_PATENT_DOCUMENT.md, January 2025, pre-rename), the 21-claim drift draft, the 29/32-claim V5, the attorney-review spec 1-10, the 47-claim CIP inventory",
+  "ALT": "alternatives added beside claim-bearing mechanisms (additive rule): src/governance/side_channel.py (side-channel approval, Issac 2026-12-09)"
  },
  "claims": [
   {
@@ -1011,6 +1012,30 @@
     "SCBE.PatentQuines.q_cross_inherits",
     "SCBE.PatentQuines.q_elitism_never_falls"
    ]
+  },
+  {
+   "id": "ALT-side-channel",
+   "kind": "math",
+   "status": "proved",
+   "summary": "deny answered with an approval-shaped receipt down a side channel; presenting it is a confirmed deny; the path stays at one radius and never enters",
+   "theorems": [
+    "SCBE.PatentSideChannel.sc_sphere_same_argument",
+    "SCBE.PatentSideChannel.sc_sphere_never_enters",
+    "SCBE.PatentSideChannel.sc_answer_independent_of_path",
+    "SCBE.PatentSideChannel.sc_side_handle_confirms"
+   ],
+   "note": "alternative to fail-to-noise; tests/test_side_channel.py (10 tests) covers the code"
+  },
+  {
+   "id": "ALT-egg-side-channel",
+   "kind": "math",
+   "status": "proved_with_finding",
+   "summary": "Sacred Egg ring descent: a wrong secret gets a decoy receipt and the egg is untouched",
+   "theorems": [
+    "SCBE.PatentSideChannel.sc_burn_locks_owner",
+    "SCBE.PatentSideChannel.sc_side_channel_keeps_owner"
+   ],
+   "note": "the primary ritual (SacredRituals.fail_to_noise) overwrites the commitment the owner is checked against: ONE wrong guess by anyone locks the owner out for good (measured)"
   }
  ],
  "goals": [
@@ -1044,13 +1069,15 @@
    "goal": "A rejection reveals nothing",
    "carried_by": [
     "SCBE.PatentClaims.c22_payload_hides_reason",
-    "SCBE.PatentClaims.c7_noise_length"
+    "SCBE.PatentClaims.c7_noise_length",
+    "SCBE.PatentSideChannel.sc_answer_independent_of_path",
+    "SCBE.PatentSideChannel.sc_side_handle_confirms"
    ],
    "threatened_by": [
     "SCBE.PatentN25.n25_7_unkeyed_noise_recognizable",
     "SCBE.PatentAudit.shortCircuitWork_names_stage"
    ],
-   "state": "OPEN GAP: bytes hide the reason, but unkeyed noise is recognisable and short-circuit timing names the stage"
+   "state": "closed by the side-channel alternative (answer built before the branch, keyed fresh handles, entering it confirms the deny); the primary fail-to-noise stays unkeyed and its timing still names the stage"
   },
   {
    "goal": "Only legal control flow executes",
@@ -1121,12 +1148,23 @@
     "SCBE.CoreTheorems.tanhProject_norm_lt_one",
     "SCBE.PatentClaims.c1_clamp_inside",
     "SCBE.PatentClaims.c5_centroid_in_ball",
-    "SCBE.ballArgument_phaseTransform"
+    "SCBE.ballArgument_phaseTransform",
+    "SCBE.PatentSideChannel.sc_sphere_never_enters"
    ],
    "threatened_by": [
     "SCBE.PatentClaims.d3_plain_translation_breaks_invariance"
    ],
    "state": "holds with Mobius addition; the 12-claim text's plain translation breaks it"
+  },
+  {
+   "goal": "The rightful owner keeps access",
+   "carried_by": [
+    "SCBE.PatentSideChannel.sc_side_channel_keeps_owner"
+   ],
+   "threatened_by": [
+    "SCBE.PatentSideChannel.sc_burn_locks_owner"
+   ],
+   "state": "the primary Sacred Egg fail-to-noise locks the owner out after one wrong guess by anyone; the side-channel alternative keeps access"
   }
  ]
 }
