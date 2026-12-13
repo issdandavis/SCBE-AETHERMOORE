@@ -56,7 +56,9 @@ def test_weekly_gov_contracts_uses_documented_sam_v2_search_contract() -> None:
     text = _workflow_text("weekly-gov-contracts-check.yml")
     yaml.safe_load(text)
 
-    assert "SAM_GOV_API_KEY: ${{ secrets.SAM_GOV_API_KEY }}" in text
+    # Updated 2026-12: API key lapsed; now uses public daily extract (no secret required)
+    assert "SAM_GOV_API_KEY" not in text
+    assert "--source extract" in text
     assert "scripts/system/scan_sam_opportunities.py" in text
     assert "scan_complete" in text
     assert "successfulProfiles === profileCount" in text
@@ -64,3 +66,4 @@ def test_weekly_gov_contracts_uses_documented_sam_v2_search_contract() -> None:
     assert "Enforce complete SAM.gov scan" in text
     assert "steps.sam_query.outputs.errors != '0'" in text
     assert "reconcileRollingIssue" in text
+    assert "no API key" in text.lower() or "public daily data extract" in text
