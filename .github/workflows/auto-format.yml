@@ -44,7 +44,7 @@ jobs:
       - name: Format the same dirs CI's black --check covers
         run: black --target-version py311 --line-length 120 src/ tests/ scripts/ agents/
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: 'npm'
