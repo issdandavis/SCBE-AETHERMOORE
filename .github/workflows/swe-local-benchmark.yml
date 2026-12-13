@@ -49,7 +49,7 @@ jobs:
         run: python -m pytest tests/benchmark/test_swe_local_benchmark.py -q
 
       - name: Upload SWE local benchmark artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: swe-local-benchmark
           path: |

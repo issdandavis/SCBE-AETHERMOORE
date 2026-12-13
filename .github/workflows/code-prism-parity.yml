@@ -62,7 +62,7 @@ jobs:
           test -f artifacts/code_prism/ci_sample.summary.json
 
       - name: Upload Code Prism artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: code-prism-parity-artifacts
           path: artifacts/code_prism/

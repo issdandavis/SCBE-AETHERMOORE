@@ -98,7 +98,7 @@ jobs:
               print(f"All {checked} internal links valid.")
           PYEOF
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: broken-links
           path: broken-links.txt

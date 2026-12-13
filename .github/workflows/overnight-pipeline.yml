@@ -121,7 +121,7 @@ jobs:
             echo "::warning::Tier 1 completed with $FAILURES failure(s)"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-1-results
@@ -185,7 +185,7 @@ jobs:
 
           echo "passed=$PASSED" >> $GITHUB_OUTPUT
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-2-results
@@ -323,7 +323,7 @@ jobs:
             2>&1)
           echo "Governance scan: $RESULT" | tee -a artifacts/tier3_security_results.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-3-results
@@ -419,7 +419,7 @@ jobs:
             fi
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-4-results
@@ -522,7 +522,7 @@ jobs:
               print(f'::warning::Training data quality {quality:.1f}% is below 80% target')
           " 2>&1 | tee -a artifacts/tier5_training_results.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-5-results
@@ -598,7 +598,7 @@ jobs:
           echo ""
           echo "HuggingFace dataset: issdandavis/scbe-aethermoore-training-data"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tier-6-results

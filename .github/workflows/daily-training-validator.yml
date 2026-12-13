@@ -114,7 +114,7 @@ jobs:
           print(f"Empty: {len(results['empty_files'])}")
           PYEOF
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: training-validation
           path: training-validation.json

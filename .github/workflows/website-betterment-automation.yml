@@ -52,7 +52,7 @@ jobs:
             --output-dir artifacts/marketing/website_betterment_automation
 
       - name: Upload website betterment report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: website-betterment-automation
           path: artifacts/marketing/website_betterment_automation
