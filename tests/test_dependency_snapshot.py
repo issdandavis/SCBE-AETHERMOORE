@@ -24,7 +24,7 @@ def test_current_lock_submits_all_patched_security_floors() -> None:
         "black": "26.10.1",
         "certifi": "2026.10.23",
         "cryptography": "50.0.0",
-        "filelock": "4.2.1",
+        "filelock": "4.3.0",
         "pyasn1": "0.6.5",
         "soupsieve": "4.0",
         "mcp": "1.30.0",
