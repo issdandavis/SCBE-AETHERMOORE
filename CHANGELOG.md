@@ -17,6 +17,11 @@
 
 ### Fixed
 
+- Guard AetherBrowser `/v1/polly/` routes with `SCBE_OPS_ADMIN_TOKEN` (or
+  `SCBE_RUNTIME_GATE_ADMIN_TOKEN`), failing closed when neither is set.
+  `/v1/polly/call` accepts only strict E.164 destinations and is rate-limited per
+  client IP and globally. Browser callers must be listed in
+  `SCBE_POLLY_CORS_ORIGINS`; other origins are not reflected.
 - Close three API code paths reported against GHSA-7rh5-2f26-qfj7: tenant-match
   `GET /v1/audit/{decision_id}`, API-key dependencies on `/mesh` and `/search`, and
   connector egress checks for private, link-local, metadata, and redirected destinations.
