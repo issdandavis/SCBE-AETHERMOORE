@@ -27,6 +27,7 @@ import shlex
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,6 +42,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 # ---------------------------------------------------------------------------
 #  Paths
@@ -491,30 +494,117 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Operator endpoints (/api/ops/*, /api/cli/*) run local subprocesses (email
-# reader, pytest, git, tor sweep, CLI) and return their output, behind wide-open
-# CORS. Without a guard they were unauthenticated remote-exec / data-leak
-# surfaces (GHSA-q986-4x7x-gx39: the /api/ops/check-email digest leak). They are
-# DISABLED unless an admin token is configured, and then require a matching
-# X-Admin-Token header — fail closed, same pattern as /runtime-gate/checkpoint.
-_OPERATOR_PREFIXES = ("/api/ops/", "/api/cli/")
+# Operator endpoints (/api/ops/*, /api/cli/*) run local subprocesses and return
+# their output. Polly routes (/v1/polly/*) send mail, chat, and billed phone
+# calls. Both families sit behind wide-open CORS. They are DISABLED unless an
+# admin token is configured, and then require a matching X-Admin-Token header —
+# fail closed, same pattern as /runtime-gate/checkpoint.
+_POLLY_PREFIX = "/v1/polly/"
+_OPERATOR_PREFIXES = ("/api/ops/", "/api/cli/", _POLLY_PREFIX)
+_POLLY_CORS_HEADERS = (
+    "access-control-allow-origin",
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-headers",
+    "access-control-expose-headers",
+    "access-control-max-age",
+)
+
+
+def _configured_admin_token() -> str:
+    return (
+        os.environ.get("SCBE_OPS_ADMIN_TOKEN", "").strip()
+        or os.environ.get("SCBE_RUNTIME_GATE_ADMIN_TOKEN", "").strip()
+    )
+
+
+def _admin_token_rejection(request: Request) -> Optional[JSONResponse]:
+    """Return a fail-closed rejection, or None when the admin token matches."""
+    token = _configured_admin_token()
+    if not token:
+        return JSONResponse(
+            {"detail": "operator endpoints disabled (set SCBE_OPS_ADMIN_TOKEN to enable)"},
+            status_code=403,
+        )
+    supplied = request.headers.get("x-admin-token", "")
+    if not hmac.compare_digest(supplied, token):
+        return JSONResponse({"detail": "invalid or missing X-Admin-Token"}, status_code=401)
+    return None
+
+
+def _is_browser_origin(origin: str) -> bool:
+    """True for an exact `scheme://host[:port]` value. Paths, wildcards, and userinfo are rejected."""
+    if not origin or origin == "*" or any(char.isspace() for char in origin):
+        return False
+    parsed = urllib.parse.urlparse(origin)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return False
+    if parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment or parsed.params:
+        return False
+    return origin == f"{parsed.scheme}://{parsed.netloc}"
+
+
+def _polly_cors_origins() -> frozenset[str]:
+    """Explicit browser origins allowed to call /v1/polly/. `*` is never accepted."""
+    origins = {part.strip() for part in os.environ.get("SCBE_POLLY_CORS_ORIGINS", "").split(",")}
+    return frozenset(origin for origin in origins if _is_browser_origin(origin))
+
+
+def _rewrite_polly_cors_headers(message: Message, origin: str) -> None:
+    """Remove reflected CORS on Polly responses unless Origin is allowlisted."""
+    if message["type"] != "http.response.start":
+        return
+    message.setdefault("headers", [])
+    headers = MutableHeaders(scope=message)
+    if not origin or origin not in _polly_cors_origins():
+        for name in _POLLY_CORS_HEADERS:
+            if name in headers:
+                del headers[name]
+        return
+    headers["access-control-allow-origin"] = origin
+    if "access-control-allow-credentials" in headers:
+        del headers["access-control-allow-credentials"]
+    vary = headers.get("vary", "")
+    vary_parts = {part.strip().lower() for part in vary.split(",") if part.strip()}
+    if "origin" not in vary_parts:
+        headers["vary"] = f"{vary}, Origin" if vary else "Origin"
+    allow_headers = headers.get("access-control-allow-headers", "")
+    if allow_headers.strip() != "*" and "x-admin-token" not in allow_headers.lower():
+        headers["access-control-allow-headers"] = (
+            f"{allow_headers}, X-Admin-Token" if allow_headers else "X-Admin-Token, Content-Type"
+        )
+
+
+class _PollyCorsMiddleware:
+    """Stop the global CORS middleware from reflecting arbitrary origins on /v1/polly/."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or not scope.get("path", "").startswith(_POLLY_PREFIX):
+            await self.app(scope, receive, send)
+            return
+        origin = Headers(scope=scope).get("origin", "").strip()
+
+        async def send_guarded(message: Message) -> None:
+            _rewrite_polly_cors_headers(message, origin)
+            await send(message)
+
+        await self.app(scope, receive, send_guarded)
 
 
 @app.middleware("http")
 async def _guard_operator_endpoints(request: Request, call_next):
-    if request.method != "OPTIONS" and any(request.url.path.startswith(p) for p in _OPERATOR_PREFIXES):
-        token = (
-            os.environ.get("SCBE_OPS_ADMIN_TOKEN", "").strip()
-            or os.environ.get("SCBE_RUNTIME_GATE_ADMIN_TOKEN", "").strip()
-        )
-        if not token:
-            return JSONResponse(
-                {"detail": "operator endpoints disabled (set SCBE_OPS_ADMIN_TOKEN to enable)"},
-                status_code=403,
-            )
-        if not hmac.compare_digest(request.headers.get("x-admin-token", ""), token):
-            return JSONResponse({"detail": "invalid or missing X-Admin-Token"}, status_code=401)
+    if request.method != "OPTIONS" and any(request.url.path.startswith(prefix) for prefix in _OPERATOR_PREFIXES):
+        rejected = _admin_token_rejection(request)
+        if rejected is not None:
+            return rejected
     return await call_next(request)
+
+
+# Outermost: rewrites CORS headers after the guard and the global CORS middleware.
+app.add_middleware(_PollyCorsMiddleware)
 
 
 if PUBLIC_DIR.exists():
@@ -3965,9 +4055,128 @@ class PollyCallPayload(BaseModel):
     name: Optional[str] = ""
 
 
+# Strict E.164: leading "+", first digit 1-9, then 1-14 ASCII digits (15 total).
+# No spaces, punctuation, trunk prefix 0, or Unicode lookalikes.
+_E164_RE = re.compile(r"^\+[1-9][0-9]{1,14}$")
+_DEFAULT_POLLY_CALL_IP_LIMIT = 3
+_DEFAULT_POLLY_CALL_IP_WINDOW_SECONDS = 60.0
+_DEFAULT_POLLY_CALL_GLOBAL_LIMIT = 10
+_DEFAULT_POLLY_CALL_GLOBAL_WINDOW_SECONDS = 60.0
+_polly_call_lock = threading.Lock()
+_polly_call_ip_hits: dict[str, deque[float]] = defaultdict(deque)
+_polly_call_global_hits: deque[float] = deque()
+
+
+def _is_strict_e164(phone: str) -> bool:
+    return isinstance(phone, str) and _E164_RE.fullmatch(phone) is not None
+
+
+def _env_positive_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+def _env_positive_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    if not math.isfinite(value) or value <= 0:
+        return default
+    return value
+
+
+def _prune_hits(hits: deque[float], now: float, window: float) -> None:
+    cutoff = now - window
+    while hits and hits[0] <= cutoff:
+        hits.popleft()
+
+
+def _retry_after_seconds(oldest: float, now: float, window: float) -> int:
+    return max(1, int(math.ceil(oldest + window - now)))
+
+
+def reset_polly_call_rate_limits() -> None:
+    """Clear in-memory Polly call counters. Tests use this between cases."""
+    with _polly_call_lock:
+        _polly_call_ip_hits.clear()
+        _polly_call_global_hits.clear()
+
+
+def _polly_call_client_host(request: Request) -> str:
+    """Client address from the connection, not a caller-supplied forwarding header."""
+    client = request.client
+    host = client.host.strip() if client is not None and client.host else ""
+    if not host or len(host) > 128 or any(char.isspace() for char in host):
+        return "unknown"
+    return host
+
+
+def _enforce_polly_call_rate_limit(request: Request) -> None:
+    """Cap billed calls per client IP and across the process. Raises 429 when over."""
+    now = time.monotonic()
+    ip_limit = _env_positive_int("SCBE_POLLY_CALL_IP_LIMIT", _DEFAULT_POLLY_CALL_IP_LIMIT)
+    ip_window = _env_positive_float("SCBE_POLLY_CALL_IP_WINDOW_SECONDS", _DEFAULT_POLLY_CALL_IP_WINDOW_SECONDS)
+    global_limit = _env_positive_int("SCBE_POLLY_CALL_GLOBAL_LIMIT", _DEFAULT_POLLY_CALL_GLOBAL_LIMIT)
+    global_window = _env_positive_float(
+        "SCBE_POLLY_CALL_GLOBAL_WINDOW_SECONDS",
+        _DEFAULT_POLLY_CALL_GLOBAL_WINDOW_SECONDS,
+    )
+    host = _polly_call_client_host(request)
+    with _polly_call_lock:
+        if len(_polly_call_ip_hits) > 1024:
+            stale = []
+            for key, hits in _polly_call_ip_hits.items():
+                _prune_hits(hits, now, ip_window)
+                if not hits:
+                    stale.append(key)
+            for key in stale:
+                del _polly_call_ip_hits[key]
+        ip_hits = _polly_call_ip_hits[host]
+        _prune_hits(ip_hits, now, ip_window)
+        _prune_hits(_polly_call_global_hits, now, global_window)
+        ip_blocked = len(ip_hits) >= ip_limit
+        global_blocked = len(_polly_call_global_hits) >= global_limit
+        if ip_blocked or global_blocked:
+            retry_after = 1
+            if ip_blocked and ip_hits:
+                retry_after = max(retry_after, _retry_after_seconds(ip_hits[0], now, ip_window))
+            if global_blocked and _polly_call_global_hits:
+                retry_after = max(retry_after, _retry_after_seconds(_polly_call_global_hits[0], now, global_window))
+            if not ip_hits:
+                _polly_call_ip_hits.pop(host, None)
+            raise HTTPException(
+                status_code=429,
+                detail="rate limit exceeded",
+                headers={"Retry-After": str(retry_after)},
+            )
+        ip_hits.append(now)
+        _polly_call_global_hits.append(now)
+
+
+def _twilio_voice_client(account_sid: str, auth_token: str) -> Any:
+    """Build a Twilio REST client. Tests replace this and never dial a real number."""
+    from twilio.rest import Client
+
+    return Client(account_sid, auth_token)
+
+
 @app.post("/v1/polly/call")
-async def polly_call(payload: PollyCallPayload):
-    """Click-to-call via Twilio. Connects visitor to business number."""
+async def polly_call(payload: PollyCallPayload, request: Request):
+    """Place a Twilio call to a strict E.164 destination. Admin-token guarded."""
+    if not _is_strict_e164(payload.phone):
+        raise HTTPException(status_code=400, detail="destination phone must be strict E.164")
+    _enforce_polly_call_rate_limit(request)
+
     account_sid = os.environ.get("TWILIO_ACCOUNT_SID", "")
     auth_token = os.environ.get("TWILIO_AUTH_TOKEN", "")
     twilio_number = os.environ.get("TWILIO_PHONE_NUMBER", "")
@@ -3978,15 +4187,13 @@ async def polly_call(payload: PollyCallPayload):
         return {"ok": False, "error": "Phone service not yet configured. Email issac@aethermoorgames.com instead."}
 
     try:
-        from twilio.rest import Client
-
-        client = Client(account_sid, auth_token)
+        client = _twilio_voice_client(account_sid, auth_token)
         twiml = f"<Response><Dial>{business_number}</Dial></Response>"
         call = client.calls.create(to=payload.phone, from_=twilio_number, twiml=twiml)
         logger.info("Twilio call initiated")
         return {"ok": True, "data": {"call_sid": call.sid, "status": call.status}}
-    except Exception as e:
-        logger.warning("Twilio call error: %s", e)
+    except Exception as exc:
+        logger.warning("Twilio call error: %s", type(exc).__name__)
         return {"ok": False, "error": "Could not place call. Please try again or email us."}
 
 
