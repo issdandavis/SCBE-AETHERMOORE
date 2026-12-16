@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "deployed_artifact": {
+    "model_id": "scbe-coding-agent-vtc-qwen15-v1-q4",
+    "repo_id": "issdandavis/scbe-coding-agent-vtc-qwen15-v1-gguf",
+    "revision": "eea805a8380e309434d3e801c2aa4bcbe43349f7",
+    "filename": "scbe-coding-agent-vtc-qwen15-v1.Q4_K_M.gguf",
+    "size_bytes": 986048000,
+    "sha256": "250c0baf3df85ea419f5520208d29970945184ffcadf6b1342f84bc31fdc5bb6",
+    "quantization": "Q4_K_M"
+  },
+  "adapter": {
+    "repo_id": "issdandavis/scbe-coding-agent-vtc-qwen15-v1",
+    "revision": "65430cb148208d98b77f814003cfcc39144463fd",
+    "filename": "adapter_model.safetensors",
+    "size_bytes": 36981856,
+    "sha256": "994972477e3e38adfc43ef5887849b1a272e6a65a94745b80088d7183878987e"
+  },
+  "base_model": {
+    "repo_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "revision_in_effect": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "revision_recorded_by_adapter_config": false,
+    "license": "Apache-2.0",
+    "provenance_note": "The adapter records the base repo but no revision. This upstream commit predates the adapter upload and was the main revision in effect."
+  },
+  "capability_statement": "Custom compact coding assistant; not a frontier or general-purpose model.",
+  "integrity_policy": "The service refuses to load an artifact whose byte size or SHA-256 differs."
+}
