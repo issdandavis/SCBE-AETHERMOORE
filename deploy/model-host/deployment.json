@@ -1,0 +1,36 @@
+{
+  "schema_version": "scbe_private_cpu_space_v1",
+  "source_dir": "services/scbe-model-host",
+  "required_files": [
+    "app.py",
+    "Dockerfile",
+    "MODEL_PROVENANCE.json",
+    "NOTICE.md",
+    "README.md",
+    "requirements.txt"
+  ],
+  "space": {
+    "repo_id": "issdandavis/scbe-private-model-host",
+    "url": "https://issdandavis-scbe-private-model-host.hf.space",
+    "platform_token_env": "HF_TOKEN",
+    "gateway_token_env": "SCBE_GATEWAY_TOKEN",
+    "visibility": "private",
+    "sdk": "docker",
+    "hardware": "cpu-basic",
+    "persistent_storage": null,
+    "app_port": 7860,
+    "external_port": 443,
+    "health_path": "/healthz",
+    "models_path": "/v1/models"
+  },
+  "variables": {
+    "SCBE_CONTEXT_SIZE": "4096",
+    "SCBE_THREADS": "2",
+    "SCBE_REQUEST_TIMEOUT_SECONDS": "180"
+  },
+  "cost_limits_usd": {
+    "max_hourly": "0.00",
+    "max_monthly": "0.00"
+  },
+  "provider_action_boundary": "upload_to_existing_space_only"
+}
