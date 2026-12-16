@@ -68,6 +68,23 @@ first deploy. Verification sends `HF_TOKEN` through the private Space proxy's
 `X-HF-Authorization: Bearer ...` header and sends the application credential
 separately through `X-SCBE-Key`. Neither value is persisted.
 
+## Adopt an existing verified deployment
+
+If the provider was deployed before local `.state` existed, adopt its current
+HEAD without changing the Space:
+
+```powershell
+python deploy/model-host/control.py adopt-current --apply
+```
+
+This command has no upload or provider-mutation path. It verifies the fixed
+private `cpu-basic` Space, reads `DEPLOYMENT.json` and all six source files at
+the current immutable HEAD, checks every hash plus the authenticated health and
+model identity, then archives the exact seven remote files locally. It writes a
+normal content-hashed deployment receipt and an active pointer with
+`transition: adopt`. Repeating the command fully re-verifies the provider and
+returns the same receipt without duplicating state.
+
 ## Roll back
 
 Every successful deploy stores the exact six-file bundle under ignored local

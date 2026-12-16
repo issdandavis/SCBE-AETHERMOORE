@@ -753,6 +753,259 @@ def _receipt(state_dir: Path, name: str) -> dict[str, Any]:
     return dict(value)
 
 
+def _read_verified_remote_files(
+    provider: SpaceProvider,
+    *,
+    repo_id: str,
+    revision: str,
+    token: str,
+    required_files: Sequence[str],
+    source_files: Mapping[str, str],
+    expected_marker: bytes,
+) -> tuple[dict[str, bytes], str]:
+    remote: dict[str, bytes] = {}
+    for name in [*required_files, "DEPLOYMENT.json"]:
+        remote[name] = provider.read_file(repo_id, revision, name, token)
+    _require(
+        remote["DEPLOYMENT.json"] == expected_marker,
+        "remote DEPLOYMENT.json does not match the deterministic marker",
+    )
+    for name in required_files:
+        _require(
+            sha256_bytes(remote[name]) == source_files.get(name),
+            f"remote source file hash does not match marker: {name}",
+        )
+    evidence = {name: sha256_bytes(raw) for name, raw in sorted(remote.items())}
+    return remote, sha256_bytes(canonical_json(evidence))
+
+
+def _archive_remote_files(
+    state_dir: Path, remote_commit: str, remote_files: Mapping[str, bytes]
+) -> Path:
+    archive_root = state_dir / "archives"
+    archive = archive_root / remote_commit
+    expected_names = set(remote_files)
+    if archive.exists():
+        _require(
+            archive.is_dir() and not archive.is_symlink(),
+            "remote archive path is unsafe",
+        )
+        actual_names = {path.name for path in archive.iterdir() if path.is_file()}
+        _require(
+            actual_names == expected_names, "stored remote archive file set is invalid"
+        )
+        for name, raw in remote_files.items():
+            _require(
+                (archive / name).read_bytes() == raw,
+                f"stored remote archive differs: {name}",
+            )
+        return archive
+
+    archive_root.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{remote_commit}.", dir=archive_root))
+    try:
+        for name, raw in remote_files.items():
+            path = staging / name
+            _require(Path(name).name == name, "remote archive filename is unsafe")
+            path.write_bytes(raw)
+        os.replace(staging, archive)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    return archive
+
+
+def adopt_current(
+    config_path: Path,
+    state_dir: Path,
+    *,
+    environ: Mapping[str, str],
+    apply: bool,
+    provider: SpaceProvider | None = None,
+    endpoint_probe: Callable[
+        [str, Mapping[str, Any], str, str, float], str
+    ] = probe_endpoint,
+    ready_timeout: float = 900,
+    verified_at: str | None = None,
+) -> dict[str, Any]:
+    """Adopt the verified current Space HEAD without mutating the provider."""
+
+    config, config_sha, _source, manifest, bundle_sha = validate_config(config_path)
+    repo_id, url = _space_repo_and_url(config, environ)
+    source_files = {entry["path"]: entry["sha256"] for entry in manifest}
+    evidence: dict[str, Any] = {
+        "bundle_sha256": bundle_sha,
+        "bundle_manifest": manifest,
+        "source_manifest_sha256": sha256_bytes(canonical_json(source_files)),
+        "source_files": source_files,
+        "model": config["model_pin"],
+        "space": {
+            "repo_id": repo_id,
+            "url": url,
+            "visibility": "private",
+            "sdk": "docker",
+            "hardware": "cpu-basic",
+            "persistent_storage": None,
+            "app_port": 7860,
+            "external_port": 443,
+        },
+        "variables": config["variables"],
+    }
+    _marker, marker_raw, marker_sha = deployment_marker(evidence)
+    space = config["space"]
+    hf_token = environ.get(space["platform_token_env"], "").strip()
+    gateway_token = environ.get(space["gateway_token_env"], "")
+    _require(bool(hf_token), f"{space['platform_token_env']} is required")
+    _require(
+        len(gateway_token) >= 32,
+        f"{space['gateway_token_env']} must contain at least 32 characters",
+    )
+    provider = provider or HuggingFaceSpaceProvider()
+    before = provider.inspect(repo_id, hf_token)
+    _verify_free_private_space(before, repo_id)
+    remote_commit = before["commit"]
+    remote_files, remote_files_sha = _read_verified_remote_files(
+        provider,
+        repo_id=repo_id,
+        revision=remote_commit,
+        token=hf_token,
+        required_files=config["required_files"],
+        source_files=source_files,
+        expected_marker=marker_raw,
+    )
+    endpoint_sha = endpoint_probe(url, config, hf_token, gateway_token, ready_timeout)
+    after = provider.inspect(repo_id, hf_token)
+    _verify_free_private_space(after, repo_id)
+    _require(
+        after["commit"] == remote_commit,
+        "Space HEAD changed during adoption verification",
+    )
+
+    adoption_plan = {
+        "schema_version": "scbe_private_cpu_space_adoption_v1",
+        "deployment_config_sha256": config_sha,
+        "bundle_sha256": bundle_sha,
+        "source_manifest_sha256": evidence["source_manifest_sha256"],
+        "deployment_marker_sha256": marker_sha,
+        "remote_files_sha256": remote_files_sha,
+        "remote_commit": remote_commit,
+        "model": config["model_pin"],
+        "space": evidence["space"],
+        "variables": config["variables"],
+        "provider_action": "read_only_adopt_current",
+    }
+    adoption_plan_sha = sha256_bytes(canonical_json(adoption_plan))
+    deployment_id = sha256_bytes(
+        canonical_json(
+            {
+                "action": "adopt",
+                "remote_commit": remote_commit,
+                "deployment_marker_sha256": marker_sha,
+            }
+        )
+    )[:24]
+    receipt_name = f"deploy-adopt-{deployment_id}.json"
+    if not apply:
+        return {
+            "ok": True,
+            "applied": False,
+            "remote_commit": remote_commit,
+            "adoption_plan_sha256": adoption_plan_sha,
+            "deployment_marker_sha256": marker_sha,
+            "provider_mutated": False,
+        }
+
+    archive = _archive_remote_files(state_dir, remote_commit, remote_files)
+    bundle_dir = state_dir / "bundles" / bundle_sha
+    _copy_bundle(archive, config["required_files"], bundle_dir, bundle_sha)
+    active_path = state_dir / "active.json"
+    receipt_path = state_dir / "receipts" / receipt_name
+    if active_path.exists():
+        active = _object(_load_json(active_path), "active state")
+        _require(
+            active.get("schema_version") == ACTIVE_SCHEMA,
+            "active state schema is invalid",
+        )
+        _require(
+            active.get("remote_commit") == remote_commit
+            and active.get("source_deploy_receipt") == receipt_name,
+            "existing active state differs from verified Space HEAD",
+        )
+        existing = _receipt(state_dir, receipt_name)
+        _require(
+            active.get("source_deploy_receipt_sha256") == existing["receipt_sha256"],
+            "active state does not match adoption receipt",
+        )
+        _require(
+            existing.get("adoption_plan_sha256") == adoption_plan_sha
+            and existing.get("remote_files_sha256") == remote_files_sha,
+            "existing adoption receipt differs from current evidence",
+        )
+        return {
+            "ok": True,
+            "applied": True,
+            "idempotent": True,
+            "deployment_receipt": receipt_name,
+            "deployment_receipt_sha256": existing["receipt_sha256"],
+            "remote_commit": remote_commit,
+            "provider_mutated": False,
+        }
+
+    reused_receipt = receipt_path.exists()
+    if reused_receipt:
+        receipt = _receipt(state_dir, receipt_name)
+        _require(
+            receipt.get("adoption_plan_sha256") == adoption_plan_sha
+            and receipt.get("remote_files_sha256") == remote_files_sha,
+            "existing adoption receipt differs from current evidence",
+        )
+    else:
+        timestamp = verified_at or utc_now()
+        receipt = {
+            "schema_version": DEPLOY_RECEIPT_SCHEMA,
+            "deployment_id": deployment_id,
+            "verified_at": timestamp,
+            "plan_sha256": adoption_plan_sha,
+            "adoption_plan_sha256": adoption_plan_sha,
+            "bundle_sha256": bundle_sha,
+            "bundle_manifest": manifest,
+            "source_manifest_sha256": evidence["source_manifest_sha256"],
+            "source_files": source_files,
+            "model": config["model_pin"],
+            "space": evidence["space"],
+            "variables": config["variables"],
+            "deployment_marker_sha256": marker_sha,
+            "remote_files_sha256": remote_files_sha,
+            "archive": archive.relative_to(state_dir).as_posix(),
+            "remote_commit": remote_commit,
+            "endpoint_evidence_sha256": endpoint_sha,
+            "provider_action": "read_only_adopt_current",
+            "cost_limits_usd": {"max_hourly": "0.00", "max_monthly": "0.00"},
+            "provider_resource_created": False,
+            "paid_resource_created": False,
+        }
+        receipt["receipt_sha256"] = record_hash(receipt, "receipt_sha256")
+        _write_exclusive(receipt_path, receipt)
+    active = {
+        "schema_version": ACTIVE_SCHEMA,
+        "updated_at": receipt["verified_at"],
+        "transition": "adopt",
+        "source_deploy_receipt": receipt_name,
+        "source_deploy_receipt_sha256": receipt["receipt_sha256"],
+        "remote_commit": remote_commit,
+    }
+    _write_atomic(active_path, active)
+    return {
+        "ok": True,
+        "applied": True,
+        "idempotent": reused_receipt,
+        "deployment_receipt": receipt_name,
+        "deployment_receipt_sha256": receipt["receipt_sha256"],
+        "remote_commit": remote_commit,
+        "provider_mutated": False,
+    }
+
+
 def deploy(
     plan_path: Path,
     config_path: Path,
@@ -1042,6 +1295,14 @@ def build_parser() -> argparse.ArgumentParser:
     deploy_cmd.add_argument("--state-dir", type=Path, default=DEFAULT_STATE_DIR)
     deploy_cmd.add_argument("--ready-timeout", type=float, default=900)
     deploy_cmd.add_argument("--apply", action="store_true")
+    adopt_cmd = commands.add_parser(
+        "adopt-current",
+        help="Verify and record the current Space HEAD without provider mutation",
+    )
+    adopt_cmd.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    adopt_cmd.add_argument("--state-dir", type=Path, default=DEFAULT_STATE_DIR)
+    adopt_cmd.add_argument("--ready-timeout", type=float, default=900)
+    adopt_cmd.add_argument("--apply", action="store_true")
     rollback_cmd = commands.add_parser(
         "rollback", help="Re-upload and verify a previously receipted bundle"
     )
@@ -1082,6 +1343,14 @@ def run(
             args.config,
             args.state_dir,
             approved_sha256=args.approve_plan,
+            environ=env,
+            apply=args.apply,
+            ready_timeout=args.ready_timeout,
+        )
+    if args.command == "adopt-current":
+        return adopt_current(
+            args.config,
+            args.state_dir,
             environ=env,
             apply=args.apply,
             ready_timeout=args.ready_timeout,

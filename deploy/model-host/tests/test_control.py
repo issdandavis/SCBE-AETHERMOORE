@@ -86,6 +86,18 @@ def successful_probe(
     return "a" * 64
 
 
+def provider_with_current_remote(**provider_options: object) -> FakeProvider:
+    config, _config_sha, source, _manifest, _bundle = control.validate_config(CONFIG)
+    plan = control.create_plan(CONFIG, environ=ENV, created_at="2026-12-15T00:00:00Z")
+    _marker, marker_raw, _marker_sha = control.deployment_marker(plan)
+    provider = FakeProvider(**provider_options)
+    provider.remote_files = {
+        name: (source / name).read_bytes() for name in config["required_files"]
+    }
+    provider.remote_files["DEPLOYMENT.json"] = marker_raw
+    return provider
+
+
 class ValidationTests(unittest.TestCase):
     def test_exact_single_model_bundle_is_valid(self) -> None:
         config, _digest, _source, manifest, bundle = control.validate_config(CONFIG)
@@ -372,6 +384,120 @@ class DeployRollbackTests(unittest.TestCase):
                     provider=provider,
                     endpoint_probe=successful_probe,
                 )
+
+
+class AdoptCurrentTests(unittest.TestCase):
+    def test_adopt_current_is_read_only_and_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state"
+            provider = provider_with_current_remote()
+            first = control.adopt_current(
+                CONFIG,
+                state,
+                environ=ENV,
+                apply=True,
+                provider=provider,
+                endpoint_probe=successful_probe,
+                verified_at="2026-12-15T00:03:00Z",
+            )
+            self.assertTrue(first["applied"])
+            self.assertFalse(first["idempotent"])
+            self.assertFalse(first["provider_mutated"])
+            self.assertEqual(0, provider.uploads)
+
+            second = control.adopt_current(
+                CONFIG,
+                state,
+                environ=ENV,
+                apply=True,
+                provider=provider,
+                endpoint_probe=successful_probe,
+                verified_at="2026-12-15T00:04:00Z",
+            )
+            self.assertTrue(second["idempotent"])
+            self.assertEqual(first["deployment_receipt"], second["deployment_receipt"])
+            self.assertEqual(0, provider.uploads)
+            self.assertEqual(1, len(list((state / "receipts").glob("deploy-*.json"))))
+            archive = state / "archives" / provider.commit
+            self.assertEqual(
+                {
+                    "app.py",
+                    "Dockerfile",
+                    "MODEL_PROVENANCE.json",
+                    "NOTICE.md",
+                    "README.md",
+                    "requirements.txt",
+                    "DEPLOYMENT.json",
+                },
+                {path.name for path in archive.iterdir() if path.is_file()},
+            )
+            active = json.loads((state / "active.json").read_text(encoding="utf-8"))
+            self.assertEqual("adopt", active["transition"])
+            persisted = "\n".join(
+                path.read_text(encoding="utf-8") for path in state.rglob("*.json")
+            )
+            self.assertNotIn(ENV["HF_TOKEN"], persisted)
+            self.assertNotIn(ENV["SCBE_GATEWAY_TOKEN"], persisted)
+
+    def test_adopt_dry_run_verifies_without_local_or_provider_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state"
+            provider = provider_with_current_remote()
+            result = control.adopt_current(
+                CONFIG,
+                state,
+                environ=ENV,
+                apply=False,
+                provider=provider,
+                endpoint_probe=successful_probe,
+            )
+            self.assertFalse(result["applied"])
+            self.assertFalse(result["provider_mutated"])
+            self.assertEqual(0, provider.uploads)
+            self.assertFalse(state.exists())
+
+    def test_adopt_rejects_remote_file_or_marker_mismatch_without_upload(self) -> None:
+        for filename, expected_error in (
+            ("app.py", "remote source file hash does not match"),
+            ("DEPLOYMENT.json", "deterministic marker"),
+        ):
+            with (
+                self.subTest(filename=filename),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                provider = provider_with_current_remote()
+                provider.remote_files[filename] += b"tampered"
+                with self.assertRaisesRegex(control.ModelHostError, expected_error):
+                    control.adopt_current(
+                        CONFIG,
+                        Path(directory) / "state",
+                        environ=ENV,
+                        apply=True,
+                        provider=provider,
+                        endpoint_probe=successful_probe,
+                    )
+                self.assertEqual(0, provider.uploads)
+
+    def test_adopt_rejects_nonfree_or_public_space_without_upload(self) -> None:
+        for options, expected_error in (
+            ({"private": False}, "not private"),
+            ({"hardware": "t4-small"}, "free cpu-basic"),
+        ):
+            with (
+                self.subTest(options=options),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                provider = provider_with_current_remote(**options)
+                with self.assertRaisesRegex(control.ModelHostError, expected_error):
+                    control.adopt_current(
+                        CONFIG,
+                        Path(directory) / "state",
+                        environ=ENV,
+                        apply=True,
+                        provider=provider,
+                        endpoint_probe=successful_probe,
+                    )
+                self.assertEqual(0, provider.uploads)
 
 
 if __name__ == "__main__":
