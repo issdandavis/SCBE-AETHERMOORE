@@ -1,0 +1,15 @@
+; Minimal project for the validator server and chunk compiler (Godot 4.4+).
+; UNRUN: written without a Godot install.
+
+config_version=5
+
+[application]
+
+config/name="godot-token-starter"
+config/features=PackedStringArray("4.4")
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+3d/run_on_separate_thread=false
+common/physics_ticks_per_second=60
