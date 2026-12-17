@@ -56,7 +56,7 @@ def main(argv=None):
     opt = torch.optim.Adam(pol.parameters(), lr=a.lr)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     log = open(out / "log.csv", "w", newline="")
-    w = csv.writer(log)
+    w = csv.writer(log, lineterminator="\n")
     w.writerow(["iter", "mean_reward", "mean_kept", "mean_height", "frac_all_kept", "seconds"])
     t0 = time.time()
     for it in range(a.iters):
