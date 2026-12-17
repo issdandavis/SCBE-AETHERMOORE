@@ -11,6 +11,7 @@ Run:
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -426,6 +427,16 @@ class TestProjectorWeights:
         assert W.ndim == 2, f"W should be 2D, got {W.ndim}D"
         assert W.shape[1] == 6, f"W should map to 6 tongues, got {W.shape[1]}"
         assert W.shape[0] >= 8, f"W first dim too small: {W.shape[0]}"
+
+    def test_projector_shape_matches_minilm(self):
+        """Pin the shipped artifact: 384-dim all-MiniLM-L6-v2 embedding + 1 bias row, 6 tongues."""
+        data = np.load(str(PROJECTOR_PATH))
+        W = data["W"]
+        assert W.shape == (385, 6), f"expected (385, 6), got {W.shape}"
+        assert W.dtype == np.float32, f"expected float32, got {W.dtype}"
+        meta = json.loads(str(data["meta_json"]))
+        assert meta["embed_model"] == "all-MiniLM-L6-v2"
+        assert meta["tongues"] == list(TONGUES)
 
     def test_projector_no_nan_inf(self):
         data = np.load(str(PROJECTOR_PATH))
