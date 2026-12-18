@@ -5,9 +5,11 @@
 [![PyPI](https://img.shields.io/pypi/v/scbe-aethermoore)](https://pypi.org/project/scbe-aethermoore/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](LICENSE-NOTICE.md)
 
-Post-quantum AI governance through geometric adversarial cost scaling.
+An experimental AI governance and evaluation framework for agent permissions, decision receipts, and reproducible tests.
 
-Adversarial inputs cost exponentially more the further they drift from safe operation. The mechanism is hyperbolic geometry applied to semantic embeddings — not heuristic classifiers or blocklists. The pipeline runs locally, produces audit receipts, and composes with upstream safety tools.
+The framework includes geometric scoring, deterministic checks, and an optional classifier. The unbounded Harmonic Wall formula is a research model; the runtime decision score is bounded. Geometry did not beat cosine similarity on trust AUC in a project-run experiment, and held-out classifier recall is not evidence that geometry improved recall. See the [research notes](https://aethermoore.com/research/) for measured results and limits. This is not an independently audited security or compliance product.
+
+**Security update:** [CVE-2026-57443](https://github.com/issdandavis/SCBE-AETHERMOORE/security/advisories/GHSA-q986-4x7x-gx39) affected the AetherBrowser operations API in Python package versions from 4.0.2 up to, but not including, 4.2.1. Upgrade affected deployments to 4.2.1 or later and review access controls before exposing local services.
 
 **npm** · **PyPI** · **Patent pending: USPTO #19/691,526 (non-provisional, filed 2026-05-28), claiming priority to provisional #63/961,403 (2026-01-15)** · **CAGE 1EXD5** · **SAM UEI J4NXHM6N5F59**
 
@@ -232,7 +234,7 @@ SCBE uses custom vocabulary. Each coined term maps to a standard technical conce
 | Sacred Tongues | Six φ-scaled semantic axes / domain weights |
 | Tongue profile | 6D semantic activation vector |
 | Harmonic score / H-score | Bounded decision score: H(d\*,pd) = 1/(1+d\*+2·pd), output in (0,1] |
-| Harmonic Wall | Unbounded cost barrier: cost increases as semantic drift d\* grows; super-exponential at boundary |
+| Harmonic Wall | Research cost model that grows with distance; not the bounded runtime score or an enforcement guarantee |
 | GeoSeal | Governance gate / risk decision layer producing ALLOW, QUARANTINE, ESCALATE, or DENY |
 | 14-layer pipeline | Runtime governance pipeline from embedding through decision and telemetry |
 | Hyperbolic cost | Cost scaling based on hyperbolic distance from safe operating regions |
@@ -382,14 +384,14 @@ Custom AI work is available for clients that need procurement-ready, clearance-s
 | Agent move packets | Runtime / agentic | Command packets with atomic workflow units, byte/hex signatures, and six-tongue round-trip proof |
 | Fleet governance gate | Runtime / agentic | Command authority layer over move packets: operation class, posture, clearance, quorum, BFT size, degraded comms |
 | Harmonic score | Runtime | Bounded score H(d\*,pd) used for decision tiers |
-| Harmonic Wall | Research / runtime-linked | Unbounded cost scaling as semantic drift increases |
+| Harmonic Wall | Research | Theoretical distance-based cost, not an unbounded runtime penalty |
 | Fibonacci trust | Runtime concept | Session trust ladder with violation reset |
 | Null-space signatures | Eval / research | Detection by absence of expected semantic structure |
 | Neural dye injection | Tooling / visualization | Trace activation through all 14 pipeline layers |
 | Post-quantum crypto | Runtime component | ML-KEM-768, ML-DSA-65, AES-256-GCM envelope |
 | 5 quantum axioms | Formal constraints | Unitarity, Locality, Causality, Symmetry, Composition |
 | Aethermoor Outreach | Experimental / civic MVP | Workflow engine for navigating government processes |
-| ~19,170 tests | Verification | 5,954 TypeScript + **13,216 Python** (`pytest --collect-only`, 2026-07-25, all under `tests/`); property-based with fast-check/Hypothesis |
+| ~19,170 test cases | Historical inventory | 5,954 TypeScript + 13,216 Python (July 25, 2026; Python count via `pytest --collect-only`). Not a passing run, code coverage, or external validation. |
 
 ---
 
