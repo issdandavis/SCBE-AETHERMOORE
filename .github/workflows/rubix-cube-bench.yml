@@ -26,7 +26,7 @@ jobs:
             --programs "${{ inputs.programs }}" --len "${{ inputs.prog_len }}" | tee bench.txt
           PYTHONPATH=. python scripts/benchmark/rubix_cube_speed_benchmark.py \
             --programs "${{ inputs.programs }}" --len "${{ inputs.prog_len }}" --json > bench.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rubix-cube-bench
           path: |
