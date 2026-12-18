@@ -1,0 +1,79 @@
+iter    0  R   2.05  kept 0.48/5  height 0.52  all-kept 0.00     0.5s
+iter   10  R  10.37  kept 4.39/5  height 1.99  all-kept 0.50     7.6s
+iter   20  R  10.66  kept 4.66/5  height 2.00  all-kept 0.70    17.2s
+iter   30  R  10.57  kept 4.57/5  height 2.00  all-kept 0.61    25.5s
+iter   40  R  10.61  kept 4.61/5  height 2.00  all-kept 0.67    35.4s
+iter   50  R  10.70  kept 4.70/5  height 2.00  all-kept 0.71    44.5s
+iter   60  R  10.65  kept 4.65/5  height 2.00  all-kept 0.66    54.7s
+iter   70  R  10.67  kept 4.67/5  height 2.00  all-kept 0.68    62.8s
+iter   80  R  10.66  kept 4.66/5  height 2.00  all-kept 0.68    71.0s
+iter   90  R  10.62  kept 4.62/5  height 2.00  all-kept 0.66    80.1s
+iter  100  R  10.80  kept 4.80/5  height 2.00  all-kept 0.81    88.7s
+iter  110  R  10.76  kept 4.76/5  height 2.00  all-kept 0.77    97.1s
+iter  120  R  10.78  kept 4.78/5  height 2.00  all-kept 0.79   105.2s
+iter  130  R  10.79  kept 4.79/5  height 2.00  all-kept 0.80   112.7s
+iter  140  R  10.83  kept 4.83/5  height 2.00  all-kept 0.83   120.2s
+iter  150  R  10.84  kept 4.84/5  height 2.00  all-kept 0.84   127.6s
+iter  160  R  10.87  kept 4.87/5  height 2.00  all-kept 0.87   134.9s
+iter  170  R  10.93  kept 4.93/5  height 2.00  all-kept 0.93   142.3s
+iter  180  R  10.96  kept 4.96/5  height 2.00  all-kept 0.96   149.7s
+iter  190  R  10.94  kept 4.94/5  height 2.00  all-kept 0.94   156.8s
+iter  200  R  10.98  kept 4.98/5  height 2.00  all-kept 0.98   164.6s
+iter  210  R  10.95  kept 4.95/5  height 2.00  all-kept 0.95   173.4s
+iter  220  R  10.97  kept 4.97/5  height 2.00  all-kept 0.97   181.2s
+iter  230  R  10.95  kept 4.95/5  height 2.00  all-kept 0.95   189.0s
+iter  240  R  11.00  kept 5.00/5  height 2.00  all-kept 1.00   197.6s
+iter  250  R  10.98  kept 4.98/5  height 2.00  all-kept 0.98   205.3s
+iter  260  R  10.96  kept 4.96/5  height 2.00  all-kept 0.96   212.9s
+iter  270  R  11.00  kept 5.00/5  height 2.00  all-kept 1.00   220.3s
+iter  280  R  10.99  kept 4.99/5  height 2.00  all-kept 0.99   227.8s
+iter  290  R  10.99  kept 4.99/5  height 2.00  all-kept 0.99   235.5s
+iter  299  R  11.00  kept 5.00/5  height 2.00  all-kept 1.00   242.2s
+greedy sample: {
+ "text": "sil'a saina'i khar'ak bip'i veil'o anvil'i sil'ia saina'o khar'ak bip'u veil'a anvil'e sil'ia saina'u khar'ak bip'e veil'a anvil'i sil'ia saina'a khar'ak bip'e veil'o anvil'i sil'ia saina'e khar'ak bip'u veil'a anvil'i",
+ "blocks": [
+  {
+   "type": 0,
+   "x": 2,
+   "y": 0,
+   "z": 2,
+   "rot": 3,
+   "mat": 2
+  },
+  {
+   "type": 3,
+   "x": 3,
+   "y": 0,
+   "z": 4,
+   "rot": 0,
+   "mat": 1
+  },
+  {
+   "type": 3,
+   "x": 4,
+   "y": 0,
+   "z": 1,
+   "rot": 0,
+   "mat": 2
+  },
+  {
+   "type": 3,
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "rot": 3,
+   "mat": 2
+  },
+  {
+   "type": 3,
+   "x": 1,
+   "y": 0,
+   "z": 4,
+   "rot": 0,
+   "mat": 2
+  }
+ ],
+ "stable": true,
+ "reason": "equilibrium found",
+ "height": 2
+}

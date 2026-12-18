@@ -1,0 +1,48 @@
+{
+ "text": "sil'a saina'i khar'ak bip'i veil'i anvil'a sil'a saina'e khar'ak bip'e veil'e anvil'a sil'ia saina'e khar'ak bip'a veil'o anvil'e sil'ia saina'a khar'ak bip'i veil'a anvil'a sil'ia saina'a khar'ak bip'e veil'e anvil'a",
+ "blocks": [
+  {
+   "type": 0,
+   "x": 2,
+   "y": 0,
+   "z": 2,
+   "rot": 2,
+   "mat": 0
+  },
+  {
+   "type": 0,
+   "x": 1,
+   "y": 0,
+   "z": 1,
+   "rot": 1,
+   "mat": 0
+  },
+  {
+   "type": 3,
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "rot": 3,
+   "mat": 1
+  },
+  {
+   "type": 3,
+   "x": 0,
+   "y": 0,
+   "z": 2,
+   "rot": 0,
+   "mat": 0
+  },
+  {
+   "type": 3,
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "rot": 1,
+   "mat": 0
+  }
+ ],
+ "stable": true,
+ "reason": "equilibrium found",
+ "height": 2
+}
