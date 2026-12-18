@@ -71,7 +71,7 @@ jobs:
 
       - name: Set up Node.js when package.json exists
         if: ${{ hashFiles('package.json') != '' }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: npm
