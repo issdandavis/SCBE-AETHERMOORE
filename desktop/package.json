@@ -43,5 +43,8 @@
     "electron": "^44.4.2",
     "electron-builder": "^26.0.0",
     "vite": "^8.4.4"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
