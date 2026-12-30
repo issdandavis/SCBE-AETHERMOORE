@@ -9,7 +9,7 @@ pytest-benchmark>=4.0.0
 pytest-asyncio>=1.4.0
 hypothesis>=6.155.2
 httpx>=0.27.0
-requests>=2.32.0
+requests>=2.33.0
 jsonschema>=4.23.0
 # Post-Quantum Cryptography
 # Python bindings are pinned here; the native C library is installed by the
@@ -39,7 +39,7 @@ cryptography>=50.0.0
 # Transitive: pillow and soupsieve arrive via the imaging and beautifulsoup4
 # chains, bedrock-agentcore via the example agent. Floored so a fresh resolve
 # cannot pick the vulnerable range back up.
-pillow>=13.0.0            # Dependabot: OOB read/write, decompression-bomb
+pillow>=13.0.0            # GHSA-rr9w-vmjp-9cg9 (ImageMath SIGFPE) fixed in 13.1.0 (Jan 2027); not used in core paths
 soupsieve>=4.0            # CVE-2026-126190: selector ReDoS + recursion
 bedrock-agentcore>=1.18.1 # Dependabot #389/#393: arg-delimiter injection
 aiohttp>=3.14.4
@@ -52,7 +52,7 @@ virtualenv>=21.14.13
 urllib3>=2.8.0
 uv>=0.13.4
 pyasn1>=0.6.4
-protobuf>=5.28.0
+protobuf>=5.29.6
 Werkzeug>=3.1.9
 certifi>=2026.10.23
 idna>=3.18
